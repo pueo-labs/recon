@@ -654,6 +654,8 @@ async def _doctor_identity_checks() -> list[DoctorCheck]:
     """Probe the Microsoft identity-discovery endpoints (OIDC, GetUserRealm, Autodiscover)."""
     import httpx
 
+    from recon_tool.sources.userrealm import USERREALM_URL, user_realm_params
+
     checks: list[DoctorCheck] = []
     async with httpx.AsyncClient(timeout=10.0) as client:
         try:
@@ -662,12 +664,9 @@ async def _doctor_identity_checks() -> list[DoctorCheck]:
         except (httpx.RequestError, OSError) as exc:
             checks.append(DoctorCheck("OIDC discovery", "fail", _fmt_exc(exc), _NEXT_IDENTITY))
 
-        # Synthetic non-existent address avoids probing a real account.
+        # Use the lookup request shape and the reserved integration fixture.
         try:
-            resp = await client.get(
-                "https://login.microsoftonline.com/GetUserRealm.srf",
-                params={"login": "recon-connectivity-check@example.com", "json": "1"},
-            )
+            resp = await client.get(USERREALM_URL, params=user_realm_params("example.org"))
             checks.append(_http_check("GetUserRealm", resp.status_code))
         except (httpx.RequestError, OSError) as exc:
             checks.append(DoctorCheck("GetUserRealm", "fail", _fmt_exc(exc), _NEXT_IDENTITY))

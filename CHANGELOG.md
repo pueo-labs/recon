@@ -26,6 +26,11 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+GetUserRealm HTTP refusals now mark identity evidence unavailable and
+preserve any Autodiscover evidence collected independently.
+`recon doctor` uses the lookup request shape for its reserved-domain
+GetUserRealm connectivity check.
+
 ## [2.27.4] - 2026-12-03
 
 `recon delta` summarizes repeated collector warnings on stderr. `recon doctor`
