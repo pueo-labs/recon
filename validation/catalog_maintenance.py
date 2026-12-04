@@ -251,6 +251,7 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--period", required=True)
             command.add_argument("--review-limit", type=int, default=8)
             command.add_argument("--proposal-limit", type=int, default=8)
+            command.add_argument("--rule-id", action="append", default=[], help="Admit only these due rule IDs.")
         if name in {"collect", "resume"}:
             command.add_argument("--attempt", type=int, default=1)
         if name == "collect":
@@ -271,7 +272,11 @@ def main(argv: list[str] | None = None) -> int:
         "resume": lambda: finalize_admission(args.admission, attempt=args.attempt, run_dir=args.input),
         "evaluate": lambda: evaluate(args.admission, args.input),
         "due": lambda: freshness.due_work(
-            args.root, args.period, as_of=args.as_of, review_limit=args.review_limit, proposal_limit=args.proposal_limit
+            args.root,
+            args.period,
+            as_of=args.as_of,
+            budget=freshness.ReviewBudget(args.review_limit, args.proposal_limit),
+            rule_ids=tuple(args.rule_id),
         ),
         "review": lambda: freshness.review_cycle(args.admission, args.input, as_of=args.as_of),
         "review-template": lambda: review_template(args.admission, args.output),

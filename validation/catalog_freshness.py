@@ -6,6 +6,7 @@ import re
 from calendar import monthrange
 from datetime import date
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import urlsplit
 
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
@@ -16,6 +17,14 @@ from validation.prepare_catalog_round import REPO_ROOT, canonical_json_digest, c
 
 HISTORY = REPO_ROOT / "docs/catalog-freshness-ledger.json"
 REVIEW_SCHEMA = REPO_ROOT / "docs/catalog-reference-review.schema.json"
+
+
+class ReviewBudget(NamedTuple):
+    review_limit: int = 8
+    proposal_limit: int = 8
+
+
+_DEFAULT_BUDGET = ReviewBudget()
 
 
 def validated_json(path: Path, schema: Path, *, definition: str | None = None) -> dict[str, object]:
@@ -104,15 +113,19 @@ def due_work(
     period: str,
     *,
     as_of: date,
-    review_limit: int = 8,
-    proposal_limit: int = 8,
+    budget: ReviewBudget = _DEFAULT_BUDGET,
+    rule_ids: tuple[str, ...] = (),
 ) -> dict[str, object]:
     """One immutable cycle admission; repeated wakes never duplicate work."""
+    review_limit, proposal_limit = budget
     if not re.fullmatch(r"\d{4}-\d{2}(?:-[a-z0-9][a-z0-9_.-]{0,59})?", period):
         raise ValueError("freshness cycle must be YYYY-MM with an optional explicit recheck name")
     date.fromisoformat(f"{period[:7]}-01")
     if not 1 <= review_limit <= 50 or not 0 <= proposal_limit <= 50:
         raise ValueError("freshness review/proposal budget is outside bounds")
+    selected = sorted(set(rule_ids))
+    if len(selected) != len(rule_ids) or len(selected) > review_limit:
+        raise ValueError("named rules must be unique and fit the review budget")
     path = root / "freshness" / period / "admission.json"
     digest = catalog_digest_sha256()
     if path.is_file():
@@ -121,6 +134,7 @@ def due_work(
             existing["catalog_digest"] != digest
             or existing["review_limit"] != review_limit
             or existing["proposal_limit"] != proposal_limit
+            or existing.get("requested_rule_ids", []) != selected
         ):
             raise ValueError("existing freshness admission differs; resume it without expanding scope")
         return existing
@@ -145,6 +159,12 @@ def due_work(
             }
         )
     due.sort(key=lambda row: (row["verified"] or "0000-00-00", row["rule_id"]))
+    if selected:
+        eligible = {row["rule_id"]: row for row in due}
+        unavailable = sorted(set(selected).difference(eligible))
+        if unavailable:
+            raise ValueError(f"named rules are unknown, not due, or already reserved: {', '.join(unavailable)}")
+        due = [eligible[identity] for identity in selected]
     admission = {
         "schema_version": 1,
         "period": period,
@@ -158,6 +178,8 @@ def due_work(
         "owned_by_other_cycle": len(outstanding),
         "status": "planned" if due else "blocked" if outstanding else "no_change",
     }
+    if selected:
+        admission["requested_rule_ids"] = selected
     write_private_event(path, admission, idempotent=True)
     return admission
 

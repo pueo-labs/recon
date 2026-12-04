@@ -115,7 +115,10 @@ certificate-transparency enrichment has a separate cache. See
 
 ## Common Commands
 
-The bare command stays compact. Request evidence or structured output when needed:
+Start with one domain. Use `--explain` to trace a surprising finding to its
+source or check whether collection was incomplete. Use `recon review` when
+handing evidence to another person or agent. It refreshes the lookup and
+packages observations, evidence, and collection gaps together.
 
 ```bash
 recon example.com                      # compact panel

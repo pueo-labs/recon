@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "cd96cfc4e11b15f53b009c43b1fc5445e4809eec8b2241b062263186ea9daf27",
+  "catalog_digest": "d82695d1648fc0a8affd0959414fab62a691ffebcdd110585d15e75c11edcf49",
   "reviews": [
     {
       "basis": "First-party documentation checked for the exact role and grammar; bounded synthetic family tests preserve namespace provenance. See docs/catalog-maintenance.md documented family review, 2026-10-23.",
@@ -4415,6 +4415,54 @@
       "reviewed_on": "2026-11-17",
       "rule_id": "surface.yaml/convex/cname_target/^convex\\.domains\\.?$",
       "source_checked_on": "2026-11-17",
+      "source_status": "checked"
+    },
+    {
+      "basis": "The vendor documents a TXT value beginning with anthropic-domain-verification-; the final delimiter distinguishes the documented prefix from lookalikes.",
+      "disposition": "narrowed",
+      "new_reference": "https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso",
+      "next_review": "2027-01-03",
+      "prior_reference": "https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso",
+      "review_digest": "8e713c2517d00b5f14b8988d2f9ed0dcf09a6466216dfce866cbcef582e30dcd",
+      "reviewed_on": "2026-12-03",
+      "rule_id": "ai.yaml/anthropic/txt/^anthropic-domain-verification-",
+      "source_checked_on": "2026-12-03",
+      "source_status": "checked"
+    },
+    {
+      "basis": "The current quickstart documents the root TXT value with the mistral-domain-verification= prefix.",
+      "disposition": "unchanged",
+      "new_reference": "https://docs.mistral.ai/getting-started/quickstarts/admin/configure-sso",
+      "next_review": "2027-01-03",
+      "prior_reference": "https://docs.mistral.ai/admin/set-up-organization/verify-domain",
+      "review_digest": "7faeb6c754c760906a535110e30869d8810cce5f1e0dc3591f97bf373240beae",
+      "reviewed_on": "2026-12-03",
+      "rule_id": "ai.yaml/mistral/txt/^mistral-domain-verification=",
+      "source_checked_on": "2026-12-03",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Oracle documents first-party tracking targets of the form s followed by a numeric site ID and .t.eloqua.com. A generic Eloqua suffix does not establish this tracking configuration.",
+      "disposition": "narrowed",
+      "new_reference": "https://docs.oracle.com/en/cloud/saas/marketing/eloqua-user/Help/EloquaAsynchronousTrackingScripts/Tasks/BasicPageTrackingFirst.htm",
+      "next_review": "2027-01-03",
+      "prior_reference": "https://docs.oracle.com/en/cloud/saas/marketing/eloqua-user/Help/EloquaAsynchronousTrackingScripts/Tasks/BasicPageTrackingFirst.htm",
+      "review_digest": "3bc409500d2b275c783106eb682d221c8745f6667133304b2457bc224a9198ae",
+      "reviewed_on": "2026-12-03",
+      "rule_id": "crm-marketing.yaml/eloqua/cname/^s[0-9]+\\.t\\.eloqua\\.com\\.?$",
+      "source_checked_on": "2026-12-03",
+      "source_status": "checked"
+    },
+    {
+      "basis": "The current DKIM setup guide documents the root TXT marker e2ma-verification= followed by an account validation hash.",
+      "disposition": "unchanged",
+      "new_reference": "https://help.myemma.com/s/article/DomainKeys-Identified-Mail-DKIM",
+      "next_review": "2027-01-03",
+      "prior_reference": "https://help.myemma.com/s/article/DomainKeys-Identified-Mail-DKIM",
+      "review_digest": "4d6f5e798313af7b2e2944849acb10856fca3eef25d0569140129de1634d8bb4",
+      "reviewed_on": "2026-12-03",
+      "rule_id": "crm-marketing.yaml/emma/txt/^e2ma-verification=",
+      "source_checked_on": "2026-12-03",
       "source_status": "checked"
     }
   ],

@@ -227,6 +227,15 @@ visible matching CNAME supports this host-level attribution. A proxy can
 hide the upstream routing. The synthetic family tests cover a visible
 target, a visible proxy route, lookalikes and unavailable CNAME evidence.
 
+## December 3 reference rechecks
+
+The named admission bound four rule IDs to the catalog digest. First-party
+source checks confirmed the documented Anthropic TXT delimiter, the Mistral
+and Emma verification prefixes, and the numeric Oracle Eloqua tracking
+target. The catalog now uses the current Mistral quickstart and the narrower
+Anthropic and Eloqua patterns. The recheck covers published declarations
+and routing targets. Adoption and active use remain separate questions.
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) starts with the
@@ -302,6 +311,12 @@ uv run python -m validation.catalog_maintenance review --admission validation/ru
 
 The template starts explicitly unreviewed and deferred; edit it to record only
 checks actually performed. Submitting it unchanged produces a blocked receipt.
+For a targeted reference recheck, use a distinct period such as
+`2026-12-reference-recheck` and repeat `--rule-id` for each exact catalog rule
+ID. The selection must fit the review limit, and every named rule must be due
+and unreserved. Resume with the same selection and bounds. The receipt's due
+count covers the named selection. Ordinary monthly admissions keep their
+existing queue order.
 Use the exact admitted rule IDs and the
 [reference review schema](catalog-reference-review.schema.json). A checked row
 needs actual source/review dates, supporting basis and a later `next_review`.

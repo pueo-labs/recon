@@ -28,8 +28,8 @@ fingerprints:
   parent_vendor: Anthropic
   detections:
   - type: txt
-    pattern: ^anthropic-domain-verification
-    verified: '2026-10-28'
+    pattern: ^anthropic-domain-verification-
+    verified: '2026-12-03'
     description: >-
       Anthropic domain-verification TXT. The vendor documents an apex
       TXT whose value begins with `anthropic-domain-verification-` for
@@ -44,14 +44,14 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^mistral-domain-verification=
-    verified: '2026-10-28'
+    verified: '2026-12-03'
     description: >-
       Mistral domain-verification TXT (`mistral-domain-verification=`
       prefix) at the domain apex. The vendor documents this record as
       a precondition for email-domain authentication, SAML SSO, and
       other enterprise access features. It does not identify a product
       line or prove that those features are enabled.
-    reference: https://docs.mistral.ai/admin/set-up-organization/verify-domain
+    reference: https://docs.mistral.ai/getting-started/quickstarts/admin/configure-sso
 - name: Perplexity Enterprise
   slug: perplexity
   category: AI & Generative

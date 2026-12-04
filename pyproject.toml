@@ -38,7 +38,7 @@ dependencies = [
     # 2.9.2 fixes CVE-2026-128089 (GHSA-vvf4-9x63-8xvv), excessive memory and
     # CPU while parsing a malicious WKS record in text form.
     "dnspython[doh]>=2.9.2",
-    "pyyaml>=6.0",
+    "pyyaml>=6.0.4",
     "defusedxml>=0.7",
     # v2 is the SDK line that speaks MCP 2026-07-28. Serving that revision is
     # what makes recon reachable from a modern-only client at all: the spec's
