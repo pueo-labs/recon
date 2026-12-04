@@ -127,6 +127,29 @@ Close with this boundary:
 > proof of active product use. There may be additional controls that are not
 > visible in public metadata.
 
+## Post-quantum migration handoff
+
+Use `recon review` to identify public mail, identity, and certificate
+observations for the service owner. Send the owner the observed configuration,
+its evidence, and any collection gaps. Ask the owner to reconcile those leads
+against their [cryptographic inventory](https://pages.nist.gov/nccoe-migration-post-quantum-cryptography/).
+
+- A provider's published capability applies to its offering. Record adoption
+  evidence separately for each connection, including client to edge and edge to
+  origin where applicable. [Provider example](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-to-origin/)
+- Certificate transparency records support issuance review. recon retains names,
+  issuer, and issuance dates. The owner can inspect the deployed chain for
+  subject public-key and issuer signature algorithms separately. [Certificate Transparency](https://datatracker.ietf.org/doc/html/rfc9162)
+- TLS key agreement is specific to a session. Hybrid ML-KEM key agreement can
+  coexist with RSA authentication. Ask the owner for dated negotiation evidence
+  alongside the deployed chain. [Hybrid TLS key agreement](https://datatracker.ietf.org/doc/html/rfc10024)
+- DKIM TXT observations describe selector declarations. Validate active signing
+  from signed mail and verify DNSSEC separately through the service owner's
+  normal procedures. [DKIM](https://datatracker.ietf.org/doc/html/rfc6376)
+
+Use the owner's inventory to prioritize migration and track coverage across
+public and internal services. [NIST transition guidance](https://csrc.nist.gov/pubs/ir/8547/final)
+
 ## Dense and sparse results
 
 A dense result can support more statements, but each statement still needs its

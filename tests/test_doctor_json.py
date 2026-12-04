@@ -201,8 +201,9 @@ class TestSummary:
 
 
 class TestDoctorJson:
-    def test_json_shape_and_success_exit(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_json_shape_and_success_exit(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         monkeypatch.setenv("FORCE_COLOR", "1")
+        monkeypatch.setenv("RECON_CONFIG_DIR", str(tmp_path))
         with patch("dns.resolver.resolve", side_effect=_resolver()):
             result = runner.invoke(app, ["doctor", "--json"])
 
@@ -215,9 +216,11 @@ class TestDoctorJson:
         for check in payload["checks"]:
             assert set(check) == {"name", "status", "detail", "next"}
             assert check["status"] in {"ok", "warn", "fail", "info"}
-        names = {check["name"] for check in payload["checks"]}
-        assert "crt.sh (cert transparency)" in names
-        assert "certspotter (cert transparency)" in names
+        details = {check["name"]: check["detail"] for check in payload["checks"]}
+        assert "crt.sh (cert transparency)" in details
+        assert "certspotter (cert transparency)" in details
+        for directory in ("config", "cache", "state"):
+            assert details[f"Resolved {directory} directory"] == str(tmp_path)
         summary = payload["summary"]
         assert summary["status"] == "ok"
         assert summary["exit_code"] == 0

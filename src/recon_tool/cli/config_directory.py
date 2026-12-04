@@ -1,9 +1,18 @@
-"""Doctor row for a RECON_CONFIG_DIR value recon will not use."""
+"""Doctor rows for resolved local directories and invalid overrides."""
 
 from __future__ import annotations
 
 from recon_tool.cli.doctor_report import DoctorCheck
-from recon_tool.paths import ignored_config_dir
+from recon_tool.paths import cache_root, config_dir, ignored_config_dir, state_dir
+
+
+def resolved_directory_checks() -> tuple[DoctorCheck, ...]:
+    """Report the directories used by the runtime without creating them."""
+    return (
+        DoctorCheck("Resolved config directory", "ok", str(config_dir())),
+        DoctorCheck("Resolved cache directory", "ok", str(cache_root())),
+        DoctorCheck("Resolved state directory", "ok", str(state_dir())),
+    )
 
 
 def config_directory_check() -> DoctorCheck | None:

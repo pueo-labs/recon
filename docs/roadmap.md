@@ -215,6 +215,18 @@ and per-domain rows never leave the private workspace.
 
 ## What Is Next, and Why
 
+### Post-quantum migration evidence
+
+The [defender workflow](defender-workflow.md#post-quantum-migration-handoff)
+describes the handoff from namespace observations to the service owner's
+cryptographic inventory. Revisit offline, caller-supplied evidence only when
+a named migration owner demonstrates a gap in that workflow. A prototype must
+preserve the observation date and connection leg, distinguish negotiated key
+agreement from authentication, and represent missing evidence explicitly. Use
+synthetic fixtures for a hybrid session with RSA authentication and a logged
+certificate with unknown deployment. Keep the existing collection and scoring
+boundaries.
+
 Rank and urgency are different axes. Priority 1 remains the standing highest
 trust priority because output truthfulness outranks features; its current
 29-family audit is complete at the 2026-09-13 checkpoint. Priority 2 adopted

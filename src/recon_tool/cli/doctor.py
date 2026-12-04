@@ -24,7 +24,7 @@ from typing import Any, Literal, TypeAlias
 
 import typer
 
-from recon_tool.cli.config_directory import config_directory_check
+from recon_tool.cli.config_directory import config_directory_check, resolved_directory_checks
 from recon_tool.cli.doctor_report import (
     CERTSPOTTER_CHECK_NAME,
     CT_CHECK_NAME,
@@ -987,6 +987,7 @@ async def collect_doctor_checks() -> list[DoctorCheck]:
     config_directory = config_directory_check()
     if config_directory is not None:
         checks.append(config_directory)
+    checks.extend(resolved_directory_checks())
     checks.append(_doctor_custom_fingerprints_check())
     checks.append(_doctor_signal_db_check())
     checks.append(_doctor_schema_fields_check())

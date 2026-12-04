@@ -1458,7 +1458,7 @@
           "cache",
           "clear"
         ],
-        "summary": "Clear both CT subdomain cache and TenantInfo result cache.",
+        "summary": "Clear the CT subdomain cache and result cache for a domain.",
         "usage": "recon cache clear"
       },
       {

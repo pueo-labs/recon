@@ -830,6 +830,7 @@ def delta(
     RECON_CONFIG_DIR, legacy directories, and XDG settings.
     """
     from recon_tool.cache import cache_get, cache_put, tenant_info_to_dict
+    from recon_tool.cli.collection_warnings import capture_collection_warnings, print_collection_warnings
     from recon_tool.delta import compute_delta, validate_snapshot_domain
     from recon_tool.formatter import format_delta_json, render_delta_panel, render_error
     from recon_tool.models import ReconLookupError
@@ -865,7 +866,11 @@ def delta(
 
     async def _run() -> None:
         try:
-            info, _results = await resolve_tenant(validated, timeout=timeout)
+            with capture_collection_warnings() as warnings:
+                try:
+                    info, _results = await resolve_tenant(validated, timeout=timeout)
+                finally:
+                    print_collection_warnings(warnings, get_err_console())
         except ReconLookupError as exc:
             raise_lookup_error(exc, domain=validated)
         except Exception as exc:

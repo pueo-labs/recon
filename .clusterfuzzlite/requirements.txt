@@ -297,9 +297,9 @@ opentelemetry-api==1.45.2 \
     # via
     #   mcp
     #   recon-tool
-publicsuffixlist==1.1.2.20261118 \
-    --hash=sha256:3dc010da9369afef7c5ef58db0528c3677728cf3cb5b66d45bc7f98b9da9eaec \
-    --hash=sha256:711da3d55a7ff3edec7df0f95755a75101fc04bf8714e4f345a53dc51cfa14dd
+publicsuffixlist==1.1.2.20261203 \
+    --hash=sha256:363c262e9741de98f77009836ff1457e131013224f4e32eac8b5ecd9d056de06 \
+    --hash=sha256:3ee04c571bf73eaba2dd45cbcfd1017b0627fb6de050d2cf6c25c49b3ebb13c3
     # via recon-tool
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy' \
     --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e \
