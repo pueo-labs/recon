@@ -18,8 +18,8 @@ authors:
 repository-code: "https://github.com/pueo-labs/recon"
 url: "https://github.com/pueo-labs/recon"
 license: Apache-2.0
-version: 2.27.3
-date-released: "2026-11-17"
+version: 2.27.4
+date-released: "2026-12-03"
 keywords:
   - passive reconnaissance
   - external attack surface management
