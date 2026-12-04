@@ -26,10 +26,16 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.27.5] - 2026-12-03
+
 GetUserRealm HTTP refusals now mark identity evidence unavailable and
 preserve any Autodiscover evidence collected independently.
 `recon doctor` uses the lookup request shape for its reserved-domain
 GetUserRealm connectivity check.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
 
 ## [2.27.4] - 2026-12-03
 
