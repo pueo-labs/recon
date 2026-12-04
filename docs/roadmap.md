@@ -215,6 +215,24 @@ and per-domain rows never leave the private workspace.
 
 ## What Is Next, and Why
 
+### Measure the first evidence handoff
+
+Run an offline first-use exercise from the README using three synthetic
+fixtures: a documented match, a successful no-match, and an unavailable
+source. Start at the panel, trace one claim with `--explain`, and hand off
+the same case with `recon review`. Check that a reviewer can identify the
+evidence source, distinguish the two empty outcomes, and find the collection
+gap from both the CLI and MCP artifacts. Treat a wrong interpretation or an
+extra command needed to recover the evidence as a concrete improvement
+candidate. Record the fixture, output path, and observation behind each
+change.
+
+Use the [Internet.nl report explanation](https://internet.nl/faqs/report/) as
+a reference for helping readers interpret individual checks. For
+post-quantum handoffs, use the fields in the
+[NCCoE inventory guide](https://pages.nist.gov/nccoe-migration-post-quantum-cryptography/)
+to identify what a service owner still needs to supply.
+
 ### Post-quantum migration evidence
 
 The [defender workflow](defender-workflow.md#post-quantum-migration-handoff)

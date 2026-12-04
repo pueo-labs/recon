@@ -403,9 +403,9 @@ fingerprints:
   confidence: high
   detections:
   - type: cname
-    pattern: eloqua.com
+    pattern: '^s[0-9]+\.t\.eloqua\.com\.?$'
     reference: https://docs.oracle.com/en/cloud/saas/marketing/eloqua-user/Help/EloquaAsynchronousTrackingScripts/Tasks/BasicPageTrackingFirst.htm
-    verified: '2026-10-28'
+    verified: '2026-12-03'
     description: >-
       CNAME whose target is under eloqua.com. Oracle's current
       first-party cookie tracking guide says the tracking domain
@@ -545,7 +545,7 @@ fingerprints:
   - type: txt
     pattern: ^e2ma-verification=
     reference: https://help.myemma.com/s/article/DomainKeys-Identified-Mail-DKIM
-    verified: '2026-10-28'
+    verified: '2026-12-03'
     description: >-
       Emma account-validation TXT. The current DKIM setup guide
       shows an apex TXT whose value begins with `e2ma-verification=`

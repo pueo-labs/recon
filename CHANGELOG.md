@@ -26,6 +26,18 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.27.6] - 2026-12-03
+
+Require PyYAML 6.0.4 for Python 3.15 wheels and the upstream fix for
+exponential merge-key expansion. Maintainers can admit named, due catalog
+rules into a bounded reference review.
+Refresh four first-party catalog references and narrow the Anthropic TXT
+prefix and Oracle Eloqua tracking CNAME to the documented shapes.
+
+### Tool Surface Changes
+
+Tool surface changes: no recon CLI command or flag changes.
+
 ## [2.27.5] - 2026-12-03
 
 GetUserRealm HTTP refusals now mark identity evidence unavailable and

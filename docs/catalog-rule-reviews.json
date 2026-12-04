@@ -1764,6 +1764,90 @@
       "reviewed_on": "2026-11-17",
       "source_checked_on": "2026-11-17",
       "reason": "Custom-from page checked 2026-11-17: https://www.qualtrics.com/support/survey-platform/distributions-module/email-distribution/using-a-custom-from-address/. It prints include:_spf.qualtrics.com. That host matches the catalog suffix. The rule observes that include. It does not prove that Qualtrics is sending mail. The envelope sender on another host was not added."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "anthropic",
+        "detection_type": "txt",
+        "pattern": "^anthropic-domain-verification"
+      },
+      "before": "8fb8caa06f4456e49aa2c7f05f47e3af06c4221e7be0df9ccd3c9fd0f108492e",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-03",
+      "source_checked_on": "2026-12-03",
+      "reason": "The vendor documents a TXT value beginning with anthropic-domain-verification-; the final delimiter distinguishes the documented prefix from lookalikes. https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso"
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "anthropic",
+        "detection_type": "txt",
+        "pattern": "^anthropic-domain-verification-"
+      },
+      "before": null,
+      "after": "8e713c2517d00b5f14b8988d2f9ed0dcf09a6466216dfce866cbcef582e30dcd",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-03",
+      "source_checked_on": "2026-12-03",
+      "reason": "The vendor documents a TXT value beginning with anthropic-domain-verification-; the final delimiter distinguishes the documented prefix from lookalikes. https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso"
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "mistral",
+        "detection_type": "txt",
+        "pattern": "^mistral-domain-verification="
+      },
+      "before": "fe894a38db4ff564033442580168582f3aba0797edcfc6b490ee36a7c664bc76",
+      "after": "7faeb6c754c760906a535110e30869d8810cce5f1e0dc3591f97bf373240beae",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-03",
+      "source_checked_on": "2026-12-03",
+      "reason": "The current quickstart documents the root TXT value with the mistral-domain-verification= prefix. https://docs.mistral.ai/getting-started/quickstarts/admin/configure-sso"
+    },
+    {
+      "rule": {
+        "source": "crm-marketing.yaml",
+        "slug": "eloqua",
+        "detection_type": "cname",
+        "pattern": "^s[0-9]+\\.t\\.eloqua\\.com\\.?$"
+      },
+      "before": null,
+      "after": "3bc409500d2b275c783106eb682d221c8745f6667133304b2457bc224a9198ae",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-03",
+      "source_checked_on": "2026-12-03",
+      "reason": "Oracle documents first-party tracking targets of the form s followed by a numeric site ID and .t.eloqua.com. A generic Eloqua suffix does not establish this tracking configuration. https://docs.oracle.com/en/cloud/saas/marketing/eloqua-user/Help/EloquaAsynchronousTrackingScripts/Tasks/BasicPageTrackingFirst.htm"
+    },
+    {
+      "rule": {
+        "source": "crm-marketing.yaml",
+        "slug": "eloqua",
+        "detection_type": "cname",
+        "pattern": "eloqua.com"
+      },
+      "before": "7602d31d6e302e95b78ab6f0bca06a1c638871cd2fb2a7628b1ffdd7e6d5829d",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-03",
+      "source_checked_on": "2026-12-03",
+      "reason": "Oracle documents first-party tracking targets of the form s followed by a numeric site ID and .t.eloqua.com. A generic Eloqua suffix does not establish this tracking configuration. https://docs.oracle.com/en/cloud/saas/marketing/eloqua-user/Help/EloquaAsynchronousTrackingScripts/Tasks/BasicPageTrackingFirst.htm"
+    },
+    {
+      "rule": {
+        "source": "crm-marketing.yaml",
+        "slug": "emma",
+        "detection_type": "txt",
+        "pattern": "^e2ma-verification="
+      },
+      "before": "abebcb2f1d189ebde029aa0562e37a2a90372d2de4455f03ee82c9f31f134e1f",
+      "after": "4d6f5e798313af7b2e2944849acb10856fca3eef25d0569140129de1634d8bb4",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-03",
+      "source_checked_on": "2026-12-03",
+      "reason": "The current DKIM setup guide documents the root TXT marker e2ma-verification= followed by an account validation hash. https://help.myemma.com/s/article/DomainKeys-Identified-Mail-DKIM"
     }
   ]
 }

@@ -63,7 +63,7 @@ def _row(metadata: DetectionMetadata, **changes: object) -> dict[str, object]:
 
 
 def _admit(root: Path, *, proposals: int = 8) -> Path:
-    freshness.due_work(root, "2026-10", as_of=TODAY, review_limit=2, proposal_limit=proposals)
+    freshness.due_work(root, "2026-10", as_of=TODAY, budget=freshness.ReviewBudget(2, proposals))
     return root / "freshness" / "2026-10" / "admission.json"
 
 
@@ -122,15 +122,52 @@ def test_proposal_claim_serializes_rule_intents_and_requires_remote_resolution(t
 def test_repeated_monthly_wake_preserves_one_frozen_bounded_scope(
     catalog: list[DetectionMetadata], tmp_path: Path
 ) -> None:
-    first = freshness.due_work(tmp_path, "2026-10", as_of=TODAY, review_limit=2)
+    first = freshness.due_work(tmp_path, "2026-10", as_of=TODAY, budget=freshness.ReviewBudget(2))
     assert first["due_total"] == len(catalog)
     assert first["deferred_by_budget"] == 1
     path = tmp_path / "freshness" / "2026-10" / "admission.json"
     original = path.read_bytes()
-    assert freshness.due_work(tmp_path, "2026-10", as_of=date(2026, 10, 24), review_limit=2) == first
+    assert freshness.due_work(tmp_path, "2026-10", as_of=date(2026, 10, 24), budget=freshness.ReviewBudget(2)) == first
     assert path.read_bytes() == original
     with pytest.raises(ValueError, match="without expanding scope"):
-        freshness.due_work(tmp_path, "2026-10", as_of=TODAY, review_limit=3)
+        freshness.due_work(tmp_path, "2026-10", as_of=TODAY, budget=freshness.ReviewBudget(3))
+
+
+def test_named_recheck_receipt_preserves_the_ordinary_queue(catalog: list[DetectionMetadata], tmp_path: Path) -> None:
+    identity = freshness.rule_id(catalog[2].key)
+    period = "2026-10-reference"
+    receipt = freshness.due_work(tmp_path, period, as_of=TODAY, budget=freshness.ReviewBudget(1), rule_ids=(identity,))
+    assert receipt["requested_rule_ids"] == [identity]
+    assert (
+        freshness.due_work(tmp_path, period, as_of=TODAY, budget=freshness.ReviewBudget(1), rule_ids=(identity,))
+        == receipt
+    )
+    with pytest.raises(ValueError, match="without expanding scope"):
+        freshness.due_work(tmp_path, period, as_of=TODAY, budget=freshness.ReviewBudget(1))
+    ordinary = freshness.due_work(tmp_path, "2026-10", as_of=TODAY, budget=freshness.ReviewBudget(2))
+    expected = freshness.due_work(tmp_path / "ordinary", "2026-10", as_of=TODAY, budget=freshness.ReviewBudget(2))
+    assert ordinary["rules"] == expected["rules"]
+    with pytest.raises(ValueError, match="already reserved"):
+        freshness.due_work(tmp_path, "2026-10-other", as_of=TODAY, rule_ids=(identity,))
+    admission = tmp_path / "freshness" / period / "admission.json"
+    result = freshness.review_cycle(admission, _input(tmp_path, [_row(catalog[2])]), as_of=TODAY)
+    assert result["status"] == "no_change"
+
+
+def test_named_recheck_rejects_unknown_duplicate_over_budget_and_recent_rules(
+    catalog: list[DetectionMetadata], tmp_path: Path
+) -> None:
+    first, second = (freshness.rule_id(row.key) for row in catalog[:2])
+    with pytest.raises(ValueError, match="unknown"):
+        freshness.due_work(tmp_path, "2026-10", as_of=TODAY, rule_ids=("missing",))
+    for ids in ((first, first), (first, second)):
+        with pytest.raises(ValueError, match="fit the review budget"):
+            freshness.due_work(tmp_path, "2026-10", as_of=TODAY, budget=freshness.ReviewBudget(1), rule_ids=ids)
+    row = _row(catalog[0]) | {"review_digest": catalog[0].review_digest}
+    freshness.HISTORY.write_text(json.dumps({"schema_version": 1, "reviews": [row]}))
+    with pytest.raises(ValueError, match="not due"):
+        freshness.due_work(tmp_path, "2026-10", as_of=TODAY, rule_ids=(first,))
+    assert not (tmp_path / "freshness").exists()
 
 
 def test_partial_review_resumes_without_overwriting_original_or_repeating_work(
@@ -243,7 +280,7 @@ def test_partial_cycle_owns_unfinished_rules_and_next_cycle_respects_completed_d
 ) -> None:
     admission = _admit(tmp_path)
     freshness.review_cycle(admission, _input(tmp_path, [_row(catalog[0])]), as_of=TODAY)
-    next_cycle = freshness.due_work(tmp_path, "2026-11", as_of=date(2026, 11, 1), review_limit=2)
+    next_cycle = freshness.due_work(tmp_path, "2026-11", as_of=date(2026, 11, 1), budget=freshness.ReviewBudget(2))
     assert next_cycle["owned_by_other_cycle"] == 1
     assert next_cycle["due_total"] == 1
     assert next_cycle["rules"][0]["rule_id"] == freshness.rule_id(catalog[2].key)
@@ -257,7 +294,7 @@ def test_skip_is_distinct_from_no_change_and_leaves_source_dates_untouched(
     assert result["status"] == "skipped"
     assert result["checked_count"] == 0
     assert (admission.parent / "skip.json").is_file()
-    next_cycle = freshness.due_work(tmp_path, "2026-11", as_of=date(2026, 11, 1), review_limit=2)
+    next_cycle = freshness.due_work(tmp_path, "2026-11", as_of=date(2026, 11, 1), budget=freshness.ReviewBudget(2))
     assert next_cycle["owned_by_other_cycle"] == 0
     assert next_cycle["due_total"] == len(catalog)
 

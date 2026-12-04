@@ -38,10 +38,10 @@ absent.
 ## Resume here
 
 GitHub, PyPI, and the MCP Registry published
-[v2.27.4](CHANGELOG.md#2274---2026-12-03) from `fcb95b42`. The release
-contains the delta warning summary, resolved doctor paths, and cache help fix.
-Exact-main CI and artifact verification passed. The public Scorecard service
-reported SAST as unavailable while CodeQL passed.
+[v2.27.5](CHANGELOG.md#2275---2026-12-03) from `131d559a`. The release
+preserves unavailable Microsoft identity evidence and uses a lookup-shaped
+doctor control. Exact-main CI and artifact verification passed. The public
+Scorecard service reported SAST as unavailable while CodeQL passed.
 
 For post-quantum migration, use the
 [defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).
@@ -56,10 +56,12 @@ The local doctor probe now uses the successful lookup-shaped request to the
 second reserved fixture. The scheduled probe against the first fixture still
 needs confirmation before changing its contract.
 
-Four overdue reference checks are recorded in
-[#431](https://github.com/pueo-labs/recon/issues/431). A targeted admission
-in [#433](https://github.com/pueo-labs/recon/issues/433) would let those
-checks receive receipts without expanding the ordinary monthly queue.
+The December reference wave used
+[named review admission](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts)
+to check four overdue rules. Next, run the
+[first evidence handoff exercise](docs/roadmap.md#measure-the-first-evidence-handoff)
+and log any point where a reader cannot tell a successful no-match from
+an unavailable source.
 
 The November 17 follow-up checked all eight November 23 references. The
 next previously scheduled batch is November 28. See the
@@ -140,8 +142,8 @@ What is next, and why:
    The closed 5,199-row drift round remains a measurement contract. It does
    not promote rules. Start at [catalog maintenance](docs/catalog-maintenance.md).
 
-2. Watch for a PyYAML cp315 wheel. Python 3.15 currently builds PyYAML
-   6.0.3 from source. The development lock now uses pip 26.3, which
+2. PyYAML 6.0.4 publishes CPython 3.15 wheels. Keep the runtime lock and
+   hash-pinned export synchronized. The development lock uses pip 26.3, which
    bundles urllib3 2.8.0 with the proxy TLS and chunk-size fixes.
 
 3. Black-box defects before any new surface. Issues 356, 357, and 358
@@ -196,8 +198,7 @@ stay on `ubuntu-latest`. actionlint v1.7.12 does not recognize
 or ignore errors. GitHub moves that label to Ubuntu 26.04 through
 2026-11-19, and the required CI lint job on 2026-11-17 already ran on
 that image. Issue 402 is that recorded floor.
-Continue the freshness loop on rules that are still due, or wait for
-the PyYAML wheel above. A later documentation or catalog date
+Continue the freshness loop on rules that are still due. A documentation or catalog date
 pass does not by itself cut another release. Batch user-visible
 behavior through the [release process](docs/release-process.md).
 
