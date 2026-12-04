@@ -37,14 +37,29 @@ absent.
 
 ## Resume here
 
+GitHub, PyPI, and the MCP Registry published
+[v2.27.4](CHANGELOG.md#2274---2026-12-03) from `fcb95b42`. The release
+contains the delta warning summary, resolved doctor paths, and cache help fix.
+Exact-main CI and artifact verification passed. The public Scorecard service
+reported SAST as unavailable while CodeQL passed.
+
 For post-quantum migration, use the
 [defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).
 The [research gate](docs/roadmap.md#post-quantum-migration-evidence) defines
 when caller-supplied cryptographic evidence would warrant a prototype.
 
 Track the scheduled Microsoft identity probe failure in
-[#426](https://github.com/pueo-labs/recon/issues/426). Verify the reserved-domain
-probe contract before changing the drift check.
+[#426](https://github.com/pueo-labs/recon/issues/426). The Windows live smoke
+passed. A synthetic replay separately reproduced the unavailable evidence
+classification defect tracked in [#430](https://github.com/pueo-labs/recon/issues/430).
+The local doctor probe now uses the successful lookup-shaped request to the
+second reserved fixture. The scheduled probe against the first fixture still
+needs confirmation before changing its contract.
+
+Four overdue reference checks are recorded in
+[#431](https://github.com/pueo-labs/recon/issues/431). A targeted admission
+in [#433](https://github.com/pueo-labs/recon/issues/433) would let those
+checks receive receipts without expanding the ordinary monthly queue.
 
 The November 17 follow-up checked all eight November 23 references. The
 next previously scheduled batch is November 28. See the

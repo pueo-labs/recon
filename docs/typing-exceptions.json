@@ -1834,7 +1834,7 @@
       "tests/test_dns_collection_truth.py": {
         "reportPrivateUsage": {
           "count": 5,
-          "digest": "04fe2f2867fed9e6fdd3d5d0182a1320afe306643b565813cb46073515d19b20"
+          "digest": "9fcaf96d83c78578039c41bd10e4de14c3b571d63071821382f219cb1bade9cf"
         }
       },
       "tests/test_dns_replay.py": {

@@ -26,12 +26,8 @@ from recon_tool.validator import strip_control_chars
 # (Microsoft-returned, but body-capped) response from inflating the list.
 _MAX_AUTODISCOVER_DOMAINS = 1000
 
-# GetUserRealm answers HTTP 200 for every syntactically valid domain, including
-# domains with no Azure AD tenant at all. Only these two NameSpaceType values
-# are tenant-positive; the endpoint reports "Unknown" (and historically other
-# non-tenant markers) for the negative case. Treating any non-empty string as an
-# auth type turned that negative answer into a Microsoft 365 detection and wrote
-# an auth_type that ``delta`` then rejects as out of contract.
+# A successful GetUserRealm response can report "Unknown" for a domain without
+# an observed tenant. Only these two NameSpaceType values support a detection.
 _TENANT_NAMESPACE_TYPES = frozenset({"Federated", "Managed"})
 
 logger = logging.getLogger("recon")
@@ -39,6 +35,12 @@ logger = logging.getLogger("recon")
 USERREALM_URL = "https://login.microsoftonline.com/GetUserRealm.srf"
 
 AUTODISCOVER_URL = "https://autodiscover-s.outlook.com/autodiscover/autodiscover.svc"
+
+
+def user_realm_params(domain: str) -> dict[str, str]:
+    """Build the synthetic login used by lookup and connectivity diagnostics."""
+    return {"login": f"user@{domain}", "json": "1"}
+
 
 # Template uses {domain} placeholder — callers MUST xml-escape the value.
 AUTODISCOVER_BODY = """<?xml version="1.0" encoding="utf-8"?>
@@ -145,14 +147,8 @@ class UserRealmSource:
 
         async with http_client(kwargs.get("client")) as client:
             # 1. GetUserRealm
-            # The "user@" prefix is arbitrary — Microsoft's endpoint only cares
-            # about the domain part after @. Any local-part works. We use "user"
-            # because it's innocuous and doesn't look like a real probe.
             try:
-                resp = await client.get(
-                    USERREALM_URL,
-                    params={"login": f"user@{domain}", "json": "1"},
-                )
+                resp = await client.get(USERREALM_URL, params=user_realm_params(domain))
                 if resp.status_code == 200:
                     data = resp.json()
                     if isinstance(data, dict):
@@ -169,8 +165,9 @@ class UserRealmSource:
                             domain,
                             type(data).__name__,
                         )
-                elif resp.status_code == 429 or resp.status_code >= 500:
+                else:
                     degraded_sources.add("identity:user_realm")
+                    logger.debug("GetUserRealm returned HTTP %s for %s", resp.status_code, domain)
             except (httpx.HTTPError, ValueError) as exc:
                 degraded_sources.add("identity:user_realm")
                 logger.debug("GetUserRealm failed for %s: %s", domain, exc)

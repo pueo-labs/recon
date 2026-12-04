@@ -132,12 +132,14 @@ def offline_http(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def negative_http(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Answer every HTTP request with a clean 400, as identity endpoints do for unknown names."""
+    """Return each identity endpoint's successful no-match response."""
 
-    async def _bad_request(self: Any, request: httpx.Request) -> httpx.Response:
+    async def _no_match(self: Any, request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/GetUserRealm.srf":
+            return httpx.Response(200, json={"NameSpaceType": "Unknown"}, request=request)
         return httpx.Response(400, json={}, request=request)
 
-    monkeypatch.setattr(recon_http._SSRFSafeTransport, "handle_async_request", _bad_request)
+    monkeypatch.setattr(recon_http._SSRFSafeTransport, "handle_async_request", _no_match)
 
 
 def _install_resolver(monkeypatch: pytest.MonkeyPatch, behavior: Behavior) -> _FakeResolver:

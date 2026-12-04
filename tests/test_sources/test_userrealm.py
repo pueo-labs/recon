@@ -118,6 +118,25 @@ class TestUserRealmSourceLookup:
         assert result.display_name is None
         assert result.default_domain is None
 
+    @pytest.mark.parametrize("autodiscover_matches", [False, True])
+    @pytest.mark.asyncio
+    async def test_getuserrealm_refusal_preserves_collection_gap(self, autodiscover_matches: bool) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.method == "GET":
+                return httpx.Response(400, text="AADSTS5000224: resource unavailable")
+            if autodiscover_matches:
+                return httpx.Response(200, text=AUTODISCOVER_XML)
+            return httpx.Response(404)
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            result = await UserRealmSource().lookup("alpha.invalid", client=client)
+
+        assert result.degraded_sources == ("identity:user_realm",)
+        assert result.auth_type is None
+        assert result.source_unavailable is not autodiscover_matches
+        assert result.m365_detected is autodiscover_matches
+        assert bool(result.tenant_domains) is autodiscover_matches
+
     @pytest.mark.asyncio
     async def test_empty_brand_name_ignored(self):
         def handler(request: httpx.Request) -> httpx.Response:
