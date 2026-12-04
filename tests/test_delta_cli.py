@@ -6,6 +6,8 @@ The delta command reads the last cached TenantInfo from the main cache
 
 from __future__ import annotations
 
+import json
+import logging
 import os
 from collections.abc import Iterator
 from pathlib import Path
@@ -99,6 +101,26 @@ class TestDeltaCLI:
         # The delta panel should mention the added/removed services
         out = result.output.lower()
         assert "slack" in out or "google workspace" in out
+
+    def test_delta_summarizes_warnings_on_stderr(self, tmp_recon_home: Path) -> None:
+        baseline = _tenant("alpha.invalid")
+        cache_put("alpha.invalid", baseline)
+
+        async def resolve(domain: str, *, timeout: float) -> tuple[TenantInfo, list[object]]:
+            for host in ("mail.example.com", "mail.example.com", "login.example.com"):
+                logging.getLogger("recon").warning(
+                    "could not resolve %s", host, extra={"recon_condition": "unresolved_host", "recon_host": host}
+                )
+            return baseline, []
+
+        with patch("recon_tool.resolver.resolve_tenant", new=resolve):
+            result = runner.invoke(app, ["delta", "alpha.invalid", "--json"])
+
+        assert result.exit_code == 0
+        assert isinstance(json.loads(result.stdout), dict)
+        assert result.stderr.count("2 hosts could not be resolved") == 1
+        assert result.stderr.count("mail.example.com") == 1
+        assert "Run recon doctor." in result.stderr
 
     def test_delta_timeout_preserves_failure_and_exits_4(self, tmp_recon_home: Path) -> None:
         cache_put("alpha.invalid", _tenant("alpha.invalid"))

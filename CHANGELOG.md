@@ -26,6 +26,15 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.27.4] - 2026-12-03
+
+`recon delta` summarizes repeated collector warnings on stderr. `recon doctor`
+reports the resolved config, cache, and state directories in text and JSON.
+`recon cache clear --help` describes the current cache behavior.
+
+Document the post-quantum migration handoff for service owners and refresh
+the pinned GitHub Actions with their matching posture assertions.
+
 Refresh the pinned build, installer, security and release tools, the draft
 Terraform module lock, and two development dependencies. Recheck eight
 mail-routing, verification and custom-domain rules against vendor guidance.
@@ -35,7 +44,7 @@ scores and identifies checks the provider could not evaluate. The optional
 validation harness now pins OpenAI 3.55.0.
 
 Refresh the runtime lock and its hash-pinned export to Typer 0.29.2,
-annotated-doc 0.0.7, and the November 18 Public Suffix List package.
+annotated-doc 0.0.7, and the December 3 Public Suffix List package.
 
 ### Tool Surface Changes
 

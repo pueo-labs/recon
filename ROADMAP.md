@@ -37,6 +37,15 @@ absent.
 
 ## Resume here
 
+For post-quantum migration, use the
+[defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).
+The [research gate](docs/roadmap.md#post-quantum-migration-evidence) defines
+when caller-supplied cryptographic evidence would warrant a prototype.
+
+Track the scheduled Microsoft identity probe failure in
+[#426](https://github.com/pueo-labs/recon/issues/426). Verify the reserved-domain
+probe contract before changing the drift check.
+
 The November 17 follow-up checked all eight November 23 references. The
 next previously scheduled batch is November 28. See the
 [catalog review](docs/catalog-maintenance.md#november-17-mail-and-custom-domain-recheck).

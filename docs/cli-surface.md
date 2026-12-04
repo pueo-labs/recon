@@ -228,7 +228,7 @@ Summary: Check for and install the latest recon release.
 ## `recon cache clear`
 
 Kind: command
-Summary: Clear both CT subdomain cache and TenantInfo result cache.
+Summary: Clear the CT subdomain cache and result cache for a domain.
 
 | Name | Kind | Tokens | Required | Type | Default | Choices |
 |---|---|---|---|---|---|---|

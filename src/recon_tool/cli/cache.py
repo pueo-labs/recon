@@ -333,11 +333,7 @@ def cache_clear(
     force: bool = typer.Option(False, "--force", "-f", help="Skip the confirmation prompt for --all."),
     exact: bool = typer.Option(False, "--exact", help="Clear the literal host cache key instead of its apex."),
 ) -> None:
-    """Clear both CT subdomain cache and TenantInfo result cache.
-
-    Earlier this only cleared the CT cache, which left stale
-    TenantInfo results silently served from ~/.recon/cache/ even
-    after a recon cache clear.
+    """Clear the CT subdomain cache and result cache for a domain.
 
     --all wipes everything, so it confirms first when run interactively and
     requires --force in a non-interactive scripted context.
