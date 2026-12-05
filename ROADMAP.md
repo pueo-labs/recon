@@ -49,10 +49,13 @@ The [research gate](docs/roadmap.md#post-quantum-migration-evidence) defines
 when caller-supplied cryptographic evidence would warrant a prototype.
 
 Follow the [maintenance waves](docs/roadmap.md#maintenance-waves).
-First verify the mixed Microsoft source result in
-[#437](https://github.com/pueo-labs/recon/issues/437). Next verify the
-hosted provider control in [#426](https://github.com/pueo-labs/recon/issues/426)
-and review the development lock in [#442](https://github.com/pueo-labs/recon/issues/442).
+The mixed Microsoft source result is fixed on main in
+[#437](https://github.com/pueo-labs/recon/issues/437). The hosted provider
+control and fixture refusal are covered in
+[#426](https://github.com/pueo-labs/recon/issues/426). The development lock
+review is tracked in [#442](https://github.com/pueo-labs/recon/issues/442).
+After these checks, run the first-time reader handoff exercise and resume the
+monthly catalog reference queue.
 
 The November 17 follow-up checked all eight November 23 references. The
 next previously scheduled batch is November 28. See the

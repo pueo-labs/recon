@@ -601,6 +601,19 @@ client to render the standing section order without adding other analysis
 tools. Full contract, failure, privacy, and rendering semantics are in
 [review-bundles.md](review-bundles.md).
 
+Start a handoff by reading **Collection validity** and **Source
+opportunities**. In JSON, those are `workflow.collection_validity` and
+`source_opportunities`. An `observed_value` row supplied evidence. An
+`observed_empty` row completed the recorded opportunity without a value.
+An `unavailable` row records a collection gap. A `partial` row can contain
+useful evidence alongside degraded channels. The lookup health line counts
+collection units, while the review lists source roles. Use the role and its
+degraded markers to follow a gap between views.
+
+For an observed claim, open the explained baseline and follow the evidence
+IDs into the bundle's evidence ledger. In JSON, both sit under `result`.
+For a failed workflow, read the error and the failed source roles there.
+
 ## Batch and Delta
 
 ```bash
