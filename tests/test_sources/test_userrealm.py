@@ -5,7 +5,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from recon_tool.formatter.source_ladder import short_reason
+from recon_tool.formatter.source_ladder import LadderState, short_reason
 from recon_tool.models import SourceResult
 from recon_tool.sources.base import LookupSource
 from recon_tool.sources.userrealm import UserRealmSource
@@ -126,19 +126,31 @@ class TestUserRealmSourceLookup:
             ("could not resolve public.invalid, so the destination could not be validated", "could not resolve"),
         ],
     )
+    @pytest.mark.parametrize("autodiscover_matches", [False, True])
     @pytest.mark.asyncio
-    async def test_unavailable_realm_preserves_destination_reason(self, message: str, reason: str) -> None:
+    async def test_unavailable_realm_preserves_destination_reason(
+        self, message: str, reason: str, autodiscover_matches: bool
+    ) -> None:
         def handler(request: httpx.Request) -> httpx.Response:
             if request.method == "GET":
                 raise httpx.ConnectError(message, request=request)
+            if autodiscover_matches:
+                return httpx.Response(200, text=AUTODISCOVER_XML)
             return httpx.Response(404)
 
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             result = await UserRealmSource().lookup("alpha.invalid", client=client)
 
         assert result.degraded_sources == ("identity:user_realm",)
-        assert result.source_unavailable
-        assert short_reason(result.error) == reason
+        assert result.source_unavailable is not autodiscover_matches
+        assert short_reason(result.partial_failure if autodiscover_matches else result.error) == reason
+        ladder = LadderState(["user_realm"])
+        ladder.finalize([result])
+        if autodiscover_matches:
+            assert result.error is None
+            assert ladder.health_line() == f"1 source: 1 matched (GetUserRealm unavailable: {reason})"
+        else:
+            assert ladder.health_line() == f"1 source: 1 unavailable (user realm: {reason})"
 
     @pytest.mark.parametrize("autodiscover_matches", [False, True])
     @pytest.mark.asyncio

@@ -232,6 +232,7 @@ class UserRealmSource:
                     tenant_domains=tuple(tenant_domains),
                     degraded_sources=tuple(sorted(degraded_sources)),
                     evidence=tuple(evidence),
+                    partial_failure=failure or ("Autodiscover returned unusable data" if degraded_sources else None),
                 )
 
             return SourceResult(

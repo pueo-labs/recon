@@ -215,6 +215,30 @@ and per-domain rows never leave the private workspace.
 
 ## What Is Next, and Why
 
+### Maintenance waves
+
+1. **Make partial identity evidence visible.** Replay both DNS failure and
+   private-address refusal with and without an Autodiscover match. The health
+   line and verbose output must show the failed subrequest while preserving
+   positive evidence and stable JSON. [Issue #437](https://github.com/pueo-labs/recon/issues/437).
+2. **Separate provider drift from fixture refusal.** The same hosted job
+   observed HTTP 400 with AADSTS5000224 for example.com and a healthy
+   example.org control. Keep the control's raw response contract strict.
+   Verify the known refusal maps to unavailable, keep the refusal visible,
+   and fail on unexpected statuses or a broken control.
+   [Hosted replay](https://github.com/pueo-labs/recon/actions/runs/47469809155).
+   [Microsoft error reference](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes).
+3. **Review the development lock.** Re-resolve filelock 4.3.3 with pinned uv,
+   confirm runtime resolution is unchanged, and exercise the locked audit and
+   virtualenv paths. [Issue #442](https://github.com/pueo-labs/recon/issues/442).
+4. **Complete the first evidence handoff.** Compare the panel, explanation,
+   and CLI and MCP review artifacts on the same synthetic cases. Record
+   where the evidence or the collection gap takes an extra step to find.
+
+Each wave requires the Windows gate and exact-main hosted CI. Batch compatible
+user-facing fixes for a patch release. Keep development-only lock changes and
+planning documentation on the usual release cadence.
+
 ### Measure the first evidence handoff
 
 Run an offline first-use exercise from the README using three synthetic
