@@ -24,6 +24,26 @@ _BASE = TenantInfo(
 
 
 @pytest.mark.parametrize(
+    ("marker", "channel"),
+    [("identity:user_realm", "GetUserRealm"), ("identity:autodiscover", "Autodiscover")],
+)
+def test_verbose_keeps_a_match_and_its_failed_identity_subrequest(marker: str, channel: str) -> None:
+    result = SourceResult(
+        source_name="user_realm",
+        m365_detected=True,
+        display_name="Synthetic Alpha",
+        degraded_sources=(marker,),
+        partial_failure="could not resolve public.invalid",
+    )
+    buffer = StringIO()
+    render_verbose_sources([result], console=Console(file=buffer, width=180, no_color=True))
+    output = buffer.getvalue()
+    assert "match user_realm" in output
+    assert f"{channel} unavailable: could not resolve" in output
+    assert "public.invalid" not in output
+
+
+@pytest.mark.parametrize(
     ("overrides", "expected"),
     [
         ({}, None),

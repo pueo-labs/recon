@@ -105,6 +105,9 @@ def short_reason(error: str | None) -> str:
 def _result_outcome(result: SourceResult) -> UnitOutcome:
     """Use the shared display state and supply the compact ladder reason."""
     state = source_display_state(result)
+    if state == "match" and result.source_name == "user_realm" and result.partial_failure:
+        channel = "GetUserRealm" if "identity:user_realm" in result.degraded_sources else "Autodiscover"
+        return UnitOutcome(state, f"{channel} unavailable: {short_reason(result.partial_failure)}")
     if state != "unavailable":
         return UnitOutcome(state)
     if result.source_name == _DNS_UNIT and not result.source_unavailable:
@@ -227,7 +230,7 @@ class LadderState:
             return None
         settled = [outcome for outcome in outcomes if outcome is not None]
         if any(outcome.state == "match" for outcome in settled):
-            return UnitOutcome("match")
+            return UnitOutcome("match", "; ".join(o.reason for o in settled if o.state == "match" and o.reason) or None)
         unavailable = [outcome for outcome in settled if outcome.state == "unavailable"]
         if unavailable:
             return UnitOutcome("unavailable", "; ".join(o.reason for o in unavailable if o.reason) or None)
@@ -253,6 +256,8 @@ class LadderState:
             counts[outcome.state] += 1
             if outcome.state == "unavailable":
                 reasons.append(f"{UNIT_LABELS.get(unit, unit)}: {outcome.reason or 'unavailable'}")
+            elif outcome.reason and outcome.state == "match":
+                reasons.append(outcome.reason)
         total = len(settled)
         parts = [
             f"{counts[state]} {word}"
@@ -279,7 +284,7 @@ class LadderState:
                 word = Text("collecting", style=theme.MUTED)
             elif outcome.state == "match":
                 mark = Text(theme.glyph("ok"), style=theme.SUCCESS)
-                word = Text("matched")
+                word = Text(f"matched ({outcome.reason})" if outcome.reason else "matched")
             elif outcome.state == "no_match":
                 mark = Text(theme.glyph("neutral"), style=theme.MUTED)
                 word = Text("no match", style=theme.MUTED)

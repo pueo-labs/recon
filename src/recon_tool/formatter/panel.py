@@ -1014,7 +1014,8 @@ def _verbose_unit_detail(unit: str, outcome: UnitOutcome, primary: dict[str, Sou
     if outcome.state == "match":
         if result is None:
             return "data returned"
-        return _source_success_description(result)
+        detail = _source_success_description(result)
+        return f"{detail} ({outcome.reason})" if outcome.reason else detail
     if result is not None and result.error:
         return result.error
     return _verbose_state_word(outcome)

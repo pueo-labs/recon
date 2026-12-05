@@ -26,6 +26,9 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+Show a failed GetUserRealm or Autodiscover subrequest in source health and
+verbose lookup when the other Microsoft request supplies matching evidence.
+
 ## [2.27.7] - 2026-12-04
 
 Use the same match, no-match, and unavailable classifications in source

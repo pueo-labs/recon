@@ -38,31 +38,21 @@ absent.
 ## Resume here
 
 GitHub, PyPI, and the MCP Registry published
-[v2.27.6](CHANGELOG.md#2276---2026-12-03) from `d2ddcd40`. The release
-updates PyYAML and refreshes four catalog references. Exact-main CI and
-artifact verification passed.
+[v2.27.7](CHANGELOG.md#2277---2026-12-04) from `b1b018b8`. Exact-main CI
+and artifact verification passed. Source displays agree on unavailable
+evidence, and doctor applies lookup destination validation to Microsoft
+identity endpoints.
 
 For post-quantum migration, use the
 [defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).
 The [research gate](docs/roadmap.md#post-quantum-migration-evidence) defines
 when caller-supplied cryptographic evidence would warrant a prototype.
 
-Track the scheduled Microsoft identity probe failure in
-[#426](https://github.com/pueo-labs/recon/issues/426). The Windows live smoke
-and latest hosted probe passed. If the HTTP 400 recurs, compare the reserved
-input and control response on the same runner before replacing the probe.
-A synthetic replay separately reproduced the unavailable evidence
-classification defect tracked in [#430](https://github.com/pueo-labs/recon/issues/430).
-The local doctor probe now uses the successful lookup-shaped request to the
-second reserved fixture. The scheduled probe against the first fixture still
-needs confirmation before changing its contract.
-
-The December reference wave used
-[named review admission](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts)
-to check four overdue rules. Next, run the
-[first evidence handoff exercise](docs/roadmap.md#measure-the-first-evidence-handoff)
-and log any point where a reader cannot tell a successful no-match from
-an unavailable source.
+Follow the [maintenance waves](docs/roadmap.md#maintenance-waves).
+First verify the mixed Microsoft source result in
+[#437](https://github.com/pueo-labs/recon/issues/437). Next verify the
+hosted provider control in [#426](https://github.com/pueo-labs/recon/issues/426)
+and review the development lock in [#442](https://github.com/pueo-labs/recon/issues/442).
 
 The November 17 follow-up checked all eight November 23 references. The
 next previously scheduled batch is November 28. See the

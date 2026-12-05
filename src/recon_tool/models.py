@@ -687,11 +687,11 @@ class SourceResult:
     # ``error`` with this flag false. The distinction prevents failed sources
     # from being interpreted as observed absence during merge and delta.
     source_unavailable: bool = False
-    # No observation attempt (an opt-in probe left off): neither a clean result
-    # nor a failure, so it is excluded from the all_sources_failed decision.
+    # Unattempted opt-in probes are excluded from all_sources_failed.
     not_attempted: bool = False
     # "nxdomain" when every clean resolver response for the queried name was NXDOMAIN.
     dns_name_status: str | None = None
+    partial_failure: str | None = None  # Failed subrequest when the source supplied evidence.
 
     @property
     def crtsh_degraded(self) -> bool:
