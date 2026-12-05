@@ -251,11 +251,16 @@ extra command needed to recover the evidence as a concrete improvement
 candidate. Record the fixture, output path, and observation behind each
 change.
 
-The formatter replay found a timeout that source details called unavailable
-while verbose output counted it as a no-match. The shared classification now
-has fixture coverage for a match, a clean no-match, and unavailable identity
-and DNS evidence. Continue the exercise through the CLI and MCP review
-entry points to verify what the reviewer receives.
+The Windows offline replay used a reserved apex with a DMARC reject record,
+successful empty responses, and total collection failure. Panel and explain
+reported the match, no-match, and unavailable cases. CLI review and the MCP
+review tool agreed on `dns_records` states `observed_value`,
+`observed_empty`, and `unavailable`. The DMARC claim appeared in the
+explained baseline with an evidence ID. The failed case returned source
+opportunities with no successful baseline. The
+[getting-started guide](getting-started.md#namespace-review-bundles) now shows
+where to find those fields and how the source roles relate to lookup health.
+This was a synthetic replay. A first-time reader exercise remains open.
 
 Use the [Internet.nl report explanation](https://internet.nl/faqs/report/) as
 a reference for helping readers interpret individual checks. For

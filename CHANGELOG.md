@@ -26,8 +26,16 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.27.8] - 2026-12-05
+
 Show a failed GetUserRealm or Autodiscover subrequest in source health and
 verbose lookup when the other Microsoft request supplies matching evidence.
+The getting-started guide now shows how to follow source opportunities and
+evidence IDs through a review handoff.
+
+### Tool Surface Changes
+
+Tool surface changes: no recon CLI command or flag changes.
 
 ## [2.27.7] - 2026-12-04
 
