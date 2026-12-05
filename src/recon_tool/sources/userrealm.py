@@ -144,6 +144,13 @@ class UserRealmSource:
         auth_type: str | None = None
         tenant_domains: list[str] = []
         degraded_sources: set[str] = set()
+        failure: str | None = None
+
+        def record_failure(channel: str, reason: str) -> None:
+            nonlocal failure
+            degraded_sources.add(channel)
+            failure = failure or reason
+            logger.debug("%s for %s", reason, domain)
 
         async with http_client(kwargs.get("client")) as client:
             # 1. GetUserRealm
@@ -159,18 +166,11 @@ class UserRealmSource:
                         if isinstance(ns_type, str) and ns_type in _TENANT_NAMESPACE_TYPES:
                             auth_type = ns_type
                     else:
-                        degraded_sources.add("identity:user_realm")
-                        logger.debug(
-                            "GetUserRealm returned invalid JSON shape for %s: %s",
-                            domain,
-                            type(data).__name__,
-                        )
+                        record_failure("identity:user_realm", "GetUserRealm returned invalid JSON shape")
                 else:
-                    degraded_sources.add("identity:user_realm")
-                    logger.debug("GetUserRealm returned HTTP %s for %s", resp.status_code, domain)
+                    record_failure("identity:user_realm", f"GetUserRealm returned HTTP {resp.status_code}")
             except (httpx.HTTPError, ValueError) as exc:
-                degraded_sources.add("identity:user_realm")
-                logger.debug("GetUserRealm failed for %s: %s", domain, exc)
+                record_failure("identity:user_realm", f"GetUserRealm failed: {exc}")
 
             # 2. Autodiscover for domains — proper XML parsing via ElementTree
             try:
@@ -189,10 +189,9 @@ class UserRealmSource:
                         resp.text, domain, degraded_sources
                     )
                 elif resp.status_code == 429 or resp.status_code >= 500:
-                    degraded_sources.add("identity:autodiscover")
+                    record_failure("identity:autodiscover", f"Autodiscover returned HTTP {resp.status_code}")
             except httpx.HTTPError as exc:
-                degraded_sources.add("identity:autodiscover")
-                logger.debug("Autodiscover failed for %s: %s", domain, exc)
+                record_failure("identity:autodiscover", f"Autodiscover failed: {exc}")
 
             has_data = display_name or default_domain or auth_type or tenant_domains
             if has_data:
@@ -237,7 +236,12 @@ class UserRealmSource:
 
             return SourceResult(
                 source_name="user_realm",
-                error="Could not resolve display name or default domain",
+                error=failure
+                or (
+                    "Autodiscover returned unusable data"
+                    if degraded_sources
+                    else "Could not resolve display name or default domain"
+                ),
                 degraded_sources=tuple(sorted(degraded_sources)),
                 source_unavailable=bool(degraded_sources),
             )

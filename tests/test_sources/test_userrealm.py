@@ -5,6 +5,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
+from recon_tool.formatter.source_ladder import short_reason
 from recon_tool.models import SourceResult
 from recon_tool.sources.base import LookupSource
 from recon_tool.sources.userrealm import UserRealmSource
@@ -117,6 +118,27 @@ class TestUserRealmSourceLookup:
         assert result.error is not None
         assert result.display_name is None
         assert result.default_domain is None
+
+    @pytest.mark.parametrize(
+        ("message", "reason"),
+        [
+            ("SSRF blocked, public.invalid skipped: resolves to a private address", "private address skipped"),
+            ("could not resolve public.invalid, so the destination could not be validated", "could not resolve"),
+        ],
+    )
+    @pytest.mark.asyncio
+    async def test_unavailable_realm_preserves_destination_reason(self, message: str, reason: str) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.method == "GET":
+                raise httpx.ConnectError(message, request=request)
+            return httpx.Response(404)
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            result = await UserRealmSource().lookup("alpha.invalid", client=client)
+
+        assert result.degraded_sources == ("identity:user_realm",)
+        assert result.source_unavailable
+        assert short_reason(result.error) == reason
 
     @pytest.mark.parametrize("autodiscover_matches", [False, True])
     @pytest.mark.asyncio

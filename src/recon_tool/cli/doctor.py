@@ -654,10 +654,11 @@ async def _doctor_identity_checks() -> list[DoctorCheck]:
     """Probe the Microsoft identity-discovery endpoints (OIDC, GetUserRealm, Autodiscover)."""
     import httpx
 
-    from recon_tool.sources.userrealm import USERREALM_URL, user_realm_params
+    from recon_tool.http import http_client
+    from recon_tool.sources.userrealm import AUTODISCOVER_URL, USERREALM_URL, user_realm_params
 
     checks: list[DoctorCheck] = []
-    async with httpx.AsyncClient(timeout=10.0) as client:
+    async with http_client(timeout=10.0, retry_transient=False) as client:
         try:
             resp = await client.get("https://login.microsoftonline.com/common/.well-known/openid-configuration")
             checks.append(_http_check("OIDC discovery", resp.status_code))
@@ -673,7 +674,7 @@ async def _doctor_identity_checks() -> list[DoctorCheck]:
 
         try:
             resp = await client.post(
-                "https://autodiscover-s.outlook.com/autodiscover/autodiscover.svc",
+                AUTODISCOVER_URL,
                 content="<test/>",
                 headers={"Content-Type": "text/xml"},
             )
