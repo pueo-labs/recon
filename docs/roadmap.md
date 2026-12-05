@@ -227,6 +227,12 @@ extra command needed to recover the evidence as a concrete improvement
 candidate. Record the fixture, output path, and observation behind each
 change.
 
+The formatter replay found a timeout that source details called unavailable
+while verbose output counted it as a no-match. The shared classification now
+has fixture coverage for a match, a clean no-match, and unavailable identity
+and DNS evidence. Continue the exercise through the CLI and MCP review
+entry points to verify what the reviewer receives.
+
 Use the [Internet.nl report explanation](https://internet.nl/faqs/report/) as
 a reference for helping readers interpret individual checks. For
 post-quantum handoffs, use the fields in the
@@ -244,6 +250,11 @@ agreement from authentication, and represent missing evidence explicitly. Use
 synthetic fixtures for a hybrid session with RSA authentication and a logged
 certificate with unknown deployment. Keep the existing collection and scoring
 boundaries.
+
+[RFC 9848](https://datatracker.ietf.org/doc/html/rfc9848) specifies how DNS
+service bindings advertise Encrypted ClientHello configuration. Treat an
+advertisement as a configuration declaration. The service owner's handshake
+evidence is still needed to identify the negotiated key agreement.
 
 Rank and urgency are different axes. Priority 1 remains the standing highest
 trust priority because output truthfulness outranks features; its current

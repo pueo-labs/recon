@@ -26,6 +26,18 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.27.7] - 2026-12-04
+
+Use the same match, no-match, and unavailable classifications in source
+details, verbose lookup, and source health. A collection timeout now counts
+as unavailable in all three views.
+Preserve the UserRealm failure reason and apply lookup destination validation
+to the Microsoft identity checks in `recon doctor`.
+
+### Tool Surface Changes
+
+Tool surface changes: no recon CLI command or flag changes.
+
 ## [2.27.6] - 2026-12-03
 
 Require PyYAML 6.0.4 for Python 3.15 wheels and the upstream fix for

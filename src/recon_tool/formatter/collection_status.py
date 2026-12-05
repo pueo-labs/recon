@@ -15,7 +15,7 @@ from typing import Literal
 
 from recon_tool.confidence import is_confidence_contributor
 from recon_tool.models import ConfidenceLevel, SourceResult, TenantInfo
-from recon_tool.source_status import CT_PROVIDER_MARKERS, PUBLIC_ENDPOINT_PRIVATE_ADDRESS
+from recon_tool.source_status import CT_PROVIDER_MARKERS, PUBLIC_ENDPOINT_PRIVATE_ADDRESS, SourceStatus
 
 _CT_SOURCES = CT_PROVIDER_MARKERS
 # Whole-source markers for each default lookup source. The opt-in Google CSE
@@ -37,6 +37,7 @@ _SOFT_MISS_MARKERS = (
     "Not a Google Workspace",
     "No M365 tenant",
     "Not a registered M365",
+    "Could not resolve display name or default domain",
     "HTTP 400 from OIDC discovery",
     "No information could be resolved",
     "no data returned",
@@ -49,6 +50,11 @@ def source_display_state(result: SourceResult) -> SourceDisplayState:
         return "unavailable"
     if is_confidence_contributor(result):
         return "match"
+    if (
+        result.source_name == "dns_records"
+        and SourceStatus.from_degraded_sources(result.degraded_sources).unavailable_channels
+    ):
+        return "unavailable"
     if not result.error or any(marker in result.error for marker in _SOFT_MISS_MARKERS):
         return "no_match"
     return "unavailable"

@@ -33,9 +33,29 @@ from recon_tool.cli.doctor import (
     _launcher_is_in_current_workspace,
     _launcher_version,
     _render_mcp_checks,
+    collect_doctor_checks,
 )
 
 runner = CliRunner()
+
+
+@pytest.mark.asyncio
+async def test_doctor_identity_checks_apply_lookup_destination_policy() -> None:
+    from recon_tool.http import DestinationRefusal
+
+    async def refuse(host: str) -> DestinationRefusal:
+        return DestinationRefusal("private_address", host, "198.18.0.1")
+
+    names = {"OIDC discovery", "GetUserRealm", "Autodiscover"}
+    with (
+        patch("recon_tool.http._destination_refusal_async", side_effect=refuse),
+        patch("recon_tool.cli.doctor._doctor_ct_checks", return_value=[]),
+        patch("dns.resolver.resolve", _honest_resolver().resolve),
+    ):
+        checks = [check for check in await collect_doctor_checks() if check.name in names]
+
+    assert [check.name for check in checks] == ["OIDC discovery", "GetUserRealm", "Autodiscover"]
+    assert all(check.status == "fail" and "private address" in check.detail for check in checks)
 
 
 def _ok_response(status: int = 200) -> MagicMock:

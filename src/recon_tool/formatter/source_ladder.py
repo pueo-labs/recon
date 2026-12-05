@@ -24,8 +24,8 @@ from rich.text import Text
 
 from recon_tool import collection_progress as progress
 from recon_tool.collection_progress import ProgressEvent, UnitOutcome
-from recon_tool.confidence import is_confidence_contributor
 from recon_tool.formatter import theme
+from recon_tool.formatter.collection_status import source_display_state
 from recon_tool.models import SourceResult
 from recon_tool.source_status import ObservationChannel, SourceStatus
 
@@ -103,23 +103,17 @@ def short_reason(error: str | None) -> str:
 
 
 def _result_outcome(result: SourceResult) -> UnitOutcome:
-    """Classify a top-level source result.
-
-    Only an explicit ``source_unavailable`` is a failure. A stable negative
-    answer that a collector reports in ``error`` (a domain with no Microsoft
-    realm, say) is a clean no-match, not an outage.
-    """
-    if result.source_unavailable:
-        return UnitOutcome("unavailable", short_reason(result.error))
-    if is_confidence_contributor(result):
-        return UnitOutcome("match")
-    if result.source_name == _DNS_UNIT:
+    """Use the shared display state and supply the compact ladder reason."""
+    state = source_display_state(result)
+    if state != "unavailable":
+        return UnitOutcome(state)
+    if result.source_name == _DNS_UNIT and not result.source_unavailable:
         # DNS answers some queries and loses others. With nothing matched, a
         # lost channel means the empty answer was not fully observed.
         lost = SourceStatus.from_degraded_sources(result.degraded_sources).unavailable_channels
         if lost:
             return UnitOutcome("unavailable", f"{len(lost)} of {_DNS_CHANNEL_COUNT} record types unavailable")
-    return UnitOutcome("no_match")
+    return UnitOutcome("unavailable", short_reason(result.error))
 
 
 _Status = Literal["pending", "running"]

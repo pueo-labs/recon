@@ -38,10 +38,9 @@ absent.
 ## Resume here
 
 GitHub, PyPI, and the MCP Registry published
-[v2.27.5](CHANGELOG.md#2275---2026-12-03) from `131d559a`. The release
-preserves unavailable Microsoft identity evidence and uses a lookup-shaped
-doctor control. Exact-main CI and artifact verification passed. The public
-Scorecard service reported SAST as unavailable while CodeQL passed.
+[v2.27.6](CHANGELOG.md#2276---2026-12-03) from `d2ddcd40`. The release
+updates PyYAML and refreshes four catalog references. Exact-main CI and
+artifact verification passed.
 
 For post-quantum migration, use the
 [defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).
@@ -50,7 +49,9 @@ when caller-supplied cryptographic evidence would warrant a prototype.
 
 Track the scheduled Microsoft identity probe failure in
 [#426](https://github.com/pueo-labs/recon/issues/426). The Windows live smoke
-passed. A synthetic replay separately reproduced the unavailable evidence
+and latest hosted probe passed. If the HTTP 400 recurs, compare the reserved
+input and control response on the same runner before replacing the probe.
+A synthetic replay separately reproduced the unavailable evidence
 classification defect tracked in [#430](https://github.com/pueo-labs/recon/issues/430).
 The local doctor probe now uses the successful lookup-shaped request to the
 second reserved fixture. The scheduled probe against the first fixture still
