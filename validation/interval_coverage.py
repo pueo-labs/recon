@@ -107,6 +107,9 @@ def perturb_world(net: BayesianNetwork, delta: float, rng: random.Random) -> Bay
     def factor() -> float:
         return 1.0 - delta + 2.0 * delta * rng.random()
 
+    if delta == 0.0:
+        return net
+
     nodes = []
     for node in net.nodes:
         evidence = tuple(

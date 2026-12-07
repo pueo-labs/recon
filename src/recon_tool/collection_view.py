@@ -705,12 +705,13 @@ def _posterior_contract_is_current(info: TenantInfo) -> bool:
     from recon_tool.bayesian import load_network
 
     nodes = {node.name: node for node in load_network().nodes}
+    all_bindings = {(binding.kind, binding.name) for node in nodes.values() for binding in node.evidence}
+    all_groups = {binding.group for node in nodes.values() for binding in node.evidence if binding.group is not None}
     for posterior in info.posterior_observations:
         node = nodes.get(posterior.name)
         if node is None or posterior.description != node.description:
             return False
         bindings = {(binding.kind, binding.name) for binding in node.evidence}
-        groups = {binding.group for binding in node.evidence if binding.group is not None}
         for encoded in posterior.evidence_used:
             kind, separator, name = encoded.partition(":")
             if not separator or (kind, name) not in bindings:
@@ -719,9 +720,9 @@ def _posterior_contract_is_current(info: TenantInfo) -> bool:
             return False
         for item in posterior.unit_counterfactuals:
             if item.kind == "group":
-                if item.unit not in groups:
+                if item.unit not in all_groups:
                     return False
-            elif (item.kind, item.unit.removeprefix(f"{item.kind}:")) not in bindings:
+            elif (item.kind, item.unit.removeprefix(f"{item.kind}:")) not in all_bindings:
                 return False
     return True
 

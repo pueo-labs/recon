@@ -198,11 +198,11 @@ class TestTopologyValidation:
 
 def _declarative(group_absence: Any, *, second_group: bool = True) -> dict[str, Any]:
     evidence = [
-        {"signal": "g1a", "likelihood": [0.9, 0.1], "group": "gx"},
-        {"signal": "g1b", "likelihood": [0.6, 0.2], "group": "gx"},
+        {"signal": "g1a", "likelihood": [0.55, 0.1], "group": "gx"},
+        {"signal": "g1b", "likelihood": [0.25, 0.1], "group": "gx"},
     ]
     if second_group:
-        evidence.append({"signal": "g2a", "likelihood": [0.7, 0.2], "group": "gy"})
+        evidence.append({"signal": "g2a", "likelihood": [0.7, 0.3], "group": "gy"})
     node: dict[str, Any] = {
         "name": "decl",
         "description": "declarative node",
@@ -235,6 +235,12 @@ class TestGroupAbsenceValidation:
     @pytest.mark.parametrize("pair", [[0.0, 0.8], [0.2, 1.0], [1.9, 0.8], [0.2, -0.5]])
     def test_pair_open_interval_boundaries(self, tmp_path: Path, pair: list[float]) -> None:
         _rejects(tmp_path, _declarative({"gx": pair}), r"in \(0, 1\)")
+
+    def test_incoherent_present_column_rejected(self, tmp_path: Path) -> None:
+        _rejects(tmp_path, _declarative({"gx": [0.5, 0.8]}), "must sum to 1 per state")
+
+    def test_incoherent_absent_column_rejected(self, tmp_path: Path) -> None:
+        _rejects(tmp_path, _declarative({"gx": [0.2, 0.5]}), "must sum to 1 per state")
 
 
 class TestGroupAbsenceWarnings:

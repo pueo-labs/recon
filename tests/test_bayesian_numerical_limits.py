@@ -25,9 +25,17 @@ def _write_model(tmp_path: Path, scale: float, *, absence: bool = False) -> Path
     if absence:
         node["missingness"] = "declarative"
         node["group_absence"] = {}
-        for binding in node["evidence"]:
-            binding["group"] = binding["slug"]
-            node["group_absence"][binding["group"]] = [10 * scale, scale]
+        # Split remaining probability mass across two valid (0, 1) members per
+        # group so column coherence holds even when scale is subnormal.
+        half_present = (1.0 - 10 * scale) / 2.0
+        half_absent = (1.0 - scale) / 2.0
+        node["evidence"] = [
+            {"slug": f"{group}_{suffix}", "likelihood": [half_present, half_absent], "group": group}
+            for group in ("first", "second")
+            for suffix in ("a", "b")
+        ]
+        for group in ("first", "second"):
+            node["group_absence"][group] = [10 * scale, scale]
     path = tmp_path / "network.yaml"
     path.write_text(yaml.safe_dump({"version": 1, "nodes": [node]}), encoding="utf-8")
     return path

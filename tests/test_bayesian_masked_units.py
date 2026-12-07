@@ -135,20 +135,20 @@ class TestDeclarativeMasking:
 
     def test_hand_computed_full_masked_and_unfired(self, network: BayesianNetwork) -> None:
         # Evidence: DMARC reject fired, strict SPF fired, MTA-STS not fired.
-        # Policy node is isolated, prior 0.62. By hand:
-        #   full:    0.62*0.92*0.53*0.94 / (... + 0.38*0.04*0.27*0.99) = 0.9859
-        #   masked:  0.62*0.53*0.94      / (... + 0.38*0.27*0.99)      = 0.7525
-        #   unfired: 0.62*0.05*0.53*0.94 / (... + 0.38*0.85*0.27*0.99) = 0.1517
+        # Policy node is isolated, prior 0.62. By hand (coherent DMARC columns):
+        #   full:    0.62*0.6053*0.53*0.94 / (... + 0.38*0.04*0.27*0.99) = 0.9787
+        #   masked:  0.62*0.53*0.94        / (... + 0.38*0.27*0.99)      = 0.7525
+        #   unfired: 0.62*0.0329*0.53*0.94 / (... + 0.38*0.86*0.27*0.99) = 0.1042
         # (likelihoods from bayesian_network.yaml; unfired applies the
-        # dmarc_policy group_absence pair [0.05, 0.85]).
+        # dmarc_policy group_absence pair [0.0329, 0.86]).
         signals = {"dmarc_reject", "spf_strict"}
         full = infer(network, set(), signals, priors_override={})
         masked = infer(network, set(), signals, priors_override={}, masked_units=("dmarc_policy",))
         unfired = infer(network, set(), {"spf_strict"}, priors_override={})
 
-        assert _posterior(full, _POLICY) == pytest.approx(0.9859, abs=1e-4)
+        assert _posterior(full, _POLICY) == pytest.approx(0.9787, abs=1e-4)
         assert _posterior(masked, _POLICY) == pytest.approx(0.7525, abs=1e-4)
-        assert _posterior(unfired, _POLICY) == pytest.approx(0.1517, abs=1e-4)
+        assert _posterior(unfired, _POLICY) == pytest.approx(0.1042, abs=1e-4)
 
     def test_masked_sits_between_unfired_and_fired(self, network: BayesianNetwork) -> None:
         # Unobserved must be weaker than observed-present and stronger than

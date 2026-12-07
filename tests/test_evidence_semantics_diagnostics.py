@@ -66,17 +66,16 @@ class TestUnitCounterfactuals:
         assert checked >= 9  # every evidence-bound node contributed at least one
 
     def test_hand_computed_policy_counterfactuals(self, network: BayesianNetwork) -> None:
-        # DMARC reject + strict SPF fired. By hand (see
-        # test_bayesian_masked_units for the arithmetic):
-        #   full 0.9859; without dmarc_policy 0.7525 (delta 0.2334);
-        #   without spf_strict 0.9727 (delta 0.0132).
+        # DMARC reject + strict SPF fired. By hand (coherent DMARC columns):
+        #   full 0.9787; without dmarc_policy 0.7525 (delta 0.2262);
+        #   without spf_strict 0.9591 (delta 0.0196).
         result = infer(network, set(), {"dmarc_reject", "spf_strict"}, priors_override={})
         cfs = {c.unit: c for c in _node(result, _POLICY).unit_counterfactuals}
         assert cfs["dmarc_policy"].observed == "fired"
         assert cfs["dmarc_policy"].posterior_without == pytest.approx(0.7525, abs=1e-4)
-        assert cfs["dmarc_policy"].delta == pytest.approx(0.2334, abs=1e-4)
-        assert cfs["spf_strict"].posterior_without == pytest.approx(0.9727, abs=1e-4)
-        assert cfs["spf_strict"].delta == pytest.approx(0.0132, abs=1e-4)
+        assert cfs["dmarc_policy"].delta == pytest.approx(0.2262, abs=1e-4)
+        assert cfs["spf_strict"].posterior_without == pytest.approx(0.9591, abs=1e-4)
+        assert cfs["spf_strict"].delta == pytest.approx(0.0196, abs=1e-4)
 
     def test_informative_absence_gets_a_negative_delta_counterfactual(self, network: BayesianNetwork) -> None:
         # Only strict SPF fired: the DMARC group is an informative absence
@@ -89,13 +88,24 @@ class TestUnitCounterfactuals:
         dmarc = cfs["dmarc_policy"]
         assert dmarc.observed == "absent"
         assert dmarc.posterior_without == pytest.approx(0.7525, abs=1e-4)
-        assert dmarc.delta == pytest.approx(0.1517 - 0.7525, abs=1e-4)
+        assert dmarc.delta == pytest.approx(0.1042 - 0.7525, abs=1e-4)
         assert dmarc.delta < 0
         # MTA-STS absence is weak but non-neutral, so it must remain visible
         # whenever its factor is applied.
         mta_sts = cfs["mta_sts_enforce"]
         assert mta_sts.observed == "absent"
         assert mta_sts.delta < 0
+
+    def test_cross_node_counterfactual_surfaces_okta_driving_federated_identity(self, network: BayesianNetwork) -> None:
+        # Okta observation alone raises federated_identity from 0.2420 to 0.7908
+        # through the child CPT. Cross-node influence enumeration must surface
+        # okta_idp_observed rather than leaving federated_identity unexplained.
+        result = infer(network, set(), {"okta_idp_observed"}, priors_override={})
+        fed = _node(result, "federated_identity")
+        cfs = {c.unit: c for c in fed.unit_counterfactuals}
+        assert "okta_idp_observed" in cfs
+        assert cfs["okta_idp_observed"].posterior_without == pytest.approx(0.2420, abs=1e-4)
+        assert cfs["okta_idp_observed"].delta == pytest.approx(fed.posterior - 0.2420, abs=1e-4)
 
     def test_dag_flow_survives_the_mask(self, network: BayesianNetwork) -> None:
         # With a federation signal observed, masking the M365 observation must

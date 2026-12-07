@@ -66,12 +66,12 @@ class TestLLRMath:
         assert ec.llr == pytest.approx(math.log(0.92 / 0.02), abs=1e-3)
 
     def test_dmarc_reject_signal_llr_matches_hand_computation(self, network):
-        # dmarc_reject on email_security_policy_enforcing: [0.92, 0.04]
-        # → LLR = log(0.92 / 0.04) ≈ 3.135
+        # dmarc_reject on email_security_policy_enforcing: [0.6053, 0.04]
+        # -> LLR = log(0.6053 / 0.04) ~= 2.717
         result = infer(network, [], ["dmarc_reject"], priors_override={})
         node = next(p for p in result.posteriors if p.name == "email_security_policy_enforcing")
         ec = next(e for e in node.evidence_ranked if e.name == "dmarc_reject")
-        assert ec.llr == pytest.approx(math.log(0.92 / 0.04), abs=1e-3)
+        assert ec.llr == pytest.approx(math.log(0.6053 / 0.04), abs=1e-3)
 
 
 class TestRankingAndNormalization:
@@ -237,7 +237,7 @@ _SNAPSHOT_FRAGMENT = (
     "\n"
     "_A Microsoft 365 or Entra tenant-compatible identity response, mail route, or DKIM endpoint was observed._\n"
     "\n"
-    "- **Posterior:** 0.931 _(80% uncertainty band: [0.786, 1.000], n_eff=5.00)_\n"
+    "- **Posterior:** 0.931 _(80% uncertainty band: [0.795, 1.000], n_eff=5.00)_\n"
     "- **Model-support label:** high model support\n"
     "- **Evidence:** signal `m365_tenant_observed`\n"
     "- **Top influence:**\n"

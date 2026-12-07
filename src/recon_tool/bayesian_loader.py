@@ -225,6 +225,14 @@ def _parse_group_absence(
         lp, la = float(pair[0]), float(pair[1])
         if not (0.0 < lp < 1.0) or not (0.0 < la < 1.0):
             raise ValueError(f"bayesian_network[{name}/{group}]: group_absence likelihoods must be in (0, 1)")
+        members = [ev for ev in evidence if ev.group == group]
+        present_sum = sum(ev.likelihood_present for ev in members) + lp
+        absent_sum = sum(ev.likelihood_absent for ev in members) + la
+        if abs(present_sum - 1.0) > 1e-3 or abs(absent_sum - 1.0) > 1e-3:
+            raise ValueError(
+                f"bayesian_network[{name}/{group}]: mutually exclusive group likelihoods plus "
+                f"group_absence must sum to 1 per state (got present={present_sum:.4f}, absent={absent_sum:.4f})"
+            )
         out.append((group, lp, la))
     uncovered = sorted(known_groups - {g for g, _, _ in out})
     if uncovered:

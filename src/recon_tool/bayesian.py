@@ -420,20 +420,20 @@ def _declarative_evidence_count(
 
 def _multiply(a: Factor, b: Factor) -> Factor:
     """Pointwise factor product."""
+    if not a or not b:
+        return {}
+    shared_vars = _factor_vars(a) & _factor_vars(b)
     out: Factor = {}
+    b_indexed = [(kb, dict(kb) if shared_vars else {}, vb) for kb, vb in b.items()]
     for ka, va in a.items():
-        for kb, vb in b.items():
-            # Compatible only if shared vars agree.
-            shared_vars = {v for v, _ in ka} & {v for v, _ in kb}
-            if shared_vars:
-                ka_dict = dict(ka)
-                kb_dict = dict(kb)
-                if any(ka_dict[v] != kb_dict[v] for v in shared_vars):
-                    continue
-            merged = ka | kb
+        ka_dict = dict(ka) if shared_vars else {}
+        for kb, kb_dict, vb in b_indexed:
+            if shared_vars and any(ka_dict[v] != kb_dict[v] for v in shared_vars):
+                continue
             contribution = va * vb
             if contribution < sys.float_info.min and va != 0.0 and vb != 0.0:
                 raise FloatingPointError("Bayesian factor multiplication underflow; posterior unavailable")
+            merged = ka | kb
             out[merged] = out.get(merged, 0.0) + contribution
     return out
 
@@ -454,29 +454,46 @@ def _query_marginal(factors: list[Factor], query: str, all_vars: list[str]) -> d
     Contract: each returned marginal probability is in ``[0, 1]`` (the
     normalization divides each entry by the non-negative total).
     """
-    work = list(factors)
-    for v in all_vars:
-        if v == query:
-            continue
-        # Multiply all factors mentioning v into one, then sum out v.
-        with_v = [f for f in work if any(var == v for k in f for var, _ in k)]
-        without_v = [f for f in work if f not in with_v]
+    work = _eliminate_vars([(f, _factor_vars(f)) for f in factors], (v for v in all_vars if v != query))
+    return _normalize_single_var(work, query)
+
+
+def _factor_vars(factor: Factor) -> frozenset[str]:
+    """Return the variable names present in a non-empty factor."""
+    return frozenset(v for v, _ in next(iter(factor))) if factor else frozenset()
+
+
+def _eliminate_vars(
+    work: list[tuple[Factor, frozenset[str]]],
+    elim: Iterable[str],
+) -> list[tuple[Factor, frozenset[str]]]:
+    """Eliminate each variable in ``elim`` from ``work`` by multiply-and-sum."""
+    for v in elim:
+        with_v: list[Factor] = []
+        without_v: list[tuple[Factor, frozenset[str]]] = []
+        for f, fvars in work:
+            if v in fvars:
+                with_v.append(f)
+            else:
+                without_v.append((f, fvars))
         if not with_v:
-            work = without_v
             continue
         product_factor = with_v[0]
         for f in with_v[1:]:
             product_factor = _multiply(product_factor, f)
         marginalized = _sum_out(product_factor, v)
-        work = [*without_v, marginalized]
+        without_v.append((marginalized, _factor_vars(marginalized)))
+        work = without_v
+    return work
 
-    # Multiply remaining factors (all over the query var only).
+
+def _normalize_single_var(work: list[tuple[Factor, frozenset[str]]], query: str) -> dict[str, float]:
+    """Multiply remaining factors over ``query`` and normalize to a distribution."""
     if not work:
         return {"present": 0.5, "absent": 0.5}
-    final = work[0]
-    for f in work[1:]:
+    final = work[0][0]
+    for f, _ in work[1:]:
         final = _multiply(final, f)
-    # Normalize.
     total = sum(final.values())
     if total <= 0 or not math.isfinite(total):
         # Zero or non-finite mass defines no normalized posterior. It must not
@@ -487,6 +504,24 @@ def _query_marginal(factors: list[Factor], query: str, all_vars: list[str]) -> d
         for var, state in assign:
             if var == query:
                 out[state] = val / total
+    return out
+
+
+def _all_marginals(factors: list[Factor], all_vars: list[str]) -> dict[str, dict[str, float]]:
+    """Compute exact marginals for every variable in ``all_vars`` via divide-and-conquer VE."""
+    out: dict[str, dict[str, float]] = {}
+
+    def _solve(work: list[tuple[Factor, frozenset[str]]], queries: list[str]) -> None:
+        if len(queries) == 1:
+            out[queries[0]] = _normalize_single_var(work, queries[0])
+            return
+        mid = len(queries) // 2
+        left, right = queries[:mid], queries[mid:]
+        _solve(_eliminate_vars(work, reversed(right)), left)
+        _solve(_eliminate_vars(work, left), right)
+
+    if all_vars:
+        _solve([(f, _factor_vars(f)) for f in factors], all_vars)
     return out
 
 
@@ -538,27 +573,16 @@ def _build_factors(
     return factors, fired_per_node
 
 
-def _unit_counterfactuals(
-    network: BayesianNetwork,
+_CROSS_NODE_COUNTERFACTUAL_MIN_DELTA = 0.01
+
+
+def _local_units(
     node: _Node,
-    posterior: float,
     contributing: list[_Evidence],
     fired: list[_Evidence],
-    slug_set: set[str],
-    signal_set: set[str],
     masked: frozenset[str],
-    all_vars: list[str],
-) -> tuple[UnitCounterfactual, ...]:
-    """Exact leave-one-unit-out counterfactuals for one node.
-
-    Enumerates the units informative for this node in this run — the fired
-    contributing units, plus (declarative nodes) the informative absences —
-    and for each re-runs exact inference with that unit additionally masked,
-    globally: if a unit also feeds another node, the counterfactual world
-    lacks the observation everywhere, which is the honest reading of "had
-    this unit not been observed". Sorted by absolute delta descending, ties
-    broken by unit name, so the output is diff-stable.
-    """
+) -> list[tuple[str, str, str]]:
+    """Enumerate contributing fired units and declarative informative absences for ``node``."""
     units: list[tuple[str, str, str]] = []
     seen: set[str] = set()
     for ev in contributing:
@@ -571,22 +595,63 @@ def _unit_counterfactuals(
             if unit not in seen:
                 seen.add(unit)
                 units.append((unit, kind, "absent"))
-    if not units:
+    return units
+
+
+def _all_active_units(
+    network: BayesianNetwork,
+    fired_per_node: dict[str, list[_Evidence]],
+    masked: frozenset[str],
+) -> list[tuple[str, str, str]]:
+    """Enumerate every active evidence unit across the network."""
+    units: list[tuple[str, str, str]] = []
+    seen: set[str] = set()
+    for node in network.nodes:
+        fired = fired_per_node[node.name]
+        for item in _local_units(node, _contributing_evidence(fired), fired, masked):
+            if item[0] not in seen:
+                seen.add(item[0])
+                units.append(item)
+    return units
+
+
+def _unit_counterfactuals(
+    node: _Node,
+    posterior: float,
+    contributing: list[_Evidence],
+    fired: list[_Evidence],
+    active_units: list[tuple[str, str, str]],
+    cf_marginals_by_unit: dict[str, dict[str, dict[str, float]]],
+    masked: frozenset[str],
+) -> tuple[UnitCounterfactual, ...]:
+    """Exact leave-one-unit-out counterfactuals for one node.
+
+    Enumerates all local informative units for ``node`` plus any cross-node
+    active unit whose global removal changes ``posterior`` by at least
+    ``_CROSS_NODE_COUNTERFACTUAL_MIN_DELTA`` (0.01). Sorted by absolute delta
+    descending, ties broken by unit name, for diff-stable output.
+    """
+    local_units = _local_units(node, contributing, fired, masked)
+    local_seen = {unit for unit, _, _ in local_units}
+    cross_units = [item for item in active_units if item[0] not in local_seen]
+    if not local_units and not cross_units:
         return ()
     out: list[UnitCounterfactual] = []
-    for unit, kind, observed in units:
-        cf_factors, _ = _build_factors(network, slug_set, signal_set, masked | {unit})
-        cf_marginal = _query_marginal(cf_factors, node.name, all_vars)
-        cf_post = max(0.0, min(1.0, cf_marginal.get("present", 0.5)))
-        out.append(
-            UnitCounterfactual(
-                unit=unit,
-                kind=kind,
-                observed=observed,
-                posterior_without=round(cf_post, 4),
-                delta=round(posterior - cf_post, 4),
+    for is_local, candidates in ((True, local_units), (False, cross_units)):
+        for unit, kind, observed in candidates:
+            cf_post = max(0.0, min(1.0, cf_marginals_by_unit[unit][node.name].get("present", 0.5)))
+            raw_delta = posterior - cf_post
+            if not is_local and abs(raw_delta) < _CROSS_NODE_COUNTERFACTUAL_MIN_DELTA:
+                continue
+            out.append(
+                UnitCounterfactual(
+                    unit=unit,
+                    kind=kind,
+                    observed=observed,
+                    posterior_without=round(cf_post, 4),
+                    delta=round(raw_delta, 4),
+                )
             )
-        )
     out.sort(key=lambda c: (-abs(c.delta), c.unit))
     return tuple(out)
 
@@ -666,15 +731,19 @@ def infer(
     factors, fired_per_node = _build_factors(network, slug_set, signal_set, masked)
 
     all_vars = list(network.node_names)
+    marginals = _all_marginals(factors, all_vars)
+    prior_marginals = _prior_marginals(network)
+    active_units = _all_active_units(network, fired_per_node, masked)
+    cf_marginals_by_unit = {
+        unit: _all_marginals(_build_factors(network, slug_set, signal_set, masked | {unit})[0], all_vars)
+        for unit, _, _ in active_units
+    }
 
     posteriors: list[NodePosterior] = []
     total_entropy_reduction = 0.0
     total_evidence = 0
     for node in network.nodes:
-        marginal = _query_marginal(factors, node.name, all_vars)
-        post = marginal.get("present", 0.5)
-        # Posterior should be a real probability in [0, 1].
-        post = max(0.0, min(1.0, post))
+        post = max(0.0, min(1.0, marginals[node.name].get("present", 0.5)))
         fired = fired_per_node[node.name]
         # CAL7: correlated co-firing bindings that share a group are redundant
         # readings of one underlying fact, so the posterior uses one effective
@@ -694,19 +763,24 @@ def infer(
         n_eff_count = (
             _declarative_evidence_count(node, fired, masked) if node.missingness == "declarative" else len(contributing)
         )
+        if conflicts:
+            node_conflicts = _node_conflicts(node.name, conflicts)
+            node_conflict_count = len(node_conflicts)
+        else:
+            node_conflicts = ()
+            node_conflict_count = conflict_field_count
         n_eff = max(
             calibration.min_n_eff,
             calibration.min_n_eff
             + n_eff_count * calibration.evidence_n_eff_contrib
-            - conflict_field_count * calibration.conflict_n_eff_penalty,
+            - node_conflict_count * calibration.conflict_n_eff_penalty,
         )
         low, high = credible_interval(post, n_eff)
 
         # Entropy reduction relative to prior. Prior comes from the
-        # marginal under no evidence — recompute against an
+        # marginal under no evidence - recompute against an
         # evidence-free factor set.
-        prior_marginal = _prior_marginal(network, node.name)
-        prior_p = prior_marginal.get("present", 0.5)
+        prior_p = prior_marginals[node.name].get("present", 0.5)
         # Signed: negative when evidence widens this node (rare). Kept as a net
         # marginal entropy-change diagnostic, not clamped. It is not pointwise
         # information gain, and summing dependent nodes can double count.
@@ -715,7 +789,13 @@ def infer(
 
         evidence_ranked = _rank_evidence(contributing)
         counterfactuals = _unit_counterfactuals(
-            network, node, post, contributing, fired, slug_set, signal_set, masked, all_vars
+            node,
+            post,
+            contributing,
+            fired,
+            active_units,
+            cf_marginals_by_unit,
+            masked,
         )
 
         posteriors.append(
@@ -730,7 +810,7 @@ def infer(
                 evidence_used=tuple(f"{ev.kind}:{ev.name}" for ev in fired),
                 n_eff=round(n_eff, 2),
                 sparse=n_eff <= calibration.min_n_eff,
-                conflict_provenance=conflicts,
+                conflict_provenance=node_conflicts,
                 evidence_ranked=evidence_ranked,
                 # True only when at least one unmasked, successfully observed
                 # non-fire contributes a non-neutral absence likelihood. The
@@ -750,10 +830,10 @@ def infer(
     )
 
 
-def _prior_marginal(network: BayesianNetwork, query: str) -> dict[str, float]:
-    """Marginal :math:`P(\\text{query})` with no evidence."""
+def _prior_marginals(network: BayesianNetwork) -> dict[str, dict[str, float]]:
+    """Marginal :math:`P(\\text{node})` for every node with no evidence."""
     factors = [_factor_for_node(n) for n in network.nodes]
-    return _query_marginal(factors, query, list(network.node_names))
+    return _all_marginals(factors, list(network.node_names))
 
 
 def _binary_entropy(p: float) -> float:
@@ -812,6 +892,30 @@ _CONFLICT_FIELDS: tuple[str, ...] = (
     "dmarc_policy",
     "google_auth_type",
 )
+
+_CONFLICT_FIELD_NODES: dict[str, frozenset[str]] = {
+    "display_name": frozenset({"m365_tenant", "federated_identity", "okta_idp", "email_security_modern_provider"}),
+    "auth_type": frozenset({"m365_tenant", "federated_identity", "okta_idp", "email_security_modern_provider"}),
+    "region": frozenset({"m365_tenant", "federated_identity", "okta_idp", "email_security_modern_provider"}),
+    "tenant_id": frozenset({"m365_tenant", "federated_identity", "okta_idp", "email_security_modern_provider"}),
+    "google_auth_type": frozenset(
+        {"google_workspace_tenant", "federated_identity", "okta_idp", "email_security_modern_provider"}
+    ),
+    "dmarc_policy": frozenset({"email_security_policy_enforcing"}),
+}
+
+
+def _node_conflicts(node_name: str, conflicts: tuple[ConflictProvenance, ...]) -> tuple[ConflictProvenance, ...]:
+    """Return the structured conflicts whose source field feeds ``node_name``.
+
+    Unknown/custom conflict fields fall back to applying to every node so
+    direct callers with synthetic field names keep conservative penalization.
+    """
+    return tuple(
+        conflict
+        for conflict in conflicts
+        if (affected := _CONFLICT_FIELD_NODES.get(conflict.field)) is None or node_name in affected
+    )
 
 
 def _conflict_provenance(

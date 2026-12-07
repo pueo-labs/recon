@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "src/recon_tool/data/bayesian_network.yaml"
 RECEIPT = ROOT / "validation/shared-response-characterization-2026-10-23.json"
 IDENTITY_NODES = ("m365_tenant", "google_workspace_tenant", "federated_identity", "okta_idp")
-GOOGLE_UNITS = ("google_workspace_tenant_observed", "federated_sso_hub", "okta_idp_observed")
+GOOGLE_UNITS = ("google_workspace_tenant_observed", "okta_idp_observed")
 GOOGLE = EvidenceRecord("HTTP", "Synthetic Google routing response", "Synthetic Google identity", "google-workspace")
 MAIL = EvidenceRecord("MX", "10 aspmx.l.google.com.", "Synthetic Google mail route", "google-workspace")
 M365 = EvidenceRecord("HTTP", "Synthetic Microsoft response", "Synthetic Microsoft identity", "microsoft365")
@@ -87,21 +87,38 @@ def characterization() -> dict[str, object]:
     return {"model_sha256": _model_digest(MODEL), "cases": diagnostics}
 
 
-def test_declared_response_fires_three_local_bindings_from_one_origin() -> None:
+def test_declared_response_fires_nonredundant_bindings_from_one_origin() -> None:
     response = _response()
     assert signals_from_tenant_info(response) == set(GOOGLE_UNITS)
     result = _run(response)
-    assert result.evidence_count == 3
-    for name, unit in zip(IDENTITY_NODES[1:], GOOGLE_UNITS, strict=True):
-        node = _nodes(result)[name]
+    assert result.evidence_count == 2
+    nodes = _nodes(result)
+    for name, unit in (
+        ("google_workspace_tenant", "google_workspace_tenant_observed"),
+        ("okta_idp", "okta_idp_observed"),
+    ):
+        node = nodes[name]
         assert node.evidence_used == (f"signal:{unit}",)
         assert node.n_eff == 5.0
         assert not node.sparse
+    # federated_identity is implied by okta_idp_observed through the DAG without
+    # double-counting a separate federated_sso_hub factor from the same redirect.
+    fed = nodes["federated_identity"]
+    assert not fed.evidence_used
+    assert fed.sparse
+    assert fed.posterior == pytest.approx(0.8749, abs=1e-4)
+    assert {cf.unit for cf in fed.unit_counterfactuals} == set(GOOGLE_UNITS)
     # The root without local evidence moves through an observed descendant.
-    m365 = _nodes(result)["m365_tenant"]
+    m365 = nodes["m365_tenant"]
     assert not m365.evidence_used
     assert m365.sparse
     assert m365.posterior > _nodes(_run(_empty()))["m365_tenant"].posterior
+
+
+def test_microsoft_federation_still_emits_hub_alongside_google_okta_redirect() -> None:
+    combined = replace(_response(), auth_type="Federated")
+    assert "federated_sso_hub" in signals_from_tenant_info(combined)
+    assert "okta_idp_observed" in signals_from_tenant_info(combined)
 
 
 @pytest.mark.parametrize("records", [(GOOGLE, GOOGLE), (GOOGLE, MAIL), (MAIL, GOOGLE, GOOGLE)])
@@ -116,7 +133,7 @@ def test_one_unit_counterfactual_is_not_complete_response_withdrawal(unit: str) 
     response = _response()
     baseline = _nodes(_run(_withdraw_google(response)))
     masked = _nodes(_run(response, (unit,)))
-    assert sum(len(node.evidence_used) for node in masked.values()) == 2
+    assert sum(len(node.evidence_used) for node in masked.values()) == 1
     # At least one other consequence still directly supports a connected node.
     assert any(node.posterior != baseline[name].posterior for name, node in masked.items())
     original = _nodes(_run(response))
@@ -161,10 +178,12 @@ def test_withdrawal_keeps_conflicts_and_unavailable_metadata_without_inventing_a
     info = replace(_response(), merge_conflicts=conflicts, degraded_sources=("dns:mx",))
     result = _run(info)
     assert result.conflict_count == 1
-    for node in _nodes(result).values():
-        assert node.conflict_provenance[0].field == "google_auth_type"
-        assert node.n_eff == 4.0
-        assert node.sparse
+    nodes = _nodes(result)
+    for name in ("google_workspace_tenant", "federated_identity", "okta_idp"):
+        assert nodes[name].conflict_provenance[0].field == "google_auth_type"
+        assert nodes[name].n_eff == 4.0
+        assert nodes[name].sparse
+    assert nodes["m365_tenant"].conflict_provenance == ()
     withdrawn = _withdraw_google(info)
     assert withdrawn.merge_conflicts is conflicts
     assert withdrawn.degraded_sources == ("dns:mx",)
