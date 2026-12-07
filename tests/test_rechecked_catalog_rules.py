@@ -9,7 +9,7 @@ from recon_tool.fingerprints import (
     get_txt_patterns,
     match_txt_all,
 )
-from recon_tool.sources.dns_tables import cname_pattern_matches
+from recon_tool.sources.dns_tables import cname_pattern_matches, host_has_suffix, match_spf_targets, spf_targets
 
 
 @pytest.mark.parametrize(
@@ -101,8 +101,20 @@ def test_account_scoped_cname_rules_match_vendor_suffix_and_reject_lookalikes(
     assert any(cname_pattern_matches("", rule.pattern) for rule in rules) is False
 
 
-def test_salesforce_spf_and_afternic_ns_rechecked_rules_present() -> None:
-    spf_patterns = {rule.pattern for rule in get_spf_patterns() if rule.slug == "salesforce"}
-    assert "_spf.salesforce.com" in spf_patterns
-    ns_patterns = {rule.pattern for rule in get_ns_patterns() if rule.slug == "afternic"}
-    assert "afternic.com" in ns_patterns
+def test_salesforce_spf_and_afternic_ns_rechecked_rules_match_and_reject_lookalikes() -> None:
+    spf_rules = get_spf_patterns()
+    positive_spf = match_spf_targets(spf_targets("v=spf1 include:_spf.salesforce.com ~all"), spf_rules)
+    lookalike_spf = match_spf_targets(
+        spf_targets("v=spf1 include:_spf.salesforce.com.example.invalid ~all"),
+        spf_rules,
+    )
+    assert any(rule.slug == "salesforce" and rule.pattern == "_spf.salesforce.com" for rule in positive_spf)
+    assert not any(rule.slug == "salesforce" for rule in lookalike_spf)
+    assert match_spf_targets(spf_targets(""), spf_rules) == []
+
+    afternic_rules = [rule for rule in get_ns_patterns() if rule.slug == "afternic"]
+    assert afternic_rules
+    assert any(host_has_suffix("ns1.afternic.com", rule.pattern) for rule in afternic_rules)
+    assert any(host_has_suffix("ns2.afternic.com", rule.pattern) for rule in afternic_rules)
+    assert not any(host_has_suffix("ns1.afternic.com.example.invalid", rule.pattern) for rule in afternic_rules)
+    assert not any(host_has_suffix("", rule.pattern) for rule in afternic_rules)
