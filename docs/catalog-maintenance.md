@@ -250,6 +250,16 @@ controls cover all nine rules. The recheck covers published declarations,
 sender-policy references, nameservers, and routing targets; active use remains
 a separate question.
 
+A follow-up December 7 pass reviewed six newly unblocked rules in
+`security.yaml`. Auth0's CNAME rule was narrowed from broad `auth0.com` to its
+documented custom-domain edge target (`*.edge.tenants.auth0.com` and regional
+`*.edge.tenants.<region>.auth0.com`) and dated with hedged observation prose.
+Sonatype's `^OSSRH-\d+$` TXT verification rule was confirmed against Sonatype's
+verification FAQ, hedged, and dated. Four apex TXT prefixes whose current vendor
+guides do not print the literal prefix (`sonatype-domain-verification=`,
+`pingoneemail=`, `okta-domain-verification`, and `duo_sso_verification=`) were
+recorded as checked and deferred with the 60-day geometric backoff schedule.
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) starts with the

@@ -26,6 +26,43 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.27.10] - 2026-12-07
+
+Repair Bayesian probability coherence, uncertainty bands, counterfactuals, and
+conflict scoping. Normalize the mutually exclusive `dmarc_policy` group in
+`bayesian_network.yaml` (`[0.6053, 0.04]`, `[0.3618, 0.10]`, absence
+`[0.0329, 0.86]`) so both states sum to `1.0`, restoring exact probability
+conservation (`E[P(enforcing | DMARC)] == 0.62`), and enforce group-column
+coherence in `bayesian_loader.py`. Replace the discontinuous normal-fallback
+branch in `bayesian_interval.credible_interval` with continuous exact Beta
+quantiles widened only to contain the posterior, fix `perturb_world(delta=0.0)`
+clipping valid `0.01` likelihoods in `validation/interval_coverage.py`, and
+tighten `PLR0911` to 17. Stop double-counting `federated_sso_hub` on
+Google-to-Okta redirects, enumerate cross-node unit counterfactuals
+(`|delta| >= 0.01`) using divide-and-conquer multi-marginal variable
+elimination, and scope structured conflict penalties per affected node so
+identity or DMARC conflicts do not mark unrelated CDN or AWS nodes sparse.
+
+Harden CT infrastructure graph clustering in `infra_graph.py` by weighting
+Louvain edges on distinct canonical SAN sets (preserving total `shared_certs`
+and issuer metadata) and partitioning per connected component so routine
+certificate renewals and unrelated large certificates (`k >= 21` SANs) do not
+distort clusters, while clearing `infra_graph.py` from legacy file-level typing
+exceptions. Add calibrated ECE noise-floor estimation and bias-corrected basic
+bootstrap intervals in `validation/calibration_estimators.py`, and add
+60/120/240-day deferred backoff plus queue-feasibility telemetry in
+`validation/catalog_freshness.py`.
+
+Complete the first newly unblocked `security.yaml` catalog review pass: narrow
+Auth0 CNAME matching to documented `*.edge.tenants.auth0.com` and regional
+`*.edge.tenants.<region>.auth0.com` targets, confirm and date Sonatype
+`^OSSRH-\d+$` TXT verification with hedged wording, and record four checked
+deferred apex TXT reviews with the 60-day backoff schedule.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.27.9] - 2026-12-07
 
 Recheck all nine overdue dated catalog references against current first-party

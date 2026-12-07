@@ -38,23 +38,33 @@ absent.
 ## Resume here
 
 GitHub, PyPI, and the MCP Registry published
-[v2.27.8](CHANGELOG.md#2278---2026-12-05) from `21020840`. Exact-main CI
-and artifact verification passed. Mixed Microsoft identity lookups report
-failed subrequests alongside matching evidence, provider-drift checks
-separate reserved fixture refusal from upstream breaks, and the getting-started
-guide documents how to trace source opportunities and evidence IDs through a
-review handoff.
-
-Since v2.27.8, main adopted the committed one-line `CLAUDE.md` pointer to
-`AGENTS.md` ([#447](https://github.com/pueo-labs/recon/issues/447)), cleared
-all nine overdue dated catalog references from late November and early
-December (narrowing Iterable and Pardot CNAME targets and updating Kartra's
-support URL), fixed Rich markup stripping of `[mcp_servers.recon]` in
+[v2.27.9](CHANGELOG.md#2279---2026-12-07) from `58ea77b2`. Exact-main CI,
+PEP 740 attestations, CycloneDX SBOM provenance, and PyPI-to-GitHub SHA-256
+channel parity passed. That release adopted the committed one-line `CLAUDE.md`
+pointer to `AGENTS.md` ([#447](https://github.com/pueo-labs/recon/issues/447)),
+cleared all nine overdue dated catalog references from late November and early
+December, fixed Rich markup stripping of `[mcp_servers.recon]` in
 `recon mcp install --help`, refreshed the compatible dependency lock and
-derived exports, tightened the file-size ratchet, raised the `crt.sh` pacer
-floor to 12.6s for 5/min steady-state compliance, and fixed alphabetical
-starvation of never-reviewed catalog rules in
-`validation.catalog_freshness.due_work`.
+derived exports, raised the `crt.sh` pacer floor to 12.6s for 5/min
+steady-state compliance, and prioritized never-reviewed rules ahead of deferred
+rules in `validation.catalog_freshness.due_work`.
+
+Since v2.27.9, main landed the Bayesian and CT-graph mathematical assurance
+waves: normalized the mutually exclusive `dmarc_policy` group so both states
+sum to 1.0 (with loader column-sum enforcement and CPT-discipline ledger
+entry), replaced the discontinuous normal-fallback branch in
+`bayesian_interval.credible_interval` with continuous exact Beta quantiles
+(plus fixing `perturb_world(delta=0.0)` clipping valid `0.01` likelihoods and
+tightening `PLR0911` to 17), stopped double-counting `federated_sso_hub` on
+Google-to-Okta redirects, added cross-node unit counterfactuals (`|delta| >=
+0.01`) backed by divide-and-conquer multi-marginal variable elimination, scoped
+structured conflict penalties per affected node, switched CT graph Louvain
+weights to distinct canonical SAN sets with per-component partitioning (and
+removed `infra_graph.py` from legacy typing exceptions), added calibrated ECE
+noise-floor and basic bootstrap diagnostics, added 60/120/240-day deferred
+freshness backoff and queue-feasibility telemetry, and completed the first
+newly unblocked `security.yaml` review pass (narrowing Auth0 CNAME targets and
+verifying Sonatype `OSSRH-<ticket>` TXT).
 
 For post-quantum migration, use the
 [defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).
@@ -62,9 +72,11 @@ The [research gate](docs/roadmap.md#post-quantum-migration-evidence) defines
 when caller-supplied cryptographic evidence would warrant a prototype.
 
 Follow the [maintenance waves](docs/roadmap.md#maintenance-waves).
-The overdue dated catalog queue is clear as of December 7; the next scheduled
-dated catalog batch is December 16. Continue with the first-time reader
-handoff exercise and the monthly catalog reference queue. See the
+Zero open GitHub issues remain, and the overdue dated catalog queue is clear as
+of December 7; the next scheduled dated catalog batch is December 16. Continue
+with the December 16 batch, remaining unreviewed rules in `security.yaml`,
+`surface.yaml`, `verifications.yaml`, and `verticals.yaml`, and the first-time
+reader handoff exercise. See the
 [catalog review](docs/catalog-maintenance.md#december-7-reference-rechecks).
 
 GitHub, PyPI, and the MCP Registry published [v2.27.3](CHANGELOG.md#2273---2026-11-17) from commit `c5482aad`.

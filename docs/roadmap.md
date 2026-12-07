@@ -217,7 +217,7 @@ and per-domain rows never leave the private workspace.
 
 ### Maintenance waves
 
-Completed waves (shipped in v2.27.8 and prepared on main):
+Completed waves (shipped in v2.27.8, v2.27.9, and prepared on main):
 
 - Partial Microsoft identity evidence visibility ([#437](https://github.com/pueo-labs/recon/issues/437)),
   provider-drift fixture-refusal separation ([#426](https://github.com/pueo-labs/recon/issues/426)),
@@ -226,29 +226,30 @@ Completed waves (shipped in v2.27.8 and prepared on main):
   the December 7 recheck of all nine overdue dated catalog references, the
   `recon mcp install --help` markup fix, compatible dependency and export
   refreshes, file-size ratchet tightening, the 12.6s `crt.sh` pacer floor,
-  and never-reviewed-first catalog freshness scheduling.
+  and never-reviewed-first catalog freshness scheduling (shipped in v2.27.9).
+- Bayesian and CT-graph mathematical assurance waves: coherent DMARC group
+  likelihoods with loader enforcement, continuous Beta uncertainty bands
+  (fixing `perturb_world(delta=0.0)` clipping and tightening `PLR0911` to 17),
+  Google-to-Okta single-response deduplication, cross-node unit counterfactuals
+  with divide-and-conquer variable elimination, per-node conflict scoping,
+  distinct-SAN-set / per-component Louvain partitioning (clearing `infra_graph.py`
+  from legacy typing exceptions), calibrated ECE noise-floor and basic
+  bootstrap diagnostics, 60/120/240-day deferred freshness backoff and queue
+  feasibility telemetry, and the first `security.yaml` review pass (Auth0 CNAME
+  narrowing and Sonatype `OSSRH-<ticket>` verification).
 
 Next waves:
 
-1. **Run the December 16 catalog reference batch and unreviewed files.** Review
-   the next scheduled dated rules and begin working through the newly unblocked
-   never-reviewed rules in `security.yaml`, `surface.yaml`, `verifications.yaml`,
-   and `verticals.yaml`, adding deferred backoff intervals and a random audit
-   slice to the freshness scheduler.
-2. **Bayesian and graph mathematical assurance wave.** Normalize the DMARC
-   dependency group's enforcing column under `docs/bayesian-cpt-discipline.md`
-   with a loader column-sum check, replace the normal-fallback branch jump in
-   `bayesian_interval.credible_interval` with continuous Beta quantiles
-   (updating `validation/inference_baseline.json` and dated receipts together),
-   deduplicate single-response Google/UserRealm signals and extend
-   counterfactuals to cross-node influence, scope conflict penalties per node,
-   and evaluate distinct-SAN-set / per-component Louvain partitioning plus
-   bias-corrected ECE noise-floor reporting.
-3. **Complete the first-time reader handoff exercise.** Walk a first-time
+1. **Run the December 16 catalog reference batch and remaining unreviewed files.**
+   Review the next scheduled dated rules and continue through the remaining
+   never-reviewed rules in `productivity.yaml`, `security.yaml`, `surface.yaml`,
+   `verifications.yaml`, and `verticals.yaml`, plus evaluate adding a random
+   audit slice to the freshness scheduler.
+2. **Complete the first-time reader handoff exercise.** Walk a first-time
    reader from README through the panel, `--explain`, and CLI/MCP
    `NamespaceReviewBundle` artifacts on the three synthetic cases (match,
    empty, unavailable) and record any comprehension or navigation friction.
-4. **Continue black-box defect and supply-chain maintenance.** Keep runtime
+3. **Continue black-box defect and supply-chain maintenance.** Keep runtime
    and build locks, MCP dual-SDK pins, and renderer parity green before
    considering any new surface.
 

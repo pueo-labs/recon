@@ -763,16 +763,18 @@ fingerprints:
   confidence: high
   detections:
   - type: cname
-    pattern: auth0.com
-    reference: https://auth0.com/docs/customize/custom-domains
+    pattern: \.edge\.tenants(?:\.[a-z0-9-]+)?\.auth0\.com\.?$
+    reference: https://auth0.com/docs/customize/custom-domains/self-managed-certificates
+    verified: '2026-12-07'
     description: >-
-      CNAME pointing into auth0.com (Auth0 is an Okta-owned
-      developer-focused IdP and CIAM vendor, acquired by Okta
-      in 2021). Typically a `login.example.com` or
-      `auth.example.com` delegation. Indicates active Auth0
-      use for at least one identity flow; distinct from the
-      Okta Workforce or Customer Identity products even
-      though both vendors share Okta as parent.
+      CNAME targeting Auth0's documented custom-domain edge
+      namespace (`*.edge.tenants.auth0.com` or regional
+      `*.edge.tenants.<region>.auth0.com` such as `us`, `eu`,
+      `au`, and `jp`). Observes a custom-domain routing target
+      only; it does not prove active authentication traffic or
+      which identity flow is configured. Distinct from Okta
+      Workforce or Customer Identity products even though both
+      vendors share Okta as parent.
 - name: OneLogin
   slug: onelogin
   category: Security & Compliance
@@ -835,15 +837,14 @@ fingerprints:
     # namespace at some point; it does not prove the org currently
     # publishes artifacts. Downweighted to reflect that lifecycle gap.
     weight: 0.8
+    verified: '2026-12-07'
     description: >-
       Sonatype OSS Repository Hosting namespace-verification
-      TXT (`OSSRH-<ticket>` form). Indicates the domain has
-      been claimed for publishing artifacts to Maven Central
-      under a reverse-domain group ID. The presence of this
-      record is a precondition for publishing to Central, so
-      finding it indicates the org publishes (or has
-      published) Java or JVM artifacts under that domain's
-      coordinates.
+      TXT (`OSSRH-<ticket>` form). The Sonatype verification FAQ
+      documents publishing an `OSSRH-<ticket>` TXT record to
+      verify domain control for a Maven Central reverse-domain
+      group ID. Observes that verification record only; it does
+      not prove active artifact publishing or current ownership.
     reference: https://central.sonatype.org/faq/verify-ownership/
 - name: Container Signing Attestation (Cosign)
   slug: cosign-attestation
