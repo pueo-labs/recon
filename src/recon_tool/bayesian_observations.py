@@ -42,9 +42,10 @@ def _role_observations(info: object, evidence: tuple[object, ...]) -> set[str]:
         frozenset({"google-workspace", "gmail"}),
     ):
         observed.add("google_workspace_tenant_observed")
-    if auth_type == "Federated" or google_auth_type == "Federated":
+    google_okta_redirect = isinstance(google_idp_name, str) and google_idp_name.casefold() == "okta"
+    if auth_type == "Federated" or (google_auth_type == "Federated" and not google_okta_redirect):
         observed.add("federated_sso_hub")
-    if isinstance(google_idp_name, str) and google_idp_name.casefold() == "okta":
+    if google_okta_redirect:
         observed.add("okta_idp_observed")
     if getattr(info, "email_gateway", None) is not None and _has_evidence(
         evidence,

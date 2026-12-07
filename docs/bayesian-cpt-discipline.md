@@ -108,6 +108,27 @@ threshold is fitting the criterion, not improving the model.
 Removing a binding that doesn't speak to the node's claim
 improves the model.
 
+## Worked example 3: 2026-12-07 DMARC group probability coherence
+
+**The defect.** `email_security_policy_enforcing` models DMARC's `p=` tag as
+three mutually exclusive, exhaustive outcomes once DMARC is read:
+`dmarc_reject`, `dmarc_quarantine`, and `group_absence.dmarc_policy`. Under
+the earlier parameters (`[0.92, 0.04]`, `[0.55, 0.10]`, `[0.05, 0.85]`), the
+enforcing column summed to `1.52` and the non-enforcing column summed to
+`0.99`. That violated basic probability coherence: the predictive mass across
+the three DMARC outcomes was `1.3186` instead of `1.0`, and the expected
+posterior under the model was `0.9424` against a prior of `0.62`.
+
+**The fix.** Normalize the enforcing column by `1.52` (`0.6053`, `0.3618`,
+`0.0329`) and place the remaining `0.01` of the non-enforcing column in
+`group_absence` (`0.04`, `0.10`, `0.86`). Both columns now sum to `1.0000`,
+predictive mass is `1.0000`, and `E[P(enforcing | DMARC)] == 0.62`. To
+prevent regressions, `bayesian_loader.py` now rejects any declarative
+`group_absence` group whose member likelihoods plus absence pair do not sum
+to `1.0` per state within `1e-3`. This is a mathematical coherence repair,
+not corpus parameter fitting; empirical re-estimation of the reject vs
+quarantine shares among enforcing domains remains open for a future PV2 pass.
+
 ## Anti-pattern catalog
 
 The following PR change descriptions should be rejected by

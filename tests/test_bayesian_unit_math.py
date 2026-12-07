@@ -100,10 +100,42 @@ class TestCredibleInterval:
         assert abs(high - 0.6736481776669303) < 1e-12
 
     def test_clamps_to_unit_interval(self) -> None:
+        # Exact Beta quantiles stay inside (0, 1) and always contain p even when
+        # alpha < 1 or beta < 1, without jumping to a normal fallback.
         low, high = _credible_interval(0.02, 4.0, 0.80)
-        assert low == 0.0
-        assert abs(high - (0.02 + 1.2816 * math.sqrt(0.02 * 0.98 / 4.0))) < 1e-9
-        assert 1.0 - _credible_interval(0.98, 4.0, 0.80)[1] < 1e-12
+        assert 0.0 <= low <= 0.02 <= high <= 1.0
+        assert abs(high - 0.05313927865754467) < 1e-9
+        low_hi, high_hi = _credible_interval(0.98, 4.0, 0.80)
+        assert 0.0 <= low_hi <= 0.98 <= high_hi <= 1.0
+        assert abs(low_hi - 0.9468607213424558) < 1e-9
+
+    def test_credible_interval_is_continuous_across_alpha_one_boundary(self) -> None:
+        # At n_eff=4, alpha=p*n_eff crosses 1 at p=0.25. Continuous Beta quantiles
+        # move smoothly across that point instead of jumping by > 0.03.
+        low_below, high_below = _credible_interval(0.249, 4.0, 0.80)
+        low_at, high_at = _credible_interval(0.250, 4.0, 0.80)
+        assert abs(low_at - low_below) < 0.002
+        assert abs(high_at - high_below) < 0.002
+        assert low_below <= 0.249 <= high_below
+        assert low_at <= 0.250 <= high_at
+
+    def test_dmarc_group_satisfies_law_of_total_expectation(self) -> None:
+        # Coherent mutually exclusive DMARC outcomes must have predictive mass 1
+        # and expected posterior equal to the node prior (0.62).
+        net = load_network()
+        policy = net.get("email_security_policy_enforcing")
+        assert policy.prior is not None
+        prior = policy.prior
+        members = [ev for ev in policy.evidence if ev.group == "dmarc_policy"]
+        abs_p, abs_a = next((lp, la) for g, lp, la in policy.group_absence if g == "dmarc_policy")
+        outcomes = [(ev.likelihood_present, ev.likelihood_absent) for ev in members] + [(abs_p, abs_a)]
+        predictive_mass = sum(prior * lp + (1.0 - prior) * la for lp, la in outcomes)
+        expected_posterior = sum(
+            (prior * lp + (1.0 - prior) * la) * ((prior * lp) / (prior * lp + (1.0 - prior) * la))
+            for lp, la in outcomes
+        )
+        assert predictive_mass == pytest.approx(1.0, abs=1e-4)
+        assert expected_posterior == pytest.approx(prior, abs=1e-4)
 
     def test_nonpositive_n_eff_is_vacuous(self) -> None:
         assert _credible_interval(0.7, 0.0) == (0.0, 1.0)
@@ -557,10 +589,10 @@ class TestOutputRounding:
         net = load_network()
         post = {p.name: p for p in infer(net, _RICH_SLUGS, _RICH_SIGNALS, priors_override={}).posteriors}
         m365 = post["m365_tenant"]
-        # posterior raw 0.97655696..., interval_low raw 0.88983...: the
+        # posterior raw 0.97655696..., interval_low raw 0.9286...: the
         # 4-decimal literal differs from both its 3- and 5-decimal forms.
         assert m365.posterior == 0.9766
-        assert m365.interval_low == 0.8898
+        assert m365.interval_low == 0.9286
         # entropy_reduction_nats raw 0.49971224...: a per-node entropy field.
         assert m365.entropy_reduction_nats == 0.4997
         # interval_high is clamped to 1.0 on m365; take an interior node whose
@@ -568,11 +600,11 @@ class TestOutputRounding:
         assert post["google_workspace_tenant"].interval_high == 0.5715
 
     def test_total_entropy_reduction_rounds_to_four_decimals(self) -> None:
-        # The InferenceResult-level total. raw 0.99850...: a 3-decimal
-        # emission (0.999) fails the literal, pinning round(_, 4).
+        # The InferenceResult-level total. raw 0.9392...: a 3-decimal
+        # emission (0.939) fails the literal, pinning round(_, 4).
         net = load_network()
         result = infer(net, [], ["m365_tenant_observed", "dmarc_reject"], priors_override={})
-        assert result.entropy_reduction == 0.9985
+        assert result.entropy_reduction == 0.9392
 
 
 class TestUnitCounterfactuals:

@@ -6,47 +6,47 @@
       "m365_tenant": {
         "prior": 0.3,
         "all_present": 0.9544,
-        "all_present_interval_width": 0.1652
+        "all_present_interval_width": 0.1448
       },
       "google_workspace_tenant": {
         "prior": 0.25,
         "all_present": 0.8983,
-        "all_present_interval_width": 0.275
+        "all_present_interval_width": 0.2733
       },
       "federated_identity": {
         "prior": 0.242,
         "all_present": 0.995,
-        "all_present_interval_width": 0.0455
+        "all_present_interval_width": 0.005
       },
       "okta_idp": {
         "prior": 0.0764,
         "all_present": 0.9479,
-        "all_present_interval_width": 0.1795
+        "all_present_interval_width": 0.1629
       },
       "email_gateway_present": {
         "prior": 0.18,
         "all_present": 0.9081,
-        "all_present_interval_width": 0.2575
+        "all_present_interval_width": 0.2544
       },
       "email_security_modern_provider": {
         "prior": 0.5563,
         "all_present": 0.985,
-        "all_present_interval_width": 0.093
+        "all_present_interval_width": 0.032
       },
       "email_security_policy_enforcing": {
-        "prior": 0.0554,
-        "all_present": 0.9977,
-        "all_present_interval_width": 0.0252
+        "prior": 0.0368,
+        "all_present": 0.9966,
+        "all_present_interval_width": 0.0034
       },
       "cdn_fronting": {
         "prior": 0.45,
         "all_present": 0.9617,
-        "all_present_interval_width": 0.1484
+        "all_present_interval_width": 0.1229
       },
       "aws_hosting": {
         "prior": 0.4,
         "all_present": 0.9189,
-        "all_present_interval_width": 0.2375
+        "all_present_interval_width": 0.2321
       }
     }
   }

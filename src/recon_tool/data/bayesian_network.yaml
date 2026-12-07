@@ -241,16 +241,24 @@ nodes:
     # likelihood is given explicitly rather than as a complement-product.
     missingness: declarative
     group_absence:
-      # P(no DMARC policy | enforcing) is low (an enforcing org publishes one);
-      # P(no DMARC policy | not enforcing) is high. Construct-noise values, not
-      # corpus-fitted; the absence of the DMARC group is the main disconfirmer.
-      dmarc_policy: [0.05, 0.85]
+      # Probability-coherence repair (2026-12-07): DMARC policy outcomes
+      # (reject, quarantine, neither) are mutually exclusive and exhaustive
+      # once DMARC is read, so each column of P(outcome | node) must sum to 1.
+      # Earlier values [0.92, 0.04], [0.55, 0.10], and [0.05, 0.85] summed to
+      # 1.52 under enforcing (0.99 under not enforcing), causing predictive
+      # mass 1.3186 and expected posterior 0.9424 against the 0.62 prior.
+      # Normalizing the enforcing column by 1.52 preserves the relative shares
+      # while restoring exact probability conservation (both columns sum to 1).
+      # Corpus re-estimation of the reject vs quarantine split remains open for
+      # a future PV2 pass; normalizing the existing shares is the minimal
+      # coherent repair without fitting to a new corpus.
+      dmarc_policy: [0.0329, 0.86]
     evidence:
       - signal: dmarc_reject
-        likelihood: [0.92, 0.04]
+        likelihood: [0.6053, 0.04]
         group: dmarc_policy
       - signal: dmarc_quarantine
-        likelihood: [0.55, 0.10]
+        likelihood: [0.3618, 0.10]
         group: dmarc_policy
       # mta_sts regrounded on the 2026-06 corpus: only ~6% of enforcing domains
       # publish MTA-STS (the old [0.70, 0.05] claimed 70%, an order of magnitude

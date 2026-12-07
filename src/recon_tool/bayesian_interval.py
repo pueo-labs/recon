@@ -19,12 +19,13 @@ def interval_is_ordered(interval: tuple[float, float]) -> bool:
 def credible_interval(posterior: float, n_eff: float, width: float = 0.80) -> tuple[float, float]:
     """Return the model-relative uncertainty band for a posterior.
 
-    Unimodal moment-matched Betas use the exact central quantile via a
-    local incomplete-beta inversion. Boundary-shaped Betas keep the
-    mean-centered fallback so the interval continues to contain the
-    reported posterior. The historical function name is retained for internal
-    compatibility; the result is not a Bayesian credible interval over model
-    parameters or a frequentist confidence interval.
+    Uses the exact central Beta quantile via local incomplete-beta inversion
+    across the full (0, 1) domain, widening an endpoint to ``posterior`` only
+    when extreme skew puts the equal-tailed quantile past the mean. This avoids
+    branch discontinuities while always containing the reported posterior. The
+    historical function name is retained for internal compatibility; the result
+    is not a Bayesian credible interval over model parameters or a frequentist
+    confidence interval.
     """
     if n_eff <= 0:
         return (0.0, 1.0)
@@ -39,13 +40,9 @@ def credible_interval(posterior: float, n_eff: float, width: float = 0.80) -> tu
         return (1.0, 1.0)
     alpha = p * n_eff
     beta = (1.0 - p) * n_eff
-    if alpha < 1.0 or beta < 1.0:
-        return _mean_centered_interval(p, n_eff, width)
     tail = (1.0 - width) / 2.0
-    low = beta_ppf(tail, alpha, beta)
-    high = beta_ppf(1.0 - tail, alpha, beta)
-    if not low <= p <= high:
-        return _mean_centered_interval(p, n_eff, width)
+    low = min(beta_ppf(tail, alpha, beta), p)
+    high = max(beta_ppf(1.0 - tail, alpha, beta), p)
     return (low, high)
 
 
@@ -127,24 +124,3 @@ def _beta_continued_fraction(alpha: float, beta: float, x: float) -> float:
         if abs(delta - 1.0) < 3e-14:
             break
     return h
-
-
-def _mean_centered_interval(posterior: float, n_eff: float, width: float) -> tuple[float, float]:
-    if abs(width - 0.80) < 1e-6:
-        z = 1.2816
-    elif abs(width - 0.95) < 1e-6:
-        z = 1.96
-    else:
-        z = math.sqrt(2.0) * _erfinv(width)
-    se = math.sqrt(posterior * (1.0 - posterior) / n_eff)
-    low = max(0.0, posterior - z * se)
-    high = min(1.0, posterior + z * se)
-    return (low, high)
-
-
-def _erfinv(y: float) -> float:
-    """Inverse error function via Winitzki's elementary approximation."""
-    a = 0.147
-    ln = math.log(1.0 - y * y)
-    first = 2.0 / (math.pi * a) + ln / 2.0
-    return math.copysign(math.sqrt(math.sqrt(first * first - ln / a) - first), y)

@@ -66,17 +66,33 @@ class TestConflictProvenanceExtraction:
         )
         info = _bare_tenant_info(merge_conflicts=conflicts)
         result = infer_from_tenant_info(info)
-        # Every node carries the same provenance — global penalty applied uniformly.
-        for p in result.posteriors:
-            assert len(p.conflict_provenance) == 2
-            fields = {c.field for c in p.conflict_provenance}
-            assert fields == {"auth_type", "dmarc_policy"}
-            for c in p.conflict_provenance:
-                assert c.magnitude > 0
-                if c.field == "auth_type":
-                    assert c.sources == ("graph", "openid_config")
-                if c.field == "dmarc_policy":
-                    assert c.sources == ("dns_txt", "report_uri")
+        by_name = {p.name: p for p in result.posteriors}
+        assert result.conflict_count == 2
+        # auth_type conflicts apply to M365/identity nodes, not DMARC or CDN/AWS.
+        for name in ("m365_tenant", "federated_identity", "okta_idp", "email_security_modern_provider"):
+            assert [c.field for c in by_name[name].conflict_provenance] == ["auth_type"]
+            assert by_name[name].conflict_provenance[0].sources == ("graph", "openid_config")
+            assert by_name[name].conflict_provenance[0].magnitude > 0
+        # dmarc_policy conflicts apply only to email_security_policy_enforcing.
+        policy_cp = by_name["email_security_policy_enforcing"].conflict_provenance
+        assert [c.field for c in policy_cp] == ["dmarc_policy"]
+        assert policy_cp[0].sources == ("dns_txt", "report_uri")
+        # Unrelated infrastructure nodes are never penalized or marked sparse by
+        # identity or DMARC conflicts.
+        for name in ("cdn_fronting", "aws_hosting", "email_gateway_present", "google_workspace_tenant"):
+            assert by_name[name].conflict_provenance == ()
+
+    def test_display_name_conflict_does_not_mark_cdn_sparse(self) -> None:
+        net = load_network()
+        cp = (ConflictProvenance(field="display_name", sources=("graph", "openid_config"), magnitude=1.5),)
+        result = infer(net, [], ["cdn_cname_observed", "m365_tenant_observed"], conflicts=cp, priors_override={})
+        by_name = {p.name: p for p in result.posteriors}
+        assert by_name["cdn_fronting"].n_eff == 5.0
+        assert not by_name["cdn_fronting"].sparse
+        assert by_name["cdn_fronting"].conflict_provenance == ()
+        assert by_name["m365_tenant"].n_eff == 4.0
+        assert by_name["m365_tenant"].sparse
+        assert by_name["m365_tenant"].conflict_provenance == cp
 
     def test_dedupes_repeated_sources(self) -> None:
         conflicts = MergeConflicts(
@@ -107,8 +123,11 @@ class TestConflictProvenanceInfer:
             conflicts=cp,
         )
         assert result.conflict_count == 1
-        for p in result.posteriors:
-            assert p.conflict_provenance == cp
+        by_name = {p.name: p for p in result.posteriors}
+        for name in ("m365_tenant", "federated_identity", "okta_idp", "email_security_modern_provider"):
+            assert by_name[name].conflict_provenance == cp
+        for name in ("cdn_fronting", "aws_hosting", "email_security_policy_enforcing"):
+            assert by_name[name].conflict_provenance == ()
 
     def test_count_path_yields_empty_provenance(self) -> None:
         net = load_network()
