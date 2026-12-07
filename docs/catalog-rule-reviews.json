@@ -2002,6 +2002,48 @@
       "reviewed_on": "2026-12-07",
       "source_checked_on": "2026-12-07",
       "reason": "Afternic's domain-parking page continues to document ns1.afternic.com and ns2.afternic.com as its parking nameservers. https://www.afternic.com/domain-parking"
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "auth0",
+        "detection_type": "cname",
+        "pattern": "auth0.com"
+      },
+      "before": "528df02b3f5b164de8b8ad38bc25714e762117854e8e5da75dbc776a689fe8bc",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-07",
+      "source_checked_on": "2026-12-07",
+      "reason": "Narrowed Auth0 custom-domain CNAME rule from broad auth0.com to the documented edge.tenants target shape (*.edge.tenants.auth0.com and regional *.edge.tenants.<region>.auth0.com). https://auth0.com/docs/customize/custom-domains/self-managed-certificates"
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "auth0",
+        "detection_type": "cname",
+        "pattern": "\\.edge\\.tenants(?:\\.[a-z0-9-]+)?\\.auth0\\.com\\.?$"
+      },
+      "before": null,
+      "after": "0f66fc2413512b96bcb322b6259d34c2327061c6ba17e4f8a55d8ecb82aedb3e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-07",
+      "source_checked_on": "2026-12-07",
+      "reason": "Auth0 custom-domain documentation names *.edge.tenants.<region>.auth0.com (us, eu, au, jp) and *.edge.tenants.auth0.com as CNAME targets. https://auth0.com/docs/customize/custom-domains/self-managed-certificates"
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "sonatype",
+        "detection_type": "txt",
+        "pattern": "^OSSRH-\\d+$"
+      },
+      "before": "fdc928bf59e21defabead5597d7ecdd4d42f8bc6f19afddd8ca2e2e843fab110",
+      "after": "c30dc004493e242f23adbae5187a68edc9b737022b35a8bfb282c0d2cc5ab6e6",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-07",
+      "source_checked_on": "2026-12-07",
+      "reason": "Sonatype's ownership-verification FAQ continues to document publishing an OSSRH-<ticket> TXT record for Maven Central namespace verification; hedged description to avoid active-publishing claims. https://central.sonatype.org/faq/verify-ownership/"
     }
   ]
 }

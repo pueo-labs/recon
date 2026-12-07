@@ -118,3 +118,40 @@ def test_salesforce_spf_and_afternic_ns_rechecked_rules_match_and_reject_lookali
     assert any(host_has_suffix("ns2.afternic.com", rule.pattern) for rule in afternic_rules)
     assert not any(host_has_suffix("ns1.afternic.com.example.invalid", rule.pattern) for rule in afternic_rules)
     assert not any(host_has_suffix("", rule.pattern) for rule in afternic_rules)
+
+
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [
+        ("tenant-cd123.edge.tenants.auth0.com", True),
+        ("tenant-cd123.edge.tenants.us.auth0.com", True),
+        ("tenant-cd123.edge.tenants.eu.auth0.com.", True),
+        ("tenant-cd123.edge.tenants.au.auth0.com", True),
+        ("tenant-cd123.edge.tenants.jp.auth0.com", True),
+        ("example.auth0.com", False),
+        ("edge.tenants.us.auth0.com", False),
+        ("tenant-cd123.edge.tenants.us.auth0.com.example.invalid", False),
+        ("", False),
+    ],
+)
+def test_auth0_cname_requires_documented_edge_tenants_target(target: str, expected: bool) -> None:
+    rules = [rule for rule in get_cname_patterns() if rule.slug == "auth0"]
+    assert rules
+    assert any(cname_pattern_matches(target, rule.pattern) for rule in rules) is expected
+
+
+@pytest.mark.parametrize(
+    ("txt_value", "expected"),
+    [
+        ("OSSRH-00000", True),
+        ("OSSRH-123456", True),
+        ("OSSRH-", False),
+        ("OSSRH-abc", False),
+        ("prefix OSSRH-00000", False),
+        ("", False),
+    ],
+)
+def test_sonatype_ossrh_txt_requires_exact_ticket_form(txt_value: str, expected: bool) -> None:
+    rules = get_txt_patterns()
+    matched = {match.slug for match in match_txt_all(txt_value, rules)}
+    assert ("sonatype" in matched) is expected

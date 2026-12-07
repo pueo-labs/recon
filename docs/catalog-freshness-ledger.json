@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "f738a2a74d3b48a98b09f0c9c76742e5b6ace345250ba74e909f25a16821f6ab",
+  "catalog_digest": "8e5c70bae4a435eff1ba7573efbcf674e2c628f88e56e13d3e90d50ab4f7b980",
   "reviews": [
     {
       "basis": "First-party documentation checked for the exact role and grammar; bounded synthetic family tests preserve namespace provenance. See docs/catalog-maintenance.md documented family review, 2026-10-23.",
@@ -4570,6 +4570,78 @@
       "review_digest": "7ad4a3ca54d12e02c7830625bc986c847b7d221b289449020e486fcfc16f2c89",
       "reviewed_on": "2026-12-07",
       "rule_id": "discovered-signals.yaml/afternic/ns/afternic.com",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Auth0 custom-domain documentation specifies *.edge.tenants.<region>.auth0.com (us, eu, au, jp) and *.edge.tenants.auth0.com as CNAME targets; narrowed from broad auth0.com.",
+      "disposition": "narrowed",
+      "new_reference": "https://auth0.com/docs/customize/custom-domains/self-managed-certificates",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://auth0.com/docs/customize/custom-domains",
+      "review_digest": "0f66fc2413512b96bcb322b6259d34c2327061c6ba17e4f8a55d8ecb82aedb3e",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "security.yaml/auth0/cname/\\.edge\\.tenants(?:\\.[a-z0-9-]+)?\\.auth0\\.com\\.?$",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Sonatype's verification FAQ explicitly documents publishing an OSSRH-<ticket> TXT record to verify Maven Central reverse-domain ownership.",
+      "disposition": "unchanged",
+      "new_reference": "https://central.sonatype.org/faq/verify-ownership/",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://central.sonatype.org/faq/verify-ownership/",
+      "review_digest": "c30dc004493e242f23adbae5187a68edc9b737022b35a8bfb282c0d2cc5ab6e6",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "security.yaml/sonatype/txt/^OSSRH-\\d+$",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Sonatype's verification FAQ documents OSSRH-<ticket> TXT values and does not print the sonatype-domain-verification= prefix; retained undated with 60-day deferred backoff.",
+      "disposition": "deferred",
+      "new_reference": "https://central.sonatype.org/faq/verify-ownership/",
+      "next_review": "2027-02-05",
+      "prior_reference": "https://central.sonatype.org/faq/verify-ownership/",
+      "review_digest": "bd40af93f8595c471aac4993b356f651fcda29cfbd0920982f74f995c6d1d308",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "security.yaml/sonatype/txt/^sonatype-domain-verification=",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "PingOne trusted email domain docs name the _pingoneemail TXT owner rather than an apex pingoneemail= value; retained undated with 60-day deferred backoff.",
+      "disposition": "deferred",
+      "new_reference": "https://docs.pingidentity.com/pingone/settings/p1_set_up_trusted_email_domain.html",
+      "next_review": "2027-02-05",
+      "prior_reference": "https://docs.pingidentity.com/pingone/settings/p1_set_up_trusted_email_domain.html",
+      "review_digest": "298ed8eb62a0b80e22f6d6291888040c78adfb87cc4a7c1878671b7742063856",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "security.yaml/ping-identity/txt/pingoneemail=",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Okta's custom-domain guide directs copying console-provided TXT values without printing the okta-domain-verification prefix; retained undated with 60-day deferred backoff.",
+      "disposition": "deferred",
+      "new_reference": "https://developer.okta.com/docs/guides/custom-url-domain/main/",
+      "next_review": "2027-02-05",
+      "prior_reference": "https://developer.okta.com/docs/guides/custom-url-domain/main/",
+      "review_digest": "40614205e6399ab62cb71df555f1e92818c46537782c50c7572448cb5b7b69b1",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "security.yaml/okta/txt/^okta-domain-verification",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Duo SSO docs direct verifying email domains with a console-provided DNS TXT record without printing the duo_sso_verification= prefix; retained undated with 60-day deferred backoff.",
+      "disposition": "deferred",
+      "new_reference": "https://duo.com/docs/sso",
+      "next_review": "2027-02-05",
+      "prior_reference": "https://duo.com/docs/sso",
+      "review_digest": "379afb9d953d0448c6d454e2ff56ea4bb3feaf290d57047c2b206f5e0e7b158f",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "security.yaml/duo/txt/^duo_sso_verification=",
       "source_checked_on": "2026-12-07",
       "source_status": "checked"
     }
