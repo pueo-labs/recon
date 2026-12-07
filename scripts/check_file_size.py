@@ -33,9 +33,9 @@ SOFT_CAP = 1000
 # decomposition track in docs/roadmap.md splits each file. Goal state: every
 # entry gone, every module under SOFT_CAP.
 BASELINE: dict[str, int] = {
-    "formatter/panel.py": 1408,
+    "formatter/panel.py": 1345,
     "merger.py": 629,
-    "exposure.py": 574,
+    "exposure.py": 483,
 }
 
 

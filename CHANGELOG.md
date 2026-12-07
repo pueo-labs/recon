@@ -26,6 +26,31 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.27.9] - 2026-12-07
+
+Recheck all nine overdue dated catalog references against current first-party
+vendor documentation, narrowing Iterable CNAME matching to
+`links.iterable.com` and `links.eu.iterable.com`, narrowing Salesforce Account
+Engagement (Pardot) CNAME matching to `go.pardot.com` and `go.demo.pardot.com`,
+updating Kartra's moved support URL, and refreshing Klaviyo, Salesforce SPF
+(`_spf.salesforce.com`), Yandex, MongoDB Atlas, Pendo, and Afternic
+verification dates with synthetic positive, lookalike, and empty controls.
+
+Escape the `[mcp_servers.recon]` TOML table name in `recon mcp install --help`
+so Rich markup renders it literally, and include Codex and Gemini CLI in the
+README MCP client list. Adopt the committed one-line `CLAUDE.md` pointer to
+`AGENTS.md` while keeping `CLAUDE.local.md` gitignored.
+
+Refresh the compatible runtime, build, and development lock (including the
+December 7 Public Suffix List, `certifi` 2026.11.20, `httpx` 0.29.0,
+`httpcore2` and `httpx2` 2.18.1, `opentelemetry-api` 1.46.1, `typer` 0.29.3,
+and `cryptography` 51.0.1) together with `.clusterfuzzlite/requirements.txt`
+and `build-constraints.txt`, and tighten the module file-size ratchet.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.27.8] - 2026-12-05
 
 Show a failed GetUserRealm or Autodiscover subrequest in source health and
