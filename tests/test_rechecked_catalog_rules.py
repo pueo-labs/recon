@@ -2,7 +2,13 @@
 
 import pytest
 
-from recon_tool.fingerprints import get_cname_patterns, get_txt_patterns, match_txt_all
+from recon_tool.fingerprints import (
+    get_cname_patterns,
+    get_ns_patterns,
+    get_spf_patterns,
+    get_txt_patterns,
+    match_txt_all,
+)
 from recon_tool.sources.dns_tables import cname_pattern_matches
 
 
@@ -12,6 +18,9 @@ from recon_tool.sources.dns_tables import cname_pattern_matches
         ("anthropic", "anthropic-domain-verification-synthetic=value", "anthropic-domain-verification=value"),
         ("mistral", "mistral-domain-verification=synthetic", "mistral-domain-verification-synthetic"),
         ("emma", "e2ma-verification=synthetic", "e2ma-verification-synthetic"),
+        ("klaviyo", "klaviyo-site-verification=synthetic", "klaviyo-site-verification-synthetic"),
+        ("yandex", "yandex-verification: synthetic", "yandex-verification=synthetic"),
+        ("mongodb", "mongodb-site-verification=0123456789abcdef0123456789abcdef", "mongodb-site-verification-token"),
     ],
 )
 def test_verification_txt_observes_the_documented_delimiter(slug: str, positive: str, lookalike: str) -> None:
@@ -35,3 +44,65 @@ def test_eloqua_cname_requires_the_tracking_target_shape(target: str, expected: 
     rules = [rule for rule in get_cname_patterns() if rule.slug == "eloqua"]
     assert rules
     assert any(cname_pattern_matches(target, rule.pattern) for rule in rules) is expected
+
+
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [
+        ("links.iterable.com", True),
+        ("links.iterable.com.", True),
+        ("links.eu.iterable.com", True),
+        ("links.eu.iterable.com.", True),
+        ("other.iterable.com", False),
+        ("links.us.iterable.com", False),
+        ("links.iterable.com.example.invalid", False),
+        ("", False),
+    ],
+)
+def test_iterable_cname_requires_documented_tracking_targets(target: str, expected: bool) -> None:
+    rules = [rule for rule in get_cname_patterns() if rule.slug == "iterable"]
+    assert rules
+    assert any(cname_pattern_matches(target, rule.pattern) for rule in rules) is expected
+
+
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [
+        ("go.pardot.com", True),
+        ("go.pardot.com.", True),
+        ("go.demo.pardot.com", True),
+        ("go.demo.pardot.com.", True),
+        ("other.pardot.com", False),
+        ("go.staging.pardot.com", False),
+        ("go.pardot.com.example.invalid", False),
+        ("", False),
+    ],
+)
+def test_pardot_cname_requires_documented_tracker_targets(target: str, expected: bool) -> None:
+    rules = [rule for rule in get_cname_patterns() if rule.slug == "pardot"]
+    assert rules
+    assert any(cname_pattern_matches(target, rule.pattern) for rule in rules) is expected
+
+
+@pytest.mark.parametrize(
+    ("slug", "positive", "lookalike"),
+    [
+        ("kartra", "account.kartra.com", "account.kartra.com.example.invalid"),
+        ("pendo", "app-content.example.pendo.io", "app-content.pendo.io.example.invalid"),
+    ],
+)
+def test_account_scoped_cname_rules_match_vendor_suffix_and_reject_lookalikes(
+    slug: str, positive: str, lookalike: str
+) -> None:
+    rules = [rule for rule in get_cname_patterns() if rule.slug == slug]
+    assert rules
+    assert any(cname_pattern_matches(positive, rule.pattern) for rule in rules) is True
+    assert any(cname_pattern_matches(lookalike, rule.pattern) for rule in rules) is False
+    assert any(cname_pattern_matches("", rule.pattern) for rule in rules) is False
+
+
+def test_salesforce_spf_and_afternic_ns_rechecked_rules_present() -> None:
+    spf_patterns = {rule.pattern for rule in get_spf_patterns() if rule.slug == "salesforce"}
+    assert "_spf.salesforce.com" in spf_patterns
+    ns_patterns = {rule.pattern for rule in get_ns_patterns() if rule.slug == "afternic"}
+    assert "afternic.com" in ns_patterns

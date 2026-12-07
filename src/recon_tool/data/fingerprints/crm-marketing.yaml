@@ -42,7 +42,7 @@ fingerprints:
   - type: spf
     pattern: _spf.salesforce.com
     reference: https://help.salesforce.com/s/articleView?id=xcloud.emailadmin_spf_include_salesforce.htm&language=en_US&type=5
-    verified: '2026-10-30'
+    verified: '2026-12-07'
     description: >-
       SPF include `_spf.salesforce.com`. The current Salesforce
       include guide says to add `include:_spf.salesforce.com` when
@@ -168,7 +168,7 @@ fingerprints:
   - type: txt
     pattern: ^klaviyo-site-verification=
     reference: https://help.klaviyo.com/hc/en-us/articles/115000357752
-    verified: '2026-10-29'
+    verified: '2026-12-07'
     description: >-
       Klaviyo branded-sending domain-ownership TXT. The current
       setup guide shows an apex TXT whose value begins with
@@ -182,8 +182,8 @@ fingerprints:
   detections:
   - type: cname
     pattern: kartra.com
-    reference: https://support.kartra.com/support/solutions/articles/153000169884-manually-connect-a-custom-domain
-    verified: '2026-10-29'
+    reference: https://support.kartra.com/en/articles/15368905-manually-connect-a-custom-domain
+    verified: '2026-12-07'
     description: >-
       CNAME whose target is under kartra.com. The current manual
       custom-domain guide documents a CNAME from www or a subdomain
@@ -260,7 +260,7 @@ fingerprints:
   - type: txt
     pattern: '^yandex-verification:'
     reference: https://yandex.ru/dev/webmaster/doc/en/concepts/verification
-    verified: '2026-11-02'
+    verified: '2026-12-07'
     description: >-
       Yandex Webmaster rights-verification TXT. The current
       Webmaster API guide shows a TXT record whose value is
@@ -289,14 +289,16 @@ fingerprints:
   confidence: high
   detections:
   - type: cname
-    pattern: pardot.com
+    pattern: '^go\.(?:demo\.)?pardot\.com\.?$'
     reference: https://help.salesforce.com/s/articleView?id=mktg.pardot_admin_first_party_cookie_add_tracker_domain.htm&language=en_US&type=5
-    verified: '2026-10-30'
+    verified: '2026-12-07'
     description: >-
-      CNAME whose target is under pardot.com. The current Account
-      Engagement tracker-domain guide documents a CNAME pointing at
-      `go.pardot.com`. This observes that documented target. It does
-      not prove landing pages, campaigns, or first-party tracking.
+      CNAME whose target is `go.pardot.com` or `go.demo.pardot.com`.
+      The current Account Engagement tracker-domain guide documents a
+      CNAME pointing at `go.pardot.com` for production or
+      `go.demo.pardot.com` for sandboxes. This observes that documented
+      target. It does not prove landing pages, campaigns, or
+      first-party tracking.
 - name: Drift Chat
   slug: drift
   category: Sales Intelligence
@@ -331,16 +333,17 @@ fingerprints:
   confidence: medium
   detections:
   - type: cname
-    pattern: iterable.com
+    pattern: '^links\.(?:eu\.)?iterable\.com\.?$'
     reference: https://support.iterable.com/hc/en-us/articles/4403865896724-Link-Shortening-and-Click-Tracking-for-RCS-SMS-and-WhatsApp
-    verified: '2026-10-29'
+    verified: '2026-12-07'
     description: >-
-      CNAME whose target is under iterable.com. The current shortlink
-      guide documents a CNAME to `links.iterable.com` or
-      `links.eu.iterable.com`. This observes that documented target.
-      It does not prove email, SMS, RCS, or WhatsApp sends are active.
-      A separate HTTPS setup uses a CloudFront CNAME and is not part
-      of this rule.
+      CNAME whose target is `links.iterable.com` or
+      `links.eu.iterable.com`. The current shortlink and tracking
+      guide documents a CNAME to `links.iterable.com` (US data
+      center) or `links.eu.iterable.com` (EU data center). This
+      observes that documented target. It does not prove email, SMS,
+      RCS, or WhatsApp sends are active. A separate HTTPS setup uses
+      a CloudFront CNAME and is not part of this rule.
 - name: Customer.io
   slug: customerio
   category: CRM & Marketing
