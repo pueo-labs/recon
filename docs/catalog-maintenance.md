@@ -236,6 +236,20 @@ target. The catalog now uses the current Mistral quickstart and the narrower
 Anthropic and Eloqua patterns. The recheck covers published declarations
 and routing targets. Adoption and active use remain separate questions.
 
+## December 7 reference rechecks
+
+All nine overdue dated rules from late November and early December were checked
+against current first-party documentation. Iterable and Salesforce Account
+Engagement (Pardot) CNAME patterns were narrowed to their documented targets
+(`links.iterable.com` / `links.eu.iterable.com`, and `go.pardot.com` /
+`go.demo.pardot.com`). Kartra's support reference was updated to its current
+help-center URL. Klaviyo, Salesforce SPF (`_spf.salesforce.com`), Yandex,
+MongoDB Atlas, Pendo, and Afternic retained their documented grammars and
+refreshed their verification dates. Synthetic positive, lookalike, and empty
+controls cover all nine rules. The recheck covers published declarations,
+sender-policy references, nameservers, and routing targets; active use remains
+a separate question.
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) starts with the

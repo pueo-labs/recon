@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "d82695d1648fc0a8affd0959414fab62a691ffebcdd110585d15e75c11edcf49",
+  "catalog_digest": "f738a2a74d3b48a98b09f0c9c76742e5b6ace345250ba74e909f25a16821f6ab",
   "reviews": [
     {
       "basis": "First-party documentation checked for the exact role and grammar; bounded synthetic family tests preserve namespace provenance. See docs/catalog-maintenance.md documented family review, 2026-10-23.",
@@ -4463,6 +4463,114 @@
       "reviewed_on": "2026-12-03",
       "rule_id": "crm-marketing.yaml/emma/txt/^e2ma-verification=",
       "source_checked_on": "2026-12-03",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Iterable documents links.iterable.com (US data center) and links.eu.iterable.com (EU data center) as custom link-tracking CNAME targets. A generic iterable.com suffix does not establish this tracking configuration.",
+      "disposition": "narrowed",
+      "new_reference": "https://support.iterable.com/hc/en-us/articles/4403865896724-Link-Shortening-and-Click-Tracking-for-RCS-SMS-and-WhatsApp",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://support.iterable.com/hc/en-us/articles/4403865896724-Link-Shortening-and-Click-Tracking-for-RCS-SMS-and-WhatsApp",
+      "review_digest": "348e6603cf8606403b77fa59f34841cedcad0ef84661274e4f64b91681e8f90f",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "crm-marketing.yaml/iterable/cname/^links\\.(?:eu\\.)?iterable\\.com\\.?$",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Kartra's current manual custom-domain article (now at /en/articles/15368905-manually-connect-a-custom-domain) documents a CNAME pointing to username.kartra.com.",
+      "disposition": "unchanged",
+      "new_reference": "https://support.kartra.com/en/articles/15368905-manually-connect-a-custom-domain",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://support.kartra.com/support/solutions/articles/153000169884-manually-connect-a-custom-domain",
+      "review_digest": "67d34c08fc9e134dc9674dc775b167ca1a12ef8f4febd1d0b35f3688a378092a",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "crm-marketing.yaml/kartra/cname/kartra.com",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Klaviyo's branded-sending domain guide documents the apex TXT prefix klaviyo-site-verification= followed by the account public API key.",
+      "disposition": "unchanged",
+      "new_reference": "https://help.klaviyo.com/hc/en-us/articles/115000357752",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://help.klaviyo.com/hc/en-us/articles/115000357752",
+      "review_digest": "508f63a3c2310a4881137314e3e2d216077fe855e6e0f2b1760c6206e30eb702",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "crm-marketing.yaml/klaviyo/txt/^klaviyo-site-verification=",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Salesforce Account Engagement documents go.pardot.com (production) and go.demo.pardot.com (sandbox) as custom tracker-domain CNAME targets. A generic pardot.com suffix does not establish this tracker-domain configuration.",
+      "disposition": "narrowed",
+      "new_reference": "https://help.salesforce.com/s/articleView?id=mktg.pardot_admin_first_party_cookie_add_tracker_domain.htm&language=en_US&type=5",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://help.salesforce.com/s/articleView?id=mktg.pardot_admin_first_party_cookie_add_tracker_domain.htm&language=en_US&type=5",
+      "review_digest": "d54289fd04a13daeca42b75541b13d8f5495521e75ba4489567b6c001fa734e8",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "crm-marketing.yaml/pardot/cname/^go\\.(?:demo\\.)?pardot\\.com\\.?$",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Salesforce documents include:_spf.salesforce.com for authorizing application mail from Salesforce.",
+      "disposition": "unchanged",
+      "new_reference": "https://help.salesforce.com/s/articleView?id=xcloud.emailadmin_spf_include_salesforce.htm&language=en_US&type=5",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://help.salesforce.com/s/articleView?id=xcloud.emailadmin_spf_include_salesforce.htm&language=en_US&type=5",
+      "review_digest": "02db1bb977f9edd72317a932d08adf23fec68ed14d508d79233f3d797662be1c",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "crm-marketing.yaml/salesforce/spf/_spf.salesforce.com",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Yandex Webmaster documents the DNS TXT value prefix yandex-verification: followed by the confirmation code.",
+      "disposition": "unchanged",
+      "new_reference": "https://yandex.ru/dev/webmaster/doc/en/concepts/verification",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://yandex.ru/dev/webmaster/doc/en/concepts/verification",
+      "review_digest": "25f8270a12f6e41780bb2e0385de932b1c389d0735f740dfd1ed6ab73f78a24c",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "crm-marketing.yaml/yandex/txt/^yandex-verification:",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "MongoDB Atlas documents the federated-authentication domain-mapping TXT prefix mongodb-site-verification=.",
+      "disposition": "unchanged",
+      "new_reference": "https://www.mongodb.com/docs/atlas/security/manage-domain-mapping/",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://www.mongodb.com/docs/atlas/security/manage-domain-mapping/",
+      "review_digest": "370027b5c53441a1053396551b345c76fa21688e425765a09fc64ba313159f08",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "data-analytics.yaml/mongodb/txt/^mongodb-site-verification=",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Pendo's organization CNAME guide continues to document content and data CNAME targets under pendo.io.",
+      "disposition": "unchanged",
+      "new_reference": "https://support.pendo.io/hc/en-us/articles/4402594600589-Configure-organization-CNAME",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://support.pendo.io/hc/en-us/articles/4402594600589-Configure-organization-CNAME",
+      "review_digest": "4374ed4257eeaf6c8bcccd7fba28cf6915a9c2c11a270c82bd20ea3e45c1ac1f",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "data-analytics.yaml/pendo/cname/pendo.io",
+      "source_checked_on": "2026-12-07",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Afternic's domain-parking page continues to document ns1.afternic.com and ns2.afternic.com as its parking nameservers.",
+      "disposition": "unchanged",
+      "new_reference": "https://www.afternic.com/domain-parking",
+      "next_review": "2027-01-07",
+      "prior_reference": "https://www.afternic.com/domain-parking",
+      "review_digest": "7ad4a3ca54d12e02c7830625bc986c847b7d221b289449020e486fcfc16f2c89",
+      "reviewed_on": "2026-12-07",
+      "rule_id": "discovered-signals.yaml/afternic/ns/afternic.com",
+      "source_checked_on": "2026-12-07",
       "source_status": "checked"
     }
   ],

@@ -503,7 +503,7 @@ fingerprints:
   - type: ns
     pattern: afternic.com
     reference: https://www.afternic.com/domain-parking
-    verified: '2026-11-02'
+    verified: '2026-12-07'
     description: >-
       Authoritative nameserver under Afternic's documented
       parking nameservers `ns1.afternic.com` and
