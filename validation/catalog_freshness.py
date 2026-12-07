@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from calendar import monthrange
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import urlsplit
@@ -110,6 +110,63 @@ def _outstanding(root: Path, period: str) -> set[str]:
         checked = {identity for identity, row in _review_rows(path.parent).items() if _resolved(row)}
         owned.update(row["rule_id"] for row in admission["rules"] if row["rule_id"] not in checked)
     return owned
+
+
+_DEFERRED_BACKOFF_DAYS: tuple[int, ...] = (60, 120, 240)
+
+
+def recommended_deferred_next_review(as_of: date, prior_review_count: int) -> date:
+    """Return a geometrically backed-off next-review date for a deferred rule.
+
+    Uses 60, 120, and 240 days for the 1st, 2nd, and 3rd+ consecutive deferrals
+    so repeatedly deferred undated rules do not saturate monthly review capacity.
+    """
+    step = min(max(prior_review_count, 0), len(_DEFERRED_BACKOFF_DAYS) - 1)
+    return as_of + timedelta(days=_DEFERRED_BACKOFF_DAYS[step])
+
+
+def backlog_feasibility(
+    root: Path,
+    *,
+    as_of: date,
+    monthly_budget: int = _DEFAULT_BUDGET.review_limit,
+) -> dict[str, object]:
+    """Summarize catalog queue composition and steady-state capacity feasibility."""
+    if monthly_budget < 1:
+        raise ValueError("monthly_budget must be a positive integer")
+    history, review_counts = _history(HISTORY, root)
+    catalog = load_working_catalog()
+    due_never_reviewed = 0
+    due_previously_reviewed = 0
+    not_yet_due = 0
+    required_monthly_rate = 0.0
+    for key, metadata in catalog.items():
+        identity = rule_id(key)
+        previous = history.get(identity, {})
+        next_review = previous.get("next_review")
+        reviewed_on = previous.get("reviewed_on")
+        unchanged = previous.get("review_digest") == metadata.review_digest
+        if unchanged and next_review is not None and date.fromisoformat(next_review) > as_of:
+            not_yet_due += 1
+            if isinstance(reviewed_on, str):
+                interval_days = max(1, (date.fromisoformat(next_review) - date.fromisoformat(reviewed_on)).days)
+                required_monthly_rate += 30.0 / interval_days
+        else:
+            if review_counts.get(identity, 0) == 0:
+                due_never_reviewed += 1
+            else:
+                due_previously_reviewed += 1
+            required_monthly_rate += 30.0 / _DEFERRED_BACKOFF_DAYS[0]
+    return {
+        "as_of": as_of.isoformat(),
+        "catalog_total": len(catalog),
+        "monthly_budget": monthly_budget,
+        "due_never_reviewed": due_never_reviewed,
+        "due_previously_reviewed": due_previously_reviewed,
+        "not_yet_due": not_yet_due,
+        "required_monthly_reviews": round(required_monthly_rate, 2),
+        "feasible_at_budget": required_monthly_rate <= monthly_budget,
+    }
 
 
 def due_work(

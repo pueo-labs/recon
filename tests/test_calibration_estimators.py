@@ -4,6 +4,7 @@ import pytest
 
 from validation.calibration_estimators import (
     bootstrap_mean_confidence_ece,
+    calibrated_ece_noise_floor,
     equal_mass_reliability_bins,
     mean_confidence_ece,
     percentile,
@@ -99,6 +100,44 @@ class TestBootstrapMeanConfidenceEce:
         assert summary.estimate == 0.0
         assert summary.ci_low == 0.0
         assert summary.ci_high == 0.0
+        assert summary.basic_ci_low == 0.0
+        assert summary.basic_ci_high == 0.0
+
+    def test_basic_interval_contains_calibrated_estimate(self) -> None:
+        import random
+
+        rng = random.Random(7)  # noqa: S311 - deterministic test seed.
+        probs = [0.0554, 0.1517, 0.8458, 0.9436, 0.9582, 0.9859]
+        predicted = [probs[i % len(probs)] for i in range(600)]
+        outcome = [1 if rng.random() < p else 0 for p in predicted]
+
+        summary = bootstrap_mean_confidence_ece(predicted, outcome, bins=10, samples=100, seed=7)
+
+        assert summary.basic_ci_low is not None
+        assert summary.basic_ci_high is not None
+        assert 0.0 <= summary.basic_ci_low <= summary.basic_ci_high <= 1.0
+        assert summary.basic_ci_low <= summary.estimate <= summary.basic_ci_high
+
+
+class TestCalibratedEceNoiseFloor:
+    def test_noise_floor_is_deterministic_and_positive_for_interior_probabilities(self) -> None:
+        predicted = [0.2, 0.4, 0.6, 0.8] * 50
+
+        first = calibrated_ece_noise_floor(predicted, bins=4, replicates=50, seed=7)
+        second = calibrated_ece_noise_floor(predicted, bins=4, replicates=50, seed=7)
+
+        assert first == second
+        assert 0.0 < first.mean <= first.p95 < 0.2
+        assert first.replicates == 50
+        assert first.bins == 4
+
+    def test_empty_and_deterministic_predictions_have_zero_floor(self) -> None:
+        assert calibrated_ece_noise_floor([], bins=10, replicates=10).mean == 0.0
+        assert calibrated_ece_noise_floor([0.0, 1.0] * 10, bins=2, replicates=10).mean == 0.0
+
+    def test_invalid_replicates_rejected(self) -> None:
+        with pytest.raises(ValueError, match="replicates"):
+            calibrated_ece_noise_floor([0.5], replicates=0)
 
 
 class TestPercentile:
