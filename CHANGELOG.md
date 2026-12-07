@@ -41,6 +41,14 @@ so Rich markup renders it literally, and include Codex and Gemini CLI in the
 README MCP client list. Adopt the committed one-line `CLAUDE.md` pointer to
 `AGENTS.md` while keeping `CLAUDE.local.md` gitignored.
 
+Raise the `crt.sh` adaptive rate-limiter floor from 10.0s to 12.6s (5 percent
+above the 12.0s spacing required by the documented 5/min limit) to eliminate
+steady-state 429 cycling in batch runs, and align its docstring with the
+multiplicative interval controller. Prioritize never-reviewed catalog rules
+ahead of previously deferred rules in `validation.catalog_freshness.due_work`
+so alphabetically later files (`security.yaml`, `surface.yaml`,
+`verifications.yaml`, `verticals.yaml`) are no longer starved.
+
 Refresh the compatible runtime, build, and development lock (including the
 December 7 Public Suffix List, `certifi` 2026.11.20, `httpx` 0.29.0,
 `httpcore2` and `httpx2` 2.18.1, `opentelemetry-api` 1.46.1, `typer` 0.29.3,

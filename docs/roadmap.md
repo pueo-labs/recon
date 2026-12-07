@@ -225,19 +225,30 @@ Completed waves (shipped in v2.27.8 and prepared on main):
   shared `AGENTS.md` / one-line `CLAUDE.md` adoption ([#447](https://github.com/pueo-labs/recon/issues/447)),
   the December 7 recheck of all nine overdue dated catalog references, the
   `recon mcp install --help` markup fix, compatible dependency and export
-  refreshes, and file-size ratchet tightening.
+  refreshes, file-size ratchet tightening, the 12.6s `crt.sh` pacer floor,
+  and never-reviewed-first catalog freshness scheduling.
 
 Next waves:
 
-1. **Run the December 16 catalog reference batch.** Review the next scheduled
-   dated rules against current first-party documentation, narrow over-broad
-   patterns where vendor docs specify exact targets, and pin positive,
-   lookalike, and empty synthetic controls.
-2. **Complete the first-time reader handoff exercise.** Walk a first-time
+1. **Run the December 16 catalog reference batch and unreviewed files.** Review
+   the next scheduled dated rules and begin working through the newly unblocked
+   never-reviewed rules in `security.yaml`, `surface.yaml`, `verifications.yaml`,
+   and `verticals.yaml`, adding deferred backoff intervals and a random audit
+   slice to the freshness scheduler.
+2. **Bayesian and graph mathematical assurance wave.** Normalize the DMARC
+   dependency group's enforcing column under `docs/bayesian-cpt-discipline.md`
+   with a loader column-sum check, replace the normal-fallback branch jump in
+   `bayesian_interval.credible_interval` with continuous Beta quantiles
+   (updating `validation/inference_baseline.json` and dated receipts together),
+   deduplicate single-response Google/UserRealm signals and extend
+   counterfactuals to cross-node influence, scope conflict penalties per node,
+   and evaluate distinct-SAN-set / per-component Louvain partitioning plus
+   bias-corrected ECE noise-floor reporting.
+3. **Complete the first-time reader handoff exercise.** Walk a first-time
    reader from README through the panel, `--explain`, and CLI/MCP
    `NamespaceReviewBundle` artifacts on the three synthetic cases (match,
    empty, unavailable) and record any comprehension or navigation friction.
-3. **Continue black-box defect and supply-chain maintenance.** Keep runtime
+4. **Continue black-box defect and supply-chain maintenance.** Keep runtime
    and build locks, MCP dual-SDK pins, and renderer parity green before
    considering any new surface.
 

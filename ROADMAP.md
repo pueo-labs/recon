@@ -51,7 +51,10 @@ all nine overdue dated catalog references from late November and early
 December (narrowing Iterable and Pardot CNAME targets and updating Kartra's
 support URL), fixed Rich markup stripping of `[mcp_servers.recon]` in
 `recon mcp install --help`, refreshed the compatible dependency lock and
-derived exports, and tightened the file-size ratchet.
+derived exports, tightened the file-size ratchet, raised the `crt.sh` pacer
+floor to 12.6s for 5/min steady-state compliance, and fixed alphabetical
+starvation of never-reviewed catalog rules in
+`validation.catalog_freshness.due_work`.
 
 For post-quantum migration, use the
 [defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).
