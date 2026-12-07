@@ -141,7 +141,7 @@ and [batch guide](https://github.com/pueo-labs/recon/blob/main/docs/getting-star
 ## Use with an Agent
 
 The PyPI package installs the CLI and MCP runtime. Connect the local server to
-Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, or Kiro:
+Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Kiro, Codex, or Gemini CLI:
 
 ```bash
 recon mcp install --client=claude-desktop

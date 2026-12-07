@@ -164,3 +164,16 @@ def test_documentation_index_lists_root_governance_records() -> None:
     )
 
     assert all(f"({target})" in index for target in required)
+
+
+def test_shared_agent_instruction_files_are_tracked_and_minimal() -> None:
+    tracked = set(_tracked_files())
+    assert "AGENTS.md" in tracked
+    assert "CLAUDE.md" in tracked
+    assert not _git_ignores("CLAUDE.md")
+    assert _git_ignores("CLAUDE.local.md")
+    assert (ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip() == "@AGENTS.md"
+    for name in ("AGENTS.md", "CLAUDE.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        for forbidden_path in ("C:\\Users\\", "/Users/", "/home/"):
+            assert forbidden_path not in text, f"{name} contains personal path prefix {forbidden_path!r}"
