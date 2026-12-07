@@ -65,11 +65,12 @@ def _review_rows(cycle: Path) -> dict[str, dict[str, object]]:
     return result
 
 
-def _history(path: Path, root: Path) -> dict[str, dict[str, object]]:
+def _history(path: Path, root: Path) -> tuple[dict[str, dict[str, object]], dict[str, int]]:
     data = read_json(path)
     if data.get("schema_version") != 1 or not isinstance(data.get("reviews"), list):
         raise ValueError("freshness history needs schema version 1 and review rows")
-    result = {}
+    result: dict[str, dict[str, object]] = {}
+    counts: dict[str, int] = {}
     row_schema = read_json(REVIEW_SCHEMA)["properties"]["reviews"]["items"]
     validator = Draft202012Validator(row_schema, format_checker=FormatChecker())
     for row in data["reviews"]:
@@ -82,7 +83,9 @@ def _history(path: Path, root: Path) -> dict[str, dict[str, object]]:
             if row.get(field) is not None:
                 date.fromisoformat(row[field])
         _validate_review(row, {"reference": row["prior_reference"]}, date.today())
-        result[row["rule_id"]] = row
+        identity = row["rule_id"]
+        result[identity] = row
+        counts[identity] = counts.get(identity, 0) + 1
     for cycle in sorted((root / "freshness").glob("*")):
         admission_path = cycle / "admission.json"
         if not admission_path.is_file():
@@ -92,7 +95,8 @@ def _history(path: Path, root: Path) -> dict[str, dict[str, object]]:
             previous = result.get(identity, {})
             if (row["reviewed_on"] or "") >= (previous.get("reviewed_on") or ""):
                 result[identity] = {**row, "review_digest": frozen[identity]}
-    return result
+            counts[identity] = counts.get(identity, 0) + 1
+    return result, counts
 
 
 def _outstanding(root: Path, period: str) -> set[str]:
@@ -138,7 +142,7 @@ def due_work(
         ):
             raise ValueError("existing freshness admission differs; resume it without expanding scope")
         return existing
-    history = _history(HISTORY, root)
+    history, review_counts = _history(HISTORY, root)
     outstanding = _outstanding(root, period)
     due = []
     for key, metadata in load_working_catalog().items():
@@ -158,7 +162,10 @@ def due_work(
                 "review_digest": metadata.review_digest,
             }
         )
-    due.sort(key=lambda row: (row["verified"] or "0000-00-00", row["rule_id"]))
+    # Prioritize never-reviewed rules ahead of previously deferred rules with
+    # the same verification date so alphabetical prefixes do not starve later
+    # catalog files.
+    due.sort(key=lambda row: (row["verified"] or "0000-00-00", review_counts.get(row["rule_id"], 0), row["rule_id"]))
     if selected:
         eligible = {row["rule_id"]: row for row in due}
         unavailable = sorted(set(selected).difference(eligible))

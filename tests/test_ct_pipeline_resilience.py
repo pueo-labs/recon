@@ -536,6 +536,48 @@ class TestLimiterLoopOwnership:
         assert all(ref() is None for ref in loop_refs)
         assert all(ref() is None for ref in limiter_refs)
 
+    @pytest.mark.asyncio
+    async def test_crtsh_limiter_floor_avoids_429_under_five_per_minute_window(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from collections import deque
+
+        from recon_tool import rate_limit
+
+        limiter = ct_rate_limiter_crtsh()
+        assert limiter.min_interval_s >= 12.0
+
+        now = [1000.0]
+
+        async def _advance(seconds: float) -> None:
+            now[0] += seconds
+
+        monkeypatch.setattr(rate_limit.time, "monotonic", lambda: now[0])
+        monkeypatch.setattr(rate_limit.asyncio, "sleep", _advance)
+        test_limiter = AdaptiveRateLimiter(
+            "crt.sh-window-test",
+            min_interval_s=limiter.min_interval_s,
+            max_interval_s=limiter.max_interval_s,
+            start_interval_s=limiter.snapshot()["interval_s"],
+            max_wait_s=60.0,
+            failure_threshold=3,
+            cooldown_s=60.0,
+            persist=False,
+        )
+        accepted: deque[float] = deque()
+        refused = 0
+        for _ in range(60):
+            await test_limiter.acquire()
+            while accepted and now[0] - accepted[0] >= 60.0:
+                accepted.popleft()
+            if len(accepted) < 5:
+                accepted.append(now[0])
+                test_limiter.on_success()
+            else:
+                refused += 1
+                test_limiter.on_rate_limited()
+        assert refused == 0
+
 
 class TestRetryAfterParsing:
     def test_numeric_seconds(self) -> None:

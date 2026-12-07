@@ -329,3 +329,56 @@ def test_checked_decision_and_catalog_context_are_frozen(
     monkeypatch.setattr(freshness, "catalog_digest_sha256", lambda: "b" * 64)
     with pytest.raises(ValueError, match="catalog changed"):
         freshness.review_cycle(admission, _input(tmp_path, [_row(catalog[1])]), as_of=TODAY)
+
+
+def test_never_reviewed_undated_rules_precede_previously_deferred_rules(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    rows = [
+        {
+            "name": f"Synthetic {name}",
+            "slug": f"synthetic-{name}",
+            "category": "Cloud",
+            "detections": [
+                {
+                    "type": "txt",
+                    "pattern": f"^synthetic-{name}=.+$",
+                    "reference": f"https://docs.example.com/{name}",
+                    "description": "Published synthetic marker only.",
+                }
+            ],
+        }
+        for name in ("alpha", "zeta")
+    ]
+    parsed: dict[DetectionKey, DetectionMetadata] = parse_catalog_text(
+        yaml.safe_dump({"fingerprints": rows}), source="synthetic.yaml"
+    )
+    monkeypatch.setattr(freshness, "load_working_catalog", lambda: parsed)
+    monkeypatch.setattr(freshness, "catalog_digest_sha256", lambda: "c" * 64)
+    ordered = sorted(parsed.values(), key=lambda item: freshness.rule_id(item.key))
+    alpha, zeta = ordered[0], ordered[1]
+    deferred_row = {
+        "rule_id": freshness.rule_id(alpha.key),
+        "review_digest": alpha.review_digest,
+        "source_status": "checked",
+        "source_checked_on": "2026-10-23",
+        "reviewed_on": "2026-10-23",
+        "next_review": "2026-11-23",
+        "prior_reference": alpha.reference,
+        "new_reference": alpha.reference,
+        "disposition": "deferred",
+        "basis": "Synthetic reference fixture did not print the catalog grammar.",
+    }
+    history = tmp_path / "history.json"
+    history.write_text(json.dumps({"schema_version": 1, "reviews": [deferred_row]}), encoding="utf-8")
+    monkeypatch.setattr(freshness, "HISTORY", history)
+
+    from typing import cast
+
+    from recon_tool.json_limits import is_json_object
+
+    receipt = freshness.due_work(tmp_path, "2026-12", as_of=date(2026, 12, 7), budget=freshness.ReviewBudget(1))
+    admitted_rules = receipt["rules"]
+    assert isinstance(admitted_rules, list)
+    admitted_ids = [item["rule_id"] for item in cast(list[object], admitted_rules) if is_json_object(item)]
+    assert admitted_ids == [freshness.rule_id(zeta.key)]

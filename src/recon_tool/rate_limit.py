@@ -9,21 +9,22 @@ rate would be either too conservative (wasted budget on a healthy
 provider) or too aggressive (causes server-side 429 storms that the
 local pacer cannot prevent).
 
-Design: AIMD pacing + circuit breaker per provider.
+Design: multiplicative interval pacing (MIMD) + circuit breaker per provider.
 
-- **AIMD**: start at a conservative interval. On every successful
-  acquire-and-use cycle, additive-decrease the interval (gradually
-  faster). On every 429 from the server, multiplicative-increase
-  the interval (immediately slower). Bounded between ``min_interval``
-  and ``max_interval``.
+- **Multiplicative pacing**: start at a conservative interval. On every
+  successful acquire-and-use cycle, multiplicatively decrease the interval
+  (``0.9x``, gradually faster). On every 429 from the server, multiplicatively
+  increase the interval (``2x``, immediately slower). Bounded between
+  ``min_interval`` and ``max_interval``.
 
 - **Circuit breaker**: track consecutive failures. After
   ``failure_threshold`` failures in a row, open the circuit for
   ``cooldown_s`` seconds. While open, ``acquire()`` raises
   ``RateLimited`` immediately rather than waiting on the rate.
-  After the cooldown, a single probe is allowed (half-open); on
-  success the breaker closes; on failure the cooldown doubles
-  (bounded by ``max_cooldown_s``).
+  After the cooldown, the breaker closes and the backed-off interval
+  serializes concurrent callers to one probe per interval; on
+  success the breaker stays closed and cooldown resets; on failure
+  the cooldown doubles (bounded by ``max_cooldown_s``).
 
 - **Retry-After**: when a caller observes a 429 with a ``Retry-After``
   header, it passes the value to ``on_rate_limited(retry_after=N)``.
@@ -485,15 +486,16 @@ def _get_limiter(name: str, **kwargs: object) -> AdaptiveRateLimiter:
 def ct_rate_limiter_crtsh() -> AdaptiveRateLimiter:
     """crt.sh adaptive limiter.
 
-    Starts at 15s/request (4/min, under the documented 5/min per-IP
-    limit). Backs off multiplicatively on 429, capped at 5 minutes
-    between requests. Circuit breaker opens after 3 consecutive
-    failures for an initial 60s cooldown, doubling each subsequent
-    trip up to 10 minutes.
+    Starts at 15s/request (4/min) and floors at 12.6s/request (5% margin
+    above the 12.0s spacing required by the documented 5/min per-IP limit,
+    preventing steady-state 429 cycling in batch runs). Backs off
+    multiplicatively on 429, capped at 5 minutes between requests. Circuit
+    breaker opens after 3 consecutive failures for an initial 60s cooldown,
+    doubling each subsequent trip up to 10 minutes.
     """
     return _get_limiter(
         "crt.sh",
-        min_interval_s=10.0,
+        min_interval_s=12.6,
         max_interval_s=300.0,
         start_interval_s=15.0,
         max_wait_s=60.0,
