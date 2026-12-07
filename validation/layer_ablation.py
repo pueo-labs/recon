@@ -62,7 +62,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from recon_tool.bayesian import BayesianNetwork, _prior_marginal, infer, load_network  # noqa: E402
+from recon_tool.bayesian import BayesianNetwork, _prior_marginals, infer, load_network  # noqa: E402
 from recon_tool.infra_graph import adjusted_rand_index, build_infrastructure_clusters  # noqa: E402
 from validation.synthetic_calibration import (  # noqa: E402
     _brier,
@@ -133,6 +133,7 @@ def run_bayesian_ablation(network: BayesianNetwork, samples: int, seed: int) -> 
     by_node_fired: dict[str, list[bool]] = {n.name: [] for n in network.nodes}
 
     node_meta: dict[str, tuple[set[str], dict[str, float], float]] = {}
+    prior_marginals = _prior_marginals(network)
     for n in network.nodes:
         names = {ev.name for ev in n.evidence}
         llrs = {ev.name: math.log(ev.likelihood_present / ev.likelihood_absent) for ev in n.evidence}
@@ -140,7 +141,7 @@ def run_bayesian_ablation(network: BayesianNetwork, samples: int, seed: int) -> 
         # prior implied by the DAG with no evidence): the comparison isolates
         # what evidence *propagation* adds, not what knowing the base rate
         # adds. A 0.5 strawman on derived nodes would flatter the full model.
-        prior = _prior_marginal(network, n.name).get("present", 0.5)
+        prior = prior_marginals[n.name].get("present", 0.5)
         node_meta[n.name] = (names, llrs, prior)
 
     for _ in range(samples):
