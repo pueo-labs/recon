@@ -1,6 +1,6 @@
 # AGENTS.md: recon
 
-This file is the canonical shared agent guidance in the [agents.md](https://agents.md) format. Keep tool-specific instructions as thin pointers to it. This repository gitignores `CLAUDE.md`; a local file may start with `@AGENTS.md`.
+This file is the canonical shared agent guidance in the [agents.md](https://agents.md) format. Keep tool-specific instructions as thin pointers to it. `CLAUDE.md` is committed as the single line `@AGENTS.md`, while `CLAUDE.local.md` remains gitignored.
 
 If you are changing this source checkout, start at [Working in this repository](#working-in-this-repository). If you are using recon as a CLI or MCP tool, start at [What recon is](#what-recon-is).
 

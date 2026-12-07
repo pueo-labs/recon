@@ -398,7 +398,6 @@ _tmp/
 # rather than written by the model. Everything else here stays local.
 .claude/*
 !.claude/settings.json
-CLAUDE.md
 CLAUDE.local.md
 
 # OS
