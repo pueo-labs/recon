@@ -269,12 +269,6 @@
           "digest": "7d01b3ee49683af7142919309130e66dd30a4d34ec1561319f7fc64732b0157f"
         }
       },
-      "src/recon_tool/infra_graph.py": {
-        "reportUnknownVariableType": {
-          "count": 3,
-          "digest": "8c0cc128641f358cdd980acce70322882e0cfd23286d9d33cf3a7631cbb8f4ca"
-        }
-      },
       "src/recon_tool/insights.py": {
         "reportUnknownArgumentType": {
           "count": 1,
@@ -4093,9 +4087,6 @@
       "reportUnknownArgumentType",
       "reportUnknownMemberType"
     ],
-    "src/recon_tool/infra_graph.py": [
-      "reportUnknownVariableType"
-    ],
     "src/recon_tool/insights.py": [
       "reportUnknownArgumentType",
       "reportUnknownMemberType"
@@ -5510,8 +5501,7 @@
       "af6605a3055fee74e961de9bfb2b194a71284bdc6340c21a1cde5aa95712edb7"
     ],
     "src/recon_tool/infra_graph.py": [
-      "dacb9a29b3c8dff56ab0d039530f3dffc74e067a0e5be4c400517193011035ab",
-      "df5b1335ef33e097e6445ac0b14e176bd63d12a097ad469b3e2279fccb4c7ee6",
+      "7518bd6efad6e40db3e69e02f49f48f88301890acf24946b10fe342645874be9",
       "df5b1335ef33e097e6445ac0b14e176bd63d12a097ad469b3e2279fccb4c7ee6"
     ],
     "src/recon_tool/mcp_client/client_doctor.py": [
@@ -6070,9 +6060,6 @@
     "src/recon_tool/http_backend.py": {
       "reportUnknownArgumentType": "unknown-containers",
       "reportUnknownMemberType": "unknown-containers"
-    },
-    "src/recon_tool/infra_graph.py": {
-      "reportUnknownVariableType": "unknown-containers"
     },
     "src/recon_tool/insights.py": {
       "reportUnknownArgumentType": "unknown-containers",

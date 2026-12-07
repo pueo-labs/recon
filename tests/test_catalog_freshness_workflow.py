@@ -382,3 +382,31 @@ def test_never_reviewed_undated_rules_precede_previously_deferred_rules(
     assert isinstance(admitted_rules, list)
     admitted_ids = [item["rule_id"] for item in cast(list[object], admitted_rules) if is_json_object(item)]
     assert admitted_ids == [freshness.rule_id(zeta.key)]
+
+
+def test_recommended_deferred_next_review_applies_geometric_backoff() -> None:
+    base = date(2026, 12, 7)
+    assert freshness.recommended_deferred_next_review(base, 0) == date(2027, 2, 5)
+    assert freshness.recommended_deferred_next_review(base, 1) == date(2027, 4, 6)
+    assert freshness.recommended_deferred_next_review(base, 2) == date(2027, 8, 4)
+    assert freshness.recommended_deferred_next_review(base, 5) == date(2027, 8, 4)
+
+
+def test_backlog_feasibility_reports_queue_composition_and_budget_check(
+    catalog: list[DetectionMetadata],
+    tmp_path: Path,
+) -> None:
+    reviewed = _row(catalog[0], reviewed_on="2026-10-23", next_review="2026-11-23") | {
+        "review_digest": catalog[0].review_digest
+    }
+    freshness.HISTORY.write_text(json.dumps({"schema_version": 1, "reviews": [reviewed]}))
+
+    summary = freshness.backlog_feasibility(tmp_path, as_of=TODAY, monthly_budget=8)
+
+    assert summary["catalog_total"] == 3
+    assert summary["not_yet_due"] == 1
+    assert summary["due_never_reviewed"] == 2
+    assert summary["due_previously_reviewed"] == 0
+    assert summary["feasible_at_budget"] is True
+    with pytest.raises(ValueError, match="monthly_budget"):
+        freshness.backlog_feasibility(tmp_path, as_of=TODAY, monthly_budget=0)

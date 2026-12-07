@@ -1,5 +1,3 @@
-# Legacy typing exceptions are owned in docs/typing-exceptions.json.
-# pyright: reportUnknownVariableType=none
 """CT co-occurrence graph + community detection.
 
 Build an in-memory undirected graph from a domain's certificate
@@ -11,15 +9,18 @@ Graph shape
 -----------
 Nodes are non-wildcard SAN hostnames. For every certificate entry,
 the SANs in that cert form a clique: each pair of SANs gets one
-edge whose weight aggregates:
+edge whose attributes aggregate:
 
-  * ``shared_certs``: number of certs both SANs appeared on together.
+  * ``shared_certs``: total number of certificate entries both SANs appeared on
+    together (preserving renewal counts for metadata and edge export).
+  * ``weight``: number of distinct canonical SAN sets in which both SANs
+    co-occurred, so routine certificate renewals do not distort clustering.
   * ``issuers``: set of issuer names contributing to the edge.
 
-The aggregate edge weight passed to Louvain is ``shared_certs`` itself. This is
-the current heuristic, not calibrated relationship strength; large SAN sets can
-bias the clique projection. Issuer overlap is preserved in the edge attributes
-for downstream attribution but does not double-count.
+Louvain runs independently per connected component on ``weight`` so unrelated
+components cannot couple through modularity's global null model (Fortunato and
+Barthelemy resolution limit). Issuer overlap is preserved in edge attributes
+for downstream attribution without double-counting.
 
 Algorithm choice
 ----------------
@@ -52,7 +53,7 @@ import logging
 from collections import Counter
 from dataclasses import dataclass, field
 from itertools import combinations
-from typing import Any
+from typing import Any, cast
 
 import networkx as nx
 
@@ -117,7 +118,7 @@ def _clean_sans(raw: Any) -> list[str]:
         return []
     cleaned: list[str] = []
     seen: set[str] = set()
-    for item in raw:
+    for item in cast(list[object], raw):
         if not isinstance(item, str):
             continue
         n = item.strip().lower()
@@ -137,12 +138,25 @@ def _clean_sans(raw: Any) -> list[str]:
     return cleaned
 
 
+def _empty_issuers() -> dict[tuple[str, str], Counter[str]]:
+    return {}
+
+
+def _empty_cert_counts() -> dict[tuple[str, str], int]:
+    return {}
+
+
+def _empty_san_sets() -> set[tuple[str, ...]]:
+    return set()
+
+
 @dataclass
 class _EdgeTallies:
-    """Per-edge issuer counts and contributing-certificate totals."""
+    """Per-edge issuer counts, certificate totals, and seen canonical SAN sets."""
 
-    issuers: dict[tuple[str, str], Counter[str]] = field(default_factory=dict)
-    cert_counts: dict[tuple[str, str], int] = field(default_factory=dict)
+    issuers: dict[tuple[str, str], Counter[str]] = field(default_factory=_empty_issuers)
+    cert_counts: dict[tuple[str, str], int] = field(default_factory=_empty_cert_counts)
+    seen_san_sets: set[tuple[str, ...]] = field(default_factory=_empty_san_sets)
 
 
 def _apply_repeated_san_group(
@@ -156,17 +170,21 @@ def _apply_repeated_san_group(
 
     Certificate feeds commonly repeat the same SAN set and issuer across many
     renewals. Expanding every copy into the same pairs repeats quadratic work.
-    Aggregating a consecutive run preserves arrival order, edge weights, and
-    the existing capped issuer-sample semantics while expanding its pairs once.
+    Aggregating a consecutive run preserves arrival order, ``shared_certs``
+    totals, and issuer tallies while expanding pairs once. Clustering ``weight``
+    increments by ``1.0`` only on the first sighting of a canonical SAN set so
+    repeated renewals do not inflate Louvain weights.
     """
+    weight_increment = 0.0 if sans in tallies.seen_san_sets else 1.0
+    tallies.seen_san_sets.add(sans)
     for a, b in combinations(sans, 2):
         if graph.has_edge(a, b):
             data = graph[a][b]
             shared_certs = int(data.get("shared_certs", 0)) + occurrences
             data["shared_certs"] = shared_certs
-            data["weight"] = float(shared_certs)
+            data["weight"] = float(data.get("weight", 0.0)) + weight_increment
         else:
-            graph.add_edge(a, b, shared_certs=occurrences, weight=float(occurrences))
+            graph.add_edge(a, b, shared_certs=occurrences, weight=float(weight_increment))
         # Count every contributing certificate, whether or not the feed
         # supplied an issuer name. Deriving this from the issuer tally reported
         # zero shared certificates when issuer metadata was simply absent.
@@ -259,20 +277,40 @@ def _canonical_graph_order(g: nx.Graph[str]) -> nx.Graph[str]:
     return ordered
 
 
-def _louvain_partition(g: nx.Graph[str]) -> tuple[list[set[str]], float, str]:
-    """Run Louvain. Returns (communities, modularity, algorithm-name)."""
-    g = _canonical_graph_order(g)
-    # networkx returns a list of sets — one per community.
-    communities = nx.community.louvain_communities(  # type: ignore[attr-defined]
-        g,
-        weight="weight",
-        seed=_LOUVAIN_SEED,
+def _louvain_per_component(ordered: nx.Graph[str], *, seed: int) -> list[set[str]]:
+    """Run Louvain independently per connected component on a canonical graph.
+
+    Modularity's global null model couples disconnected components through total
+    edge weight ``m``, allowing an unrelated large certificate to merge clean
+    communities elsewhere in the graph (Fortunato and Barthelemy, 2007).
+    Partitioning each component separately removes that coupling while keeping
+    global modularity evaluation over the combined partition.
+    """
+    comm_list: list[set[str]] = []
+    components = sorted(
+        (sorted(comp) for comp in nx.connected_components(ordered)),
+        key=lambda comp: comp[0] if comp else "",
     )
-    # The library returns ``Iterable[set]``; coerce to a concrete list of
-    # ``set[str]`` so ordering and downstream typing are stable.
-    comm_list: list[set[str]] = [set(c) for c in communities]
+    for comp in components:
+        if len(comp) < 2:
+            comm_list.append(set(comp))
+            continue
+        sub = _canonical_graph_order(ordered.subgraph(comp))
+        communities = nx.community.louvain_communities(  # type: ignore[attr-defined]
+            sub,
+            weight="weight",
+            seed=seed,
+        )
+        comm_list.extend(set(c) for c in communities)
+    return comm_list
+
+
+def _louvain_partition(g: nx.Graph[str]) -> tuple[list[set[str]], float, str]:
+    """Run per-component Louvain. Returns (communities, modularity, algorithm-name)."""
+    ordered = _canonical_graph_order(g)
+    comm_list = _louvain_per_component(ordered, seed=_LOUVAIN_SEED)
     modularity = float(
-        nx.community.modularity(g, comm_list, weight="weight")  # type: ignore[attr-defined]
+        nx.community.modularity(ordered, comm_list, weight="weight")  # type: ignore[attr-defined]
     )
     return comm_list, modularity, "louvain"
 
@@ -355,14 +393,10 @@ def _partition_stability(
     partitions: list[list[set[str]]] = [[set(community) for community in primary_partition]]
     for offset in range(1, runs):
         try:
-            communities = nx.community.louvain_communities(  # type: ignore[attr-defined]
-                ordered,
-                weight="weight",
-                seed=_LOUVAIN_SEED + offset,
-            )
+            communities = _louvain_per_component(ordered, seed=_LOUVAIN_SEED + offset)
         except (nx.NetworkXError, RuntimeError, ValueError):
             return None
-        partitions.append([set(c) for c in communities])
+        partitions.append(communities)
     scores = [
         adjusted_rand_index(partitions[i], partitions[j])
         for i in range(len(partitions))

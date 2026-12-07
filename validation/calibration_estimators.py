@@ -37,12 +37,31 @@ class EqualMassBin:
 
 
 @dataclass(frozen=True)
-class EceBootstrapSummary:
-    """ECE estimate plus a naive iid row-bootstrap diagnostic range.
+class CalibratedEceNoiseFloor:
+    """Finite-sample ECE noise floor for a perfectly calibrated predictor.
 
-    Field names retain ``ci_*`` for compatibility with recorded artifacts. The
-    range is not a confidence interval for a target population because the
-    selected validation rows are not established to be iid.
+    Simulated by drawing independent Bernoulli(p) outcomes for the observed
+    predictions ``p`` and evaluating ``mean_confidence_ece``. Useful for
+    distinguishing genuine miscalibration from finite-sample upward bias.
+    """
+
+    mean: float
+    p95: float
+    replicates: int
+    bins: int
+
+
+@dataclass(frozen=True)
+class EceBootstrapSummary:
+    """ECE estimate plus naive iid row-bootstrap diagnostic ranges.
+
+    Field names retain ``ci_*`` (percentile range) for compatibility with
+    recorded artifacts. ``basic_ci_low`` and ``basic_ci_high`` provide the
+    first-order bias-corrected basic (reverse-percentile) interval
+    ``[2 * estimate - q_hi, 2 * estimate - q_lo]`` clamped to ``[0, 1]`` so
+    finite-sample upward bias in resampled ECE does not exclude the point
+    estimate. Neither range is a population coverage interval when validation
+    rows are clustered or selected.
     """
 
     estimate: float
@@ -51,6 +70,8 @@ class EceBootstrapSummary:
     confidence_level: float
     bootstrap_samples: int
     bins: int
+    basic_ci_low: float | None = None
+    basic_ci_high: float | None = None
 
 
 def _validate_inputs(predicted: list[float], outcome: list[int], bins: int) -> None:
@@ -150,6 +171,41 @@ def percentile(values: list[float], q: float) -> float:
     return ordered[lo] * (1.0 - frac) + ordered[hi] * frac
 
 
+def calibrated_ece_noise_floor(
+    predicted: list[float],
+    *,
+    bins: int = 10,
+    replicates: int = 200,
+    seed: int = 1729,
+) -> CalibratedEceNoiseFloor:
+    """Estimate the finite-sample ECE noise floor of a perfectly calibrated predictor.
+
+    For each replicate, draws ``outcome[i] ~ Bernoulli(predicted[i])`` and
+    computes ``mean_confidence_ece`` on ``predicted``. Returns the mean and
+    95th percentile of those simulated ECEs. Empty input returns zeros.
+    """
+    _validate_inputs(predicted, [0] * len(predicted), bins)
+    if replicates < 1:
+        raise ValueError("replicates must be a positive integer")
+    if not predicted:
+        return CalibratedEceNoiseFloor(mean=0.0, p95=0.0, replicates=replicates, bins=bins)
+    rng = random.Random(seed)  # noqa: S311 - deterministic calibration baseline.
+    draws = [
+        mean_confidence_ece(
+            predicted,
+            [1 if rng.random() < p else 0 for p in predicted],
+            bins=bins,
+        )
+        for _ in range(replicates)
+    ]
+    return CalibratedEceNoiseFloor(
+        mean=sum(draws) / len(draws),
+        p95=percentile(draws, 0.95),
+        replicates=replicates,
+        bins=bins,
+    )
+
+
 def bootstrap_mean_confidence_ece(
     predicted: list[float],
     outcome: list[int],
@@ -161,9 +217,11 @@ def bootstrap_mean_confidence_ece(
 ) -> EceBootstrapSummary:
     """Naively row-bootstrap the tie-preserving mean-confidence ECE.
 
-    Returns a deterministic percentile diagnostic range under the supplied
-    seed. Resampling treats rows as iid and does not account for clustering,
-    shared infrastructure, list selection, or repeated organizations. It has no
+    Returns both the legacy percentile range (``ci_low`` / ``ci_high``) and
+    the first-order bias-corrected basic (reverse-percentile) range
+    (``basic_ci_low`` / ``basic_ci_high``) under the supplied seed. Resampling
+    treats rows as iid and does not account for clustering, shared
+    infrastructure, list selection, or repeated organizations. It has no
     coverage interpretation for these validation cohorts. Empty input returns a
     zero-width zero estimate; callers should still report ``n``.
     """
@@ -183,6 +241,8 @@ def bootstrap_mean_confidence_ece(
             confidence_level=confidence_level,
             bootstrap_samples=samples,
             bins=bins,
+            basic_ci_low=0.0,
+            basic_ci_high=0.0,
         )
 
     rng = random.Random(seed)  # noqa: S311 - deterministic validation bootstrap.
@@ -197,11 +257,17 @@ def bootstrap_mean_confidence_ece(
             )
         )
     tail = (1.0 - confidence_level) / 2.0
+    q_low = percentile(draws, tail)
+    q_high = percentile(draws, 1.0 - tail)
+    basic_low = max(0.0, 2.0 * estimate - q_high)
+    basic_high = min(1.0, 2.0 * estimate - q_low)
     return EceBootstrapSummary(
         estimate=estimate,
-        ci_low=percentile(draws, tail),
-        ci_high=percentile(draws, 1.0 - tail),
+        ci_low=q_low,
+        ci_high=q_high,
         confidence_level=confidence_level,
         bootstrap_samples=samples,
         bins=bins,
+        basic_ci_low=min(basic_low, basic_high),
+        basic_ci_high=max(basic_low, basic_high),
     )

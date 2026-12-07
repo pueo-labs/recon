@@ -61,6 +61,7 @@ def _unaggregated_graph_snapshot(
     edge_issuers: dict[tuple[str, str], collections.Counter[str]] = {}
     edge_cert_counts: dict[tuple[str, str], int] = {}
     truncated = False
+    seen_san_sets: set[tuple[str, ...]] = set()
     for index, entry in enumerate(entries):
         if index >= infra_graph._MAX_GRAPH_ENTRIES:
             truncated = True
@@ -74,15 +75,18 @@ def _unaggregated_graph_snapshot(
         if len(sans) > infra_graph._MAX_SANS_PER_CERT_FOR_EDGES:
             sans = sorted(sans)[: infra_graph._MAX_SANS_PER_CERT_FOR_EDGES]
             truncated = True
+        canonical_sans = tuple(sorted(sans))
+        weight_inc = 0.0 if canonical_sans in seen_san_sets else 1.0
+        seen_san_sets.add(canonical_sans)
         issuer_raw = entry.get("issuer_name")
         issuer = infra_graph.strip_control_chars(str(issuer_raw)) if isinstance(issuer_raw, str) else ""
-        for left, right in itertools.combinations(sorted(sans), 2):
+        for left, right in itertools.combinations(canonical_sans, 2):
             if graph.has_edge(left, right):
                 data = graph[left][right]
                 data["shared_certs"] = int(data.get("shared_certs", 0)) + 1
-                data["weight"] = float(data["shared_certs"])
+                data["weight"] = float(data.get("weight", 0.0)) + weight_inc
             else:
-                graph.add_edge(left, right, shared_certs=1, weight=1.0)
+                graph.add_edge(left, right, shared_certs=1, weight=weight_inc)
             edge_cert_counts[(left, right)] = edge_cert_counts.get((left, right), 0) + 1
             if issuer:
                 counts = edge_issuers.setdefault((left, right), collections.Counter())
@@ -203,6 +207,7 @@ class TestLouvainPartition:
         entries = [
             _entry(["a.example.com", "b.example.com", "c.example.com"]),
             _entry(["a.example.com", "b.example.com"]),
+            _entry(["c.example.com", "x.example.com"]),
             _entry(["x.example.com", "y.example.com", "z.example.com"]),
             _entry(["x.example.com", "y.example.com"]),
         ]
