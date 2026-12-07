@@ -1101,3 +1101,10 @@ class TestWorkspaceSymlinkSafety:
         assert "target" in result.output
         assert "real" in normalized
         assert real_target.name in normalized
+
+
+def test_mcp_install_help_renders_codex_toml_table_literally() -> None:
+    result = runner.invoke(app, ["mcp", "install", "--help"])
+    assert result.exit_code == 0
+    assert "[mcp_servers.recon]" in result.output
+    assert "receives a  TOML table" not in result.output

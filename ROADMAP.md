@@ -38,10 +38,20 @@ absent.
 ## Resume here
 
 GitHub, PyPI, and the MCP Registry published
-[v2.27.7](CHANGELOG.md#2277---2026-12-04) from `b1b018b8`. Exact-main CI
-and artifact verification passed. Source displays agree on unavailable
-evidence, and doctor applies lookup destination validation to Microsoft
-identity endpoints.
+[v2.27.8](CHANGELOG.md#2278---2026-12-05) from `21020840`. Exact-main CI
+and artifact verification passed. Mixed Microsoft identity lookups report
+failed subrequests alongside matching evidence, provider-drift checks
+separate reserved fixture refusal from upstream breaks, and the getting-started
+guide documents how to trace source opportunities and evidence IDs through a
+review handoff.
+
+Since v2.27.8, main adopted the committed one-line `CLAUDE.md` pointer to
+`AGENTS.md` ([#447](https://github.com/pueo-labs/recon/issues/447)), cleared
+all nine overdue dated catalog references from late November and early
+December (narrowing Iterable and Pardot CNAME targets and updating Kartra's
+support URL), fixed Rich markup stripping of `[mcp_servers.recon]` in
+`recon mcp install --help`, refreshed the compatible dependency lock and
+derived exports, and tightened the file-size ratchet.
 
 For post-quantum migration, use the
 [defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).
@@ -49,17 +59,10 @@ The [research gate](docs/roadmap.md#post-quantum-migration-evidence) defines
 when caller-supplied cryptographic evidence would warrant a prototype.
 
 Follow the [maintenance waves](docs/roadmap.md#maintenance-waves).
-The mixed Microsoft source result is fixed on main in
-[#437](https://github.com/pueo-labs/recon/issues/437). The hosted provider
-control and fixture refusal are covered in
-[#426](https://github.com/pueo-labs/recon/issues/426). The development lock
-review is tracked in [#442](https://github.com/pueo-labs/recon/issues/442).
-After these checks, run the first-time reader handoff exercise and resume the
-monthly catalog reference queue.
-
-The November 17 follow-up checked all eight November 23 references. The
-next previously scheduled batch is November 28. See the
-[catalog review](docs/catalog-maintenance.md#november-17-mail-and-custom-domain-recheck).
+The overdue dated catalog queue is clear as of December 7; the next scheduled
+dated catalog batch is December 16. Continue with the first-time reader
+handoff exercise and the monthly catalog reference queue. See the
+[catalog review](docs/catalog-maintenance.md#december-7-reference-rechecks).
 
 GitHub, PyPI, and the MCP Registry published [v2.27.3](CHANGELOG.md#2273---2026-11-17) from commit `c5482aad`.
 It covers the resolver warning, DKIM vendor display, policy comparisons,

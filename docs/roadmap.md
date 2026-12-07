@@ -217,23 +217,29 @@ and per-domain rows never leave the private workspace.
 
 ### Maintenance waves
 
-1. **Make partial identity evidence visible.** Replay both DNS failure and
-   private-address refusal with and without an Autodiscover match. The health
-   line and verbose output must show the failed subrequest while preserving
-   positive evidence and stable JSON. [Issue #437](https://github.com/pueo-labs/recon/issues/437).
-2. **Separate provider drift from fixture refusal.** The same hosted job
-   observed HTTP 400 with AADSTS5000224 for example.com and a healthy
-   example.org control. Keep the control's raw response contract strict.
-   Verify the known refusal maps to unavailable, keep the refusal visible,
-   and fail on unexpected statuses or a broken control.
-   [Hosted replay](https://github.com/pueo-labs/recon/actions/runs/47469809155).
-   [Microsoft error reference](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes).
-3. **Review the development lock.** Re-resolve filelock 4.3.3 with pinned uv,
-   confirm runtime resolution is unchanged, and exercise the locked audit and
-   virtualenv paths. [Issue #442](https://github.com/pueo-labs/recon/issues/442).
-4. **Complete the first evidence handoff.** Compare the panel, explanation,
-   and CLI and MCP review artifacts on the same synthetic cases. Record
-   where the evidence or the collection gap takes an extra step to find.
+Completed waves (shipped in v2.27.8 and prepared on main):
+
+- Partial Microsoft identity evidence visibility ([#437](https://github.com/pueo-labs/recon/issues/437)),
+  provider-drift fixture-refusal separation ([#426](https://github.com/pueo-labs/recon/issues/426)),
+  development lock review ([#442](https://github.com/pueo-labs/recon/issues/442)),
+  shared `AGENTS.md` / one-line `CLAUDE.md` adoption ([#447](https://github.com/pueo-labs/recon/issues/447)),
+  the December 7 recheck of all nine overdue dated catalog references, the
+  `recon mcp install --help` markup fix, compatible dependency and export
+  refreshes, and file-size ratchet tightening.
+
+Next waves:
+
+1. **Run the December 16 catalog reference batch.** Review the next scheduled
+   dated rules against current first-party documentation, narrow over-broad
+   patterns where vendor docs specify exact targets, and pin positive,
+   lookalike, and empty synthetic controls.
+2. **Complete the first-time reader handoff exercise.** Walk a first-time
+   reader from README through the panel, `--explain`, and CLI/MCP
+   `NamespaceReviewBundle` artifacts on the three synthetic cases (match,
+   empty, unavailable) and record any comprehension or navigation friction.
+3. **Continue black-box defect and supply-chain maintenance.** Keep runtime
+   and build locks, MCP dual-SDK pins, and renderer parity green before
+   considering any new surface.
 
 Each wave requires the Windows gate and exact-main hosted CI. Batch compatible
 user-facing fixes for a patch release. Keep development-only lock changes and
