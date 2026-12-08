@@ -27,9 +27,12 @@ from validation.conformal_coverage import (
     binary_nonconformity,
     conformal_quantile,
     evaluate_cv,
+    evaluate_cv_smoothed,
     evaluate_explicit,
+    evaluate_smoothed_split,
     json_payload,
     prediction_set,
+    smoothed_prediction_set,
 )
 from validation.conformal_coverage import (
     main as conformal_main,
@@ -113,6 +116,56 @@ class TestEvaluateExplicit:
     def test_empty_test_is_handled(self) -> None:
         out = evaluate_explicit([0.9], [1], [], [], alpha=0.1)
         assert out["n_test"] == 0.0
+
+    def test_randomized_tie_break_smooths_discrete_tied_posteriors(self) -> None:
+        # 80% confident-correct (score 0.1) and 20% confident-wrong (score 0.9).
+        # At alpha=0.1, unsmoothed split conformal jumps to q_hat=0.9 (coverage=1.0,
+        # multi_label_rate=1.0). Smoothed tie-breaking keeps coverage near 0.90
+        # while returning decisive singletons on roughly half of test points.
+        cal_p = [0.9] * 200
+        cal_y = [1] * 160 + [0] * 40
+        test_p = [0.9] * 400
+        test_y = [1] * 320 + [0] * 80
+
+        unsmoothed = evaluate_explicit(cal_p, cal_y, test_p, test_y, alpha=0.1)
+        assert unsmoothed["coverage"] == pytest.approx(1.0)
+        assert unsmoothed["multi_label_rate"] == pytest.approx(1.0)
+        assert unsmoothed["singleton_rate"] == pytest.approx(0.0)
+
+        smoothed = evaluate_smoothed_split(
+            (cal_p, cal_y),
+            (test_p, test_y),
+            alpha=0.1,
+            tie_seed=1729,
+        )
+        smoothed_repeat = evaluate_smoothed_split(
+            (cal_p, cal_y),
+            (test_p, test_y),
+            alpha=0.1,
+            tie_seed=1729,
+        )
+        assert smoothed == smoothed_repeat
+        assert 0.85 <= smoothed["coverage"] <= 0.95
+        assert smoothed["singleton_rate"] > 0.35
+        assert smoothed["multi_label_rate"] < 0.65
+        assert smoothed["empty_set_rate"] == pytest.approx(0.0)
+
+        cv_smoothed = evaluate_cv_smoothed(
+            cal_p + test_p,
+            cal_y + test_y,
+            alpha=0.1,
+            trials=10,
+            seed=1729,
+        )
+        assert 0.85 <= cv_smoothed["mean_coverage"] <= 0.95
+        assert cv_smoothed["mean_singleton_rate"] > 0.35
+
+    def test_smoothed_prediction_set_edges(self) -> None:
+        assert smoothed_prediction_set(0.9, [], alpha=0.1, u=0.5) == (0, 1)
+        with pytest.raises(ValueError, match="finite and in"):
+            smoothed_prediction_set(0.9, [0.1], alpha=0.1, u=1.5)
+        with pytest.raises(ValueError, match="finite and strictly between 0 and 1"):
+            smoothed_prediction_set(0.9, [0.1], alpha=0.0, u=0.5)
 
 
 class TestEmpiricalBehaviorOnExchangeableSyntheticData:

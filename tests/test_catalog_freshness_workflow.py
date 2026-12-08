@@ -410,3 +410,44 @@ def test_backlog_feasibility_reports_queue_composition_and_budget_check(
     assert summary["feasible_at_budget"] is True
     with pytest.raises(ValueError, match="monthly_budget"):
         freshness.backlog_feasibility(tmp_path, as_of=TODAY, monthly_budget=0)
+
+
+def test_wilson_interval_handles_edges_and_rejects_invalid_inputs() -> None:
+    assert freshness.wilson_interval(0, 0) == (0.0, 1.0)
+    low_zero, high_zero = freshness.wilson_interval(0, 30)
+    assert low_zero == 0.0
+    assert 0.10 < high_zero < 0.13
+    low_all, high_all = freshness.wilson_interval(30, 30)
+    assert 0.87 < low_all < 0.90
+    assert high_all == 1.0
+    low_half, high_half = freshness.wilson_interval(15, 30)
+    assert low_half == pytest.approx(1.0 - high_half, abs=1e-9)
+    assert 0.30 < low_half < 0.50 < high_half < 0.70
+
+    for bad_s, bad_n in ((-1, 10), (11, 10), (0, -1)):
+        with pytest.raises(ValueError, match="0 <= successes <= total"):
+            freshness.wilson_interval(bad_s, bad_n)
+    with pytest.raises(ValueError, match="finite and positive"):
+        freshness.wilson_interval(1, 10, z=0.0)
+
+
+def test_select_audit_slice_is_deterministic_keyed_and_bounded(
+    catalog: list[DetectionMetadata],
+) -> None:
+    first = freshness.select_audit_slice("2026-12", key=b"synthetic-audit-key", count=2)
+    second = freshness.select_audit_slice("2026-12", key=b"synthetic-audit-key", count=2)
+    assert first == second
+    assert len(first) == 2
+    assert len(set(first)) == 2
+    all_ids = {freshness.rule_id(item.key) for item in catalog}
+    assert set(first) <= all_ids
+
+    full = freshness.select_audit_slice("2026-12", key=b"synthetic-audit-key", count=10)
+    assert set(full) == all_ids
+
+    with pytest.raises(ValueError, match="audit period"):
+        freshness.select_audit_slice("bad", key=b"k", count=1)
+    with pytest.raises(ValueError, match="non-empty"):
+        freshness.select_audit_slice("2026-12", key=b"", count=1)
+    with pytest.raises(ValueError, match="positive integer"):
+        freshness.select_audit_slice("2026-12", key=b"k", count=0)

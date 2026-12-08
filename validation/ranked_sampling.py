@@ -148,6 +148,14 @@ def read_exclusions(path: Path) -> tuple[set[str], bytes, int, int, int, int]:
     return unique, raw, len(values), normalized_count, duplicate_count, invalid_count
 
 
+def keyed_digest(key: bytes, context: str, item_id: str) -> bytes:
+    """Return a deterministic HMAC-SHA256 digest for secret-keyed uniform ordering."""
+    if not key:
+        raise ValueError("sampling key must be non-empty")
+    message = context.encode("utf-8") + b"\0" + item_id.encode("utf-8")
+    return hmac.digest(key, message, "sha256")
+
+
 def keyed_rank(key: bytes, context: str, row: RankedDomain) -> tuple[bytes, int, str]:
     """Return the deterministic secret-keyed ordering tuple for one row."""
     message = context.encode("ascii") + b"\0" + row.domain.encode("ascii")

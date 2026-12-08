@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import math
 import re
 from calendar import monthrange
+from collections.abc import Mapping
 from datetime import date, timedelta
 from pathlib import Path
 from typing import NamedTuple
@@ -11,9 +13,10 @@ from urllib.parse import urlsplit
 
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
-from scripts.check_fingerprint_freshness import DetectionKey, load_working_catalog
+from scripts.check_fingerprint_freshness import DetectionKey, DetectionMetadata, load_working_catalog
 from validation.catalog_receipts import read_json, write_private_event
 from validation.prepare_catalog_round import REPO_ROOT, canonical_json_digest, catalog_digest_sha256
+from validation.ranked_sampling import keyed_digest
 
 HISTORY = REPO_ROOT / "docs/catalog-freshness-ledger.json"
 REVIEW_SCHEMA = REPO_ROOT / "docs/catalog-reference-review.schema.json"
@@ -123,6 +126,56 @@ def recommended_deferred_next_review(as_of: date, prior_review_count: int) -> da
     """
     step = min(max(prior_review_count, 0), len(_DEFERRED_BACKOFF_DAYS) - 1)
     return as_of + timedelta(days=_DEFERRED_BACKOFF_DAYS[step])
+
+
+def wilson_interval(
+    successes: int,
+    total: int,
+    *,
+    z: float = 1.959963984540054,
+) -> tuple[float, float]:
+    """Return the two-sided Wilson score confidence interval for a binomial rate."""
+    if isinstance(successes, bool) or isinstance(total, bool) or total < 0 or not 0 <= successes <= total:
+        raise ValueError("successes and total must satisfy 0 <= successes <= total")
+    if not math.isfinite(z) or z <= 0.0:
+        raise ValueError("z must be finite and positive")
+    if total == 0:
+        return 0.0, 1.0
+    p = successes / total
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    center = (p + z2 / (2.0 * total)) / denom
+    half = (z / denom) * math.sqrt((p * (1.0 - p) / total) + (z2 / (4.0 * total * total)))
+    low = 0.0 if successes == 0 else max(0.0, center - half)
+    high = 1.0 if successes == total else min(1.0, center + half)
+    return low, high
+
+
+def select_audit_slice(
+    period: str,
+    *,
+    key: bytes,
+    count: int,
+    catalog: Mapping[DetectionKey, DetectionMetadata] | None = None,
+) -> list[str]:
+    """Select an unbiased secret-keyed uniform audit sample of catalog rule IDs.
+
+    Independent of verification date and alphabetical order so an audit of the
+    returned slice yields an unbiased catalog-wide staleness rate estimate with
+    a Wilson confidence interval.
+    """
+    if not re.fullmatch(r"\d{4}-\d{2}(?:-[a-z0-9][a-z0-9_.-]{0,59})?", period):
+        raise ValueError("audit period must be YYYY-MM with an optional suffix")
+    date.fromisoformat(f"{period[:7]}-01")
+    if not key:
+        raise ValueError("audit sampling key must be non-empty")
+    if isinstance(count, bool) or count < 1:
+        raise ValueError("audit slice count must be a positive integer")
+    working = load_working_catalog() if catalog is None else catalog
+    identities = [rule_id(item) for item in working]
+    context = f"catalog-audit:{period}"
+    identities.sort(key=lambda identity: (keyed_digest(key, context, identity), identity))
+    return identities[:count]
 
 
 def backlog_feasibility(

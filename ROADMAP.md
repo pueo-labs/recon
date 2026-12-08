@@ -62,9 +62,13 @@ structured conflict penalties per affected node, switched CT graph Louvain
 weights to distinct canonical SAN sets with per-component partitioning (and
 removed `infra_graph.py` from legacy typing exceptions), added calibrated ECE
 noise-floor and basic bootstrap diagnostics, added 60/120/240-day deferred
-freshness backoff and queue-feasibility telemetry, and completed the first
-newly unblocked `security.yaml` review pass (narrowing Auth0 CNAME targets and
-verifying Sonatype `OSSRH-<ticket>` TXT).
+freshness backoff and queue-feasibility telemetry, completed the first newly
+unblocked `security.yaml` review pass (narrowing Auth0 CNAME targets and
+verifying Sonatype `OSSRH-<ticket>` TXT), added persisted per-UTC-day quota
+enforcement (`daily_quota=10`) to the CertSpotter rate limiter, added uniform
+keyed audit-slice selection and Wilson intervals to
+`validation/catalog_freshness.py`, and added smoothed conformal tie-breaking
+helpers to `validation/conformal_coverage.py`.
 
 For post-quantum migration, use the
 [defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).
