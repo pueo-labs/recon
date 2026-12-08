@@ -1,6 +1,6 @@
 # Statistical assurance
 
-Semantic baseline established for recon v2.4.0. Reviewed against v2.27.9 on
+Semantic baseline established for recon v2.4.0. Reviewed against v2.27.10 on
 2026-12-07.
 
 This document records what recon's numerical outputs establish and where their
