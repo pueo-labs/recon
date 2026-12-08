@@ -33,12 +33,14 @@ the evidence: provider-attested, public-declaration, or hideable.
 
 **Figure 2. Nine-node Bayesian network.** The network separates provider
 attestation, public-declaration mail policy, derived mail-provider claims, and
-hideable infrastructure claims. Parent edges come directly from
-`bayesian_network.yaml`.
+hideable infrastructure claims, grouping independent root nodes apart from the
+connected identity and mail-provider subgraph. Parent edges, priors, and local
+binding counts come directly from `bayesian_network.yaml`.
 
 **Figure 3. Public-list reliability bins.** Public-list aggregate reliability
 bins show the DMARC full posterior and the M365 DNS-only predictor against their
-respective public references. Circle and bar size encode posterior-bin count.
+respective public references, paired with a separated non-overlapping sample-count
+histogram panel below. Circle and bar size encode posterior-bin count.
 DMARC overlaps its label-defining input, and M365 shares tenant provisioning
 with its provider reference. The figure is dependency-qualified corroboration,
 not independent calibration. It supports public reproducibility only;

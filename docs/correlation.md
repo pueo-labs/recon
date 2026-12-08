@@ -245,10 +245,13 @@ The current graph layer constructs an undirected one-mode projection:
 
 - nodes are non-wildcard SAN hostnames;
 - every certificate's retained SAN set becomes a clique;
-- an edge's Louvain weight is the number of retained certificate entries in
-  which the two names co-occur;
-- issuer samples are retained for display but do not affect the partition;
-- Louvain uses a fixed seed;
+- an edge's Louvain weight is the number of distinct canonical SAN sets in
+  which the two names co-occur, so routine renewals of the exact same SAN set
+  do not inflate edge weight (while total `shared_certs` and issuer samples are
+  retained for display without altering the partition);
+- Louvain runs independently on each connected component using a fixed seed so
+  unrelated large certificates do not trigger cross-component resolution-limit
+  merges;
 - eight total seeds produce mean pairwise adjusted Rand index as an
   optimizer-stability diagnostic;
 - bounded or failed cases fall back to connected components as documented by
@@ -477,21 +480,24 @@ $$
 \beta=(1-p)n_{\mathrm{eff}},
 $$
 
-and reports its central 80 percent quantiles when both shape parameters are at
-least one and those quantiles contain the reported mean. This is the exact
-implementation branch, including uniform and boundary-mode cases; it should not
-be read as a strict interior-unimodality test. Other cases, and any central
-interval that misses the mean, use a clamped mean-centered fallback.
-The effective mass is
+and for $0 < p < 1$ reports continuous exact central 80 percent Beta quantiles
+widened only as needed to contain $p$:
+$[\min(Q_{0.10}, p),\, \max(Q_{0.90}, p)]$, with degenerate endpoint bands at
+exact $p=0$ and $p=1$. This eliminates the discontinuity of a normal-fallback
+branch at $\alpha < 1$ or $\beta < 1$.
+The effective mass for node $X$ is
 
 $$
-n_{\mathrm{eff}}=\max\bigl(n_{\min},\, n_{\min}+c_e N_e-c_c N_c\bigr),
+n_{\mathrm{eff}}(X)=\max\bigl(n_{\min},\, n_{\min}+c_e N_e(X)-c_c N_c(X)\bigr),
 $$
 
-where $N_e$ is the effective-unit count after dependency grouping, structural
-masking, and non-neutral declarative-absence selection; $N_c$ is the global
-conflict count. The shipped defaults are $n_{\min}=4$, evidence contribution
-$c_e=1$, and conflict penalty $c_c=1.5$.
+where $N_e(X)$ is the effective-unit count after dependency grouping, structural
+masking, and non-neutral declarative-absence selection, and $N_c(X)$ is the
+count of structured conflicts scoped to node $X$ (identity conflicts affect the
+identity and mail-provider nodes, DMARC conflicts affect the email-policy node,
+and unrelated nodes such as CDN or AWS are not penalized). The shipped defaults
+are $n_{\min}=4$, evidence contribution $c_e=1$, and conflict penalty
+$c_c=1.5$.
 
 This band is not derived from the Bayesian network's latent-state posterior,
 CPT uncertainty, likelihood uncertainty, or a sampling design. It is a
@@ -648,9 +654,10 @@ $$
 The shipped network provides a concrete counterexample to a parent-only
 interpretation. With only `federated_sso_hub` fired and no prior overrides,
 `m365_tenant` has no local evidence and no parents, yet its posterior is
-`0.5199`, above its `0.30` prior, because the observed child updates the root.
+`0.5199`, above its `0.30` prior, because the observed child updates the root
+(and appears as a cross-node counterfactual of `+0.2199`).
 It remains `sparse=true`. With no fired bindings at all, the policy node is
-`0.0554` under the successfully observed declarative-absence model, rather than
+`0.0368` under the normalized declarative-absence model, rather than
 its `0.62` prior. Source masking changes that absence assumption.
 
 `sparse` means only that effective display mass is at the configured floor.
@@ -665,7 +672,10 @@ total absolute local fired log-likelihood ratio after dependency-group
 reduction. It excludes informative absences and evidence at other nodes. A
 100 percent share therefore does not mean the binding caused the entire
 posterior change. `unit_counterfactuals` reports exact model replay with one
-unit masked globally; those changes need not add to the total change. The LLR
+unit masked globally across both local units and cross-node active units whose
+posterior effect satisfies $|\Delta| \ge 0.01$ (computed via divide-and-conquer
+multi-marginal variable elimination); those changes need not add to the total
+change. The LLR
 calculation uses `log(likelihood_present) - log(likelihood_absent)` for both
 group selection and ranking, preserving valid small likelihoods without
 division overflow or an explanatory clamp.

@@ -99,15 +99,14 @@ display with mean equal to the network posterior and concentration equal to
 `n_eff`: `alpha = posterior * n_eff` and
 `beta = (1 - posterior) * n_eff`. The concentration is hand constructed, not an
 observed sample size. It increases with counted evidence units and decreases
-with a global conflict penalty, subject to a floor of four.
+with per-node scoped conflict penalties, subject to a floor of four.
 
-When `alpha >= 1` and `beta >= 1`, the implementation uses central 80 percent
-Beta quantiles if they contain the reported mean. That exact branch includes
-uniform and boundary-mode cases, so it is not strictly an interior-unimodality
-test. Other shapes, or quantiles that miss the mean, use a clamped mean-centered
-normal approximation. Exact zero and one inputs produce degenerate endpoint
-bands. The result is therefore a mixed display rule, not a single
-posterior-quantile construction.
+For `0 < posterior < 1`, the implementation computes continuous exact central
+80 percent Beta quantiles widened only as needed to contain the reported mean:
+`min(q_low, posterior)` and `max(q_high, posterior)`. Exact zero and one inputs
+produce degenerate endpoint bands. This avoids the jump of a boundary normal
+fallback while remaining a post-inference display rule rather than a posterior
+over model parameters.
 
 The band is level 2. It is not:
 
@@ -124,11 +123,12 @@ coverage.
 ### `sparse`
 
 `sparse=true` means the effective display mass is at its configured floor after
-counted fired or declarative-absence units and global conflict penalties. This
-can mean no units were counted, or that conflict penalties offset their display
-mass. It is not synonymous with no observed evidence, a passive-observation
-ceiling, or an absence finding. It does not quantify a calibrated uncertainty
-level and does not guarantee that the posterior is near 0.5.
+counted fired or declarative-absence units and per-node scoped conflict
+penalties. This can mean no units were counted, or that scoped conflict
+penalties offset their display mass. It is not synonymous with no observed
+evidence, a passive-observation ceiling, or an absence finding. It does not
+quantify a calibrated uncertainty level and does not guarantee that the
+posterior is near 0.5.
 
 ### Signed marginal entropy change
 
@@ -145,7 +145,8 @@ belief changes.
 ### Graph values
 
 When `algorithm == "louvain"`, `modularity` is the objective value for the
-observed clique projection, not confidence or statistical significance.
+distinct-SAN-set clique projection (partitioned independently per connected
+component), not confidence or statistical significance.
 Connected-component and skipped paths use `0.0` as a sentinel.
 `partition_stability` is mean pairwise adjusted Rand index across seeds on one
 fixed graph. It does not measure stability to missing CT entries, hub
@@ -170,8 +171,8 @@ establishes complete collection or presentation.
 | `email_security_policy_enforcing` posterior | 3 | Full score compared with DMARC: historical fixed-bin ECE 0.0761, historical legacy index-sliced equal-mass ECE 0.0651, n=2,906 DMARC publishers across 22 development strata | DMARC is the dominant input; the input-disjoint residual reuses parameter-development data and performs poorly, with historical fixed-bin ECE 0.3747 and historical legacy equal-mass ECE 0.3263 |
 | Hideable IdP, gateway, CDN, and hosting posteriors | 2 | Exact model computation and selected synthetic properties | No training-disjoint and predictor-input-disjoint two-class reference |
 | `email_security_modern_provider` | 2 | Pure propagation from parent nodes | Not an independent measurement |
-| Uncertainty band | 2 | Deterministic mean/concentration Beta display with a boundary fallback, plus finite model-internal scenario checks | No coherent parameter posterior, identification region, or empirical coverage claim |
-| CT graph partition | 2 | Deterministic fixed-seed partition plus seed sweep | Clique-projection bias and data stability remain unmeasured |
+| Uncertainty band | 2 | Continuous mean/concentration Beta display widened only to contain the mean, plus finite model-internal scenario checks | No coherent parameter posterior, identification region, or empirical coverage claim |
+| CT graph partition | 2 | Deterministic fixed-seed per-component partition weighted by distinct SAN sets, plus seed sweep | Clique-projection bias and data stability remain unmeasured |
 | Cohort summaries | 1 plus 2 | Caller-supplied set, explicit denominators, model-relative reductions | No population inference or ownership claim |
 
 The M365 and policy figures are development-corpus aggregate diagnostics, not
@@ -179,7 +180,12 @@ universal performance rates. The policy rows are publisher-conditional, and
 several parameters were informed by the same corpus. No current tie-preserving
 numeric estimate is available. Historical equal-mass bins
 split tied scores by index; historical row-bootstrap and Wilson intervals assume
-iid rows and carry no coverage interpretation. The held-out residual prevents a
+iid rows and carry no coverage interpretation. Offline diagnostic helpers now
+supply calibrated ECE finite-sample noise floors and basic bootstrap bounds
+(`validation/calibration_estimators.py`), smoothed split-conformal tie-breaking
+(`validation/conformal_coverage.py`), and secret-keyed uniform catalog audit
+slices with Wilson intervals (`validation/catalog_freshness.py`) for future
+maintainer-local runs. The held-out residual prevents a
 clean calibration claim but is not itself a level-4 training-disjoint result.
 
 ## Validation that remains necessary
