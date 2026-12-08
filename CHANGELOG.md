@@ -26,6 +26,24 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+Redesign the four deterministic paper SVG figures in
+`scripts/generate_paper_figures.py` with editorial card framing, live priors
+and binding counts read from `bayesian_network.yaml` on curved Bezier DAG
+edges, rotated y-axis titles, non-overlapping reliability annotations, and a
+dedicated lower histogram strip, backed by XML and layout geometry regression
+tests in `tests/test_paper_figures.py`. Pair the README terminal output
+illustration with the generated assurance-architecture figure (keeping the
+README at two deterministic visuals).
+
+Synchronize `docs/how-it-works.md`, `docs/correlation.md`,
+`docs/statistical-assurance.md`, `docs/paper-figures.md`, and comments in
+`src/recon_tool/sources/cert_providers.py` with the shipped `v2.27.10` math:
+continuous exact Beta uncertainty bands, per-node scoped conflict penalties,
+cross-node counterfactuals via divide-and-conquer VE, normalized declarative
+absence (`0.0368` on empty evidence), distinct-SAN-set per-component Louvain
+partitioning, MIMD pacing comments, and the offline calibration, conformal, and
+catalog-audit diagnostic helpers.
+
 ## [2.27.10] - 2026-12-07
 
 Repair Bayesian probability coherence, uncertainty bands, counterfactuals, and

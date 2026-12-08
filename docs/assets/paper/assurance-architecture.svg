@@ -1,42 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="650" viewBox="0 0 1080 650" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="668" viewBox="0 0 1120 668" role="img" aria-labelledby="title desc">
   <title id="title">Assurance architecture</title>
   <desc id="desc">Aggregate-safe paper figure generated from committed recon artifacts.</desc>
-  <rect x="0" y="0" width="1080" height="650" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="1.2" />
+  <rect x="0.5" y="0.5" width="1119" height="667" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.25" />
   <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
-      <path d="M0,0 L10,4 L0,8 Z" fill="#4b5563" />
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto">
+      <path d="M0,0.5 L9,4 L0,7.5 L2.2,4 Z" fill="#475569" />
     </marker>
   </defs>
-  <text x="40" y="45" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="start">Figure 1. Assurance architecture and evidence tiers</text>
-  <rect x="40" y="90" width="210" height="125" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.2" />
-  <text x="58" y="122" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#2563eb" text-anchor="start">Public observations</text>
-  <text x="58" y="152" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">DNS, CT, identity endpoints</text>
-  <text x="58" y="170" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">No credentials or active scan</text>
-  <line x1="254" y1="152" x2="300" y2="152" stroke="#4b5563" stroke-width="2.2" marker-end="url(#arrow)" />
-  <rect x="300" y="90" width="210" height="125" rx="8" fill="#f8fafc" stroke="#0891b2" stroke-width="1.2" />
-  <text x="318" y="122" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0891b2" text-anchor="start">Evidence DAG</text>
-  <text x="318" y="152" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">Records to slugs to rules</text>
-  <text x="318" y="170" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">Every conclusion traceable</text>
-  <line x1="514" y1="152" x2="560" y2="152" stroke="#4b5563" stroke-width="2.2" marker-end="url(#arrow)" />
-  <rect x="560" y="90" width="210" height="125" rx="8" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.2" />
-  <text x="578" y="122" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#7c3aed" text-anchor="start">Nine-node inference</text>
-  <text x="578" y="152" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">Exact variable elimination</text>
-  <text x="578" y="170" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">Intervals widen on sparse evidence</text>
-  <line x1="774" y1="152" x2="820" y2="152" stroke="#4b5563" stroke-width="2.2" marker-end="url(#arrow)" />
-  <rect x="820" y="90" width="210" height="125" rx="8" fill="#f8fafc" stroke="#059669" stroke-width="1.2" />
-  <text x="838" y="122" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#059669" text-anchor="start">Hedged output</text>
-  <text x="838" y="152" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">Observation, not verdict</text>
-  <text x="838" y="170" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">Sparse means cannot tell</text>
-  <text x="40" y="280" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#111827" text-anchor="start">Validation tiering by who controls the evidence</text>
-  <rect x="60" y="315" width="900" height="52" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.2" />
-  <text x="82" y="348" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#2563eb" text-anchor="start">Provider attested</text>
-  <text x="300" y="348" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#111827" text-anchor="start">M365 channel split, GWS one-sided</text>
-  <rect x="60" y="393" width="900" height="52" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.2" />
-  <text x="82" y="426" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#059669" text-anchor="start">Public declaration</text>
-  <text x="300" y="426" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#111827" text-anchor="start">DMARC policy consistency plus residual negative</text>
-  <rect x="60" y="471" width="900" height="52" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2" />
-  <text x="82" y="504" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#d97706" text-anchor="start">Hideable</text>
-  <text x="300" y="504" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#111827" text-anchor="start">Structural guarantees only</text>
-  <text x="60" y="585" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Publication boundary: public and synthetic proof rows are reproducible by reviewers.</text>
-  <text x="60" y="605" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Private-corpus rows are committed only as aggregate memos with small-cell suppression.</text>
+  <text x="44" y="44" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="start">Figure 1. Assurance architecture and evidence tiers</text>
+  <text x="44" y="68" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="500" fill="#64748b" text-anchor="start">Deterministic observation pipeline from public DNS, CT, and identity endpoints to hedged output</text>
+  <rect x="44.0" y="96" width="228.0" height="142.0" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="45.0" y="97" width="226.0" height="6" rx="3" fill="#2563eb" stroke="#2563eb" stroke-width="1.25" />
+  <rect x="60.0" y="114" width="34" height="22" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" />
+  <text x="77.0" y="129" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#2563eb" text-anchor="middle">01</text>
+  <text x="60.0" y="160" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="start">Public observations</text>
+  <text x="60.0" y="185" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">DNS, CT, identity endpoints</text>
+  <text x="60.0" y="205" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">No credentials or active scan</text>
+  <line x1="277.0" y1="167" x2="307.0" y2="167" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)" />
+  <rect x="312.0" y="96" width="228.0" height="142.0" rx="12" fill="#ffffff" stroke="#0891b2" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="313.0" y="97" width="226.0" height="6" rx="3" fill="#0891b2" stroke="#0891b2" stroke-width="1.25" />
+  <rect x="328.0" y="114" width="34" height="22" rx="6" fill="#ecfeff" stroke="#0891b2" stroke-width="1.25" />
+  <text x="345.0" y="129" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#0891b2" text-anchor="middle">02</text>
+  <text x="328.0" y="160" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="start">Evidence DAG</text>
+  <text x="328.0" y="185" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Records to slugs to rules</text>
+  <text x="328.0" y="205" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Every conclusion traceable</text>
+  <line x1="545.0" y1="167" x2="575.0" y2="167" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)" />
+  <rect x="580.0" y="96" width="228.0" height="142.0" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="581.0" y="97" width="226.0" height="6" rx="3" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.25" />
+  <rect x="596.0" y="114" width="34" height="22" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.25" />
+  <text x="613.0" y="129" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#7c3aed" text-anchor="middle">03</text>
+  <text x="596.0" y="160" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="start">Nine-node inference</text>
+  <text x="596.0" y="185" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Exact variable elimination</text>
+  <text x="596.0" y="205" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Intervals widen on sparse evidence</text>
+  <line x1="813.0" y1="167" x2="843.0" y2="167" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow)" />
+  <rect x="848.0" y="96" width="228.0" height="142.0" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="849.0" y="97" width="226.0" height="6" rx="3" fill="#059669" stroke="#059669" stroke-width="1.25" />
+  <rect x="864.0" y="114" width="34" height="22" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.25" />
+  <text x="881.0" y="129" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">04</text>
+  <text x="864.0" y="160" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="start">Hedged output</text>
+  <text x="864.0" y="185" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Observation, not verdict</text>
+  <text x="864.0" y="205" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Sparse means cannot tell</text>
+  <text x="44" y="294" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a" text-anchor="start">Validation tiering by who controls the evidence</text>
+  <text x="44" y="316" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748b" text-anchor="start">Each claim stays bounded by what public observers can actually check without credentials</text>
+  <rect x="44" y="336.0" width="1032" height="54" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="44" y="336.0" width="6" height="54" rx="3" fill="#2563eb" stroke="#2563eb" stroke-width="1.25" />
+  <rect x="64" y="351.0" width="62" height="24" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.25" />
+  <text x="95" y="367.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#2563eb" text-anchor="middle">Tier 1</text>
+  <text x="144" y="369.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="15" font-weight="700" fill="#2563eb" text-anchor="start">Provider attested</text>
+  <text x="344" y="369.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="400" fill="#334155" text-anchor="start">M365 channel split, GWS one-sided</text>
+  <rect x="44" y="406.0" width="1032" height="54" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="44" y="406.0" width="6" height="54" rx="3" fill="#059669" stroke="#059669" stroke-width="1.25" />
+  <rect x="64" y="421.0" width="62" height="24" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.25" />
+  <text x="95" y="437.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">Tier 2</text>
+  <text x="144" y="439.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="15" font-weight="700" fill="#059669" text-anchor="start">Public declaration</text>
+  <text x="344" y="439.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="400" fill="#334155" text-anchor="start">DMARC policy consistency plus residual negative</text>
+  <rect x="44" y="476.0" width="1032" height="54" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="44" y="476.0" width="6" height="54" rx="3" fill="#d97706" stroke="#d97706" stroke-width="1.25" />
+  <rect x="64" y="491.0" width="62" height="24" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.25" />
+  <text x="95" y="507.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#d97706" text-anchor="middle">Tier 3</text>
+  <text x="144" y="509.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="15" font-weight="700" fill="#d97706" text-anchor="start">Hideable</text>
+  <text x="344" y="509.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="400" fill="#334155" text-anchor="start">Structural guarantees only</text>
+  <rect x="44" y="562" width="1032" height="74" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.25" />
+  <text x="64" y="591" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Publication boundary: public and synthetic proof rows are reproducible by reviewers.</text>
+  <text x="64" y="613" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Private-corpus rows are committed only as aggregate memos with small-cell suppression.</text>
 </svg>

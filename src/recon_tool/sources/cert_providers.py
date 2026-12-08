@@ -684,7 +684,7 @@ class CrtshProvider:
         """
         url = f"https://crt.sh/?q=%.{domain}&output=json"
         # Adaptive rate limiter. The limiter handles its own breaker
-        # and AIMD pacing; on success we mark the call as a probe that
+        # and multiplicative pacing (MIMD); on success we mark the call as a probe that
         # passed, on 429 we feed Retry-After back so the limiter slows
         # down. Local-side RateLimited (breaker open, or wait exceeds
         # max_wait_s) raises so the orchestrator falls through to
@@ -923,8 +923,8 @@ class CertSpotterProvider:
                     limiter.on_other_failure()
                     msg = f"CertSpotter returned invalid JSON for {domain}"
                     raise httpx.HTTPError(msg) from exc
-                # Got a parseable 200; mark the limiter healthy so AIMD
-                # speeds the next call slightly.
+                # Got a parseable 200; mark the limiter healthy so multiplicative
+                # pacing (MIMD) speeds the next call slightly.
                 limiter.on_success()
                 if not isinstance(data, list) or not data:
                     # Empty page. We've reached the end of the issuance

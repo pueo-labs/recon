@@ -38,37 +38,46 @@ absent.
 ## Resume here
 
 GitHub, PyPI, and the MCP Registry published
-[v2.27.9](CHANGELOG.md#2279---2026-12-07) from `58ea77b2`. Exact-main CI,
-PEP 740 attestations, CycloneDX SBOM provenance, and PyPI-to-GitHub SHA-256
-channel parity passed. That release adopted the committed one-line `CLAUDE.md`
-pointer to `AGENTS.md` ([#447](https://github.com/pueo-labs/recon/issues/447)),
-cleared all nine overdue dated catalog references from late November and early
-December, fixed Rich markup stripping of `[mcp_servers.recon]` in
-`recon mcp install --help`, refreshed the compatible dependency lock and
-derived exports, raised the `crt.sh` pacer floor to 12.6s for 5/min
-steady-state compliance, and prioritized never-reviewed rules ahead of deferred
-rules in `validation.catalog_freshness.due_work`.
-
-Since v2.27.9, main landed the Bayesian and CT-graph mathematical assurance
-waves: normalized the mutually exclusive `dmarc_policy` group so both states
-sum to 1.0 (with loader column-sum enforcement and CPT-discipline ledger
-entry), replaced the discontinuous normal-fallback branch in
-`bayesian_interval.credible_interval` with continuous exact Beta quantiles
-(plus fixing `perturb_world(delta=0.0)` clipping valid `0.01` likelihoods and
-tightening `PLR0911` to 17), stopped double-counting `federated_sso_hub` on
-Google-to-Okta redirects, added cross-node unit counterfactuals (`|delta| >=
-0.01`) backed by divide-and-conquer multi-marginal variable elimination, scoped
-structured conflict penalties per affected node, switched CT graph Louvain
-weights to distinct canonical SAN sets with per-component partitioning (and
-removed `infra_graph.py` from legacy typing exceptions), added calibrated ECE
+[v2.27.10](CHANGELOG.md#22710---2026-12-07) from `72f2e86a`. Exact-main CI,
+CodeQL, Secrets scan, Scorecard workflow, PEP 740 attestations, CycloneDX SBOM
+provenance, and PyPI-to-GitHub SHA-256 channel parity passed. That release
+landed the Bayesian and CT-graph mathematical assurance waves: normalized the
+mutually exclusive `dmarc_policy` group so both states sum to 1.0 (with loader
+column-sum enforcement and CPT-discipline ledger entry), replaced the
+discontinuous normal-fallback branch in `bayesian_interval.credible_interval`
+with continuous exact Beta quantiles (plus fixing `perturb_world(delta=0.0)`
+clipping valid `0.01` likelihoods and tightening `PLR0911` to 17), stopped
+double-counting `federated_sso_hub` on Google-to-Okta redirects, added
+cross-node unit counterfactuals (`|delta| >= 0.01`) backed by
+divide-and-conquer multi-marginal variable elimination, scoped structured
+conflict penalties per affected node, switched CT graph Louvain weights to
+distinct canonical SAN sets with per-component partitioning (and removed
+`infra_graph.py` from legacy typing exceptions), added calibrated ECE
 noise-floor and basic bootstrap diagnostics, added 60/120/240-day deferred
-freshness backoff and queue-feasibility telemetry, completed the first newly
-unblocked `security.yaml` review pass (narrowing Auth0 CNAME targets and
-verifying Sonatype `OSSRH-<ticket>` TXT), added persisted per-UTC-day quota
-enforcement (`daily_quota=10`) to the CertSpotter rate limiter, added uniform
-keyed audit-slice selection and Wilson intervals to
-`validation/catalog_freshness.py`, and added smoothed conformal tie-breaking
-helpers to `validation/conformal_coverage.py`.
+freshness backoff, queue-feasibility telemetry, uniform keyed audit-slice
+selection, and Wilson intervals, added smoothed split-conformal tie-breaking
+helpers, added persisted per-UTC-day quota enforcement (`daily_quota=10`) to
+the CertSpotter rate limiter, and completed the first newly unblocked
+`security.yaml` review pass (narrowing Auth0 CNAME targets and verifying
+Sonatype `OSSRH-<ticket>` TXT).
+
+Since v2.27.10, `main` upgraded all four deterministic paper SVG figures
+(`scripts/generate_paper_figures.py`, backed by XML and geometry regression
+tests), paired the README terminal output with the generated assurance
+architecture figure (two deterministic visuals total), and synchronized
+`docs/how-it-works.md`, `docs/correlation.md`, `docs/statistical-assurance.md`,
+and `cert_providers.py` comments with the shipped v2.27.10 mathematical behavior
+(kept under `Unreleased` per the batch release policy).
+
+Previous release: [v2.27.9](CHANGELOG.md#2279---2026-12-07) (`58ea77b2`)
+adopted the committed one-line `CLAUDE.md` pointer to `AGENTS.md`
+([#447](https://github.com/pueo-labs/recon/issues/447)), cleared all nine
+overdue dated catalog references from late November and early December, fixed
+Rich markup stripping of `[mcp_servers.recon]` in `recon mcp install --help`,
+refreshed the compatible dependency lock and derived exports, raised the
+`crt.sh` pacer floor to 12.6s for 5/min steady-state compliance, and
+prioritized never-reviewed rules ahead of deferred rules in
+`validation.catalog_freshness.due_work`.
 
 For post-quantum migration, use the
 [defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).

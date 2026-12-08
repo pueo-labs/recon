@@ -138,6 +138,18 @@ corporate relationship. See the
 [evidence-first review workflow](https://github.com/pueo-labs/recon/blob/main/docs/defender-workflow.md)
 and [batch guide](https://github.com/pueo-labs/recon/blob/main/docs/getting-started.md#batch-and-delta).
 
+## How It Works
+
+![Assurance architecture and evidence tiers](https://raw.githubusercontent.com/pueo-labs/recon/main/docs/assets/paper/assurance-architecture.svg)
+
+Every observation traces from public DNS, certificate transparency, and
+unauthenticated identity responses through a reviewed fingerprint catalog and a
+small auditable nine-node Bayesian network with exact variable elimination and
+continuous Beta uncertainty bands. Read
+[how recon works](https://github.com/pueo-labs/recon/blob/main/docs/how-it-works.md),
+the [formal model](https://github.com/pueo-labs/recon/blob/main/docs/correlation.md),
+or the [generated figure package](https://github.com/pueo-labs/recon/blob/main/docs/paper-figures.md).
+
 ## Use with an Agent
 
 The PyPI package installs the CLI and MCP runtime. Connect the local server to

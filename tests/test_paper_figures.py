@@ -117,3 +117,51 @@ def test_paper_draft_figure_open_items_are_closed() -> None:
     assert "Engine follow-up: decide whether private-corpus calibration rows need" not in text
     assert "Figures: architecture diagram" not in text
     assert "Done in the figure pass" in compact
+
+
+def test_svg_figures_maintain_geometry_and_non_overlapping_layout() -> None:
+    import itertools
+    import xml.etree.ElementTree as ET
+
+    ns = {"svg": "http://www.w3.org/2000/svg"}
+    roots: dict[str, ET.Element] = {}
+    for name in (
+        "assurance-architecture.svg",
+        "bayesian-dag.svg",
+        "calibration-reliability.svg",
+        "interval-width-vs-evidence.svg",
+    ):
+        root = ET.fromstring((ASSET_DIR / name).read_text(encoding="utf-8"))  # noqa: S314 - repo-generated SVG fixture
+        roots[name] = root
+        width = float(root.attrib["width"])
+        height = float(root.attrib["height"])
+        for text_el in root.findall(".//svg:text", ns):
+            x = float(text_el.attrib["x"])
+            y = float(text_el.attrib["y"])
+            assert 12.0 <= x <= width - 12.0, f"{name}: x={x} outside margin for {text_el.text!r}"
+            assert 12.0 <= y <= height - 12.0, f"{name}: y={y} outside margin for {text_el.text!r}"
+
+    # Figures 3 and 4 must rotate their vertical y-axis titles instead of clipping horizontally.
+    for name, expected_label in (
+        ("calibration-reliability.svg", "Observed rate"),
+        ("interval-width-vs-evidence.svg", "Mean 80% uncertainty-band width"),
+    ):
+        matches = [el for el in roots[name].findall(".//svg:text", ns) if el.text == expected_label]
+        assert len(matches) == 1
+        assert matches[0].attrib.get("transform", "").startswith("rotate(-90")
+
+    # Figure 3 histogram bars (width=14) must never overlap horizontally.
+    bars = sorted(
+        (float(el.attrib["x"]), float(el.attrib["x"]) + float(el.attrib["width"]))
+        for el in roots["calibration-reliability.svg"].findall(".//svg:rect", ns)
+        if float(el.attrib["width"]) == 14.0
+    )
+    assert len(bars) == 7
+    for (_, prev_end), (next_start, _) in itertools.pairwise(bars):
+        assert prev_end <= next_start, f"overlapping histogram bars: {bars}"
+
+    # Figure 2 DAG uses curved Bezier paths and embeds live priors from bayesian_network.yaml.
+    dag_text = (ASSET_DIR / "bayesian-dag.svg").read_text(encoding="utf-8")
+    assert "prior 0.30" in dag_text
+    assert "prior 0.62" in dag_text
+    assert '<path d="M ' in dag_text

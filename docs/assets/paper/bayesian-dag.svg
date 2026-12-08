@@ -1,43 +1,77 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="600" viewBox="0 0 1010 600" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="618" viewBox="0 0 1100 618" role="img" aria-labelledby="title desc">
   <title id="title">Bayesian DAG</title>
   <desc id="desc">Aggregate-safe paper figure generated from committed recon artifacts.</desc>
-  <rect x="0" y="0" width="1010" height="600" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="1.2" />
+  <rect x="0.5" y="0.5" width="1099" height="617" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.25" />
   <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
-      <path d="M0,0 L10,4 L0,8 Z" fill="#4b5563" />
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto">
+      <path d="M0,0.5 L9,4 L0,7.5 L2.2,4 Z" fill="#475569" />
     </marker>
   </defs>
-  <text x="40" y="45" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#111827" text-anchor="start">Figure 2. Nine-node Bayesian network</text>
-  <line x1="170" y1="142" x2="290" y2="249" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)" />
-  <line x1="410" y1="142" x2="290" y2="249" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)" />
-  <line x1="290" y1="287" x2="290" y2="404" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)" />
-  <line x1="170" y1="142" x2="530" y2="304" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)" />
-  <line x1="410" y1="142" x2="530" y2="304" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)" />
-  <line x1="650" y1="142" x2="530" y2="304" stroke="#4b5563" stroke-width="2" marker-end="url(#arrow)" />
-  <rect x="90" y="110" width="170" height="64" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.2" />
-  <text x="175" y="148" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#2563eb" text-anchor="middle">M365 tenant</text>
-  <rect x="330" y="110" width="170" height="64" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.2" />
-  <text x="415" y="148" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#2563eb" text-anchor="middle">Google Workspace</text>
-  <rect x="210" y="255" width="170" height="64" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.2" />
-  <text x="295" y="293" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706" text-anchor="middle">Federated identity</text>
-  <rect x="210" y="410" width="170" height="64" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.2" />
-  <text x="295" y="448" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706" text-anchor="middle">Okta IdP</text>
-  <rect x="570" y="110" width="170" height="64" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.2" />
-  <text x="655" y="148" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706" text-anchor="middle">Email gateway</text>
-  <rect x="450" y="310" width="170" height="64" rx="8" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.2" />
-  <text x="535" y="348" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#7c3aed" text-anchor="middle">Modern mail provider</text>
-  <rect x="780" y="110" width="170" height="64" rx="8" fill="#f8fafc" stroke="#059669" stroke-width="1.2" />
-  <text x="865" y="148" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#059669" text-anchor="middle">Enforcing mail policy</text>
-  <rect x="800" y="300" width="170" height="64" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.2" />
-  <text x="885" y="338" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706" text-anchor="middle">CDN fronting</text>
-  <rect x="800" y="455" width="170" height="64" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.2" />
-  <text x="885" y="493" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#d97706" text-anchor="middle">AWS hosting</text>
-  <rect x="70" y="545" width="20" height="20" rx="8" fill="#2563eb" stroke="#2563eb" stroke-width="1.2" />
-  <text x="100" y="562" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">Provider attested</text>
-  <rect x="315" y="545" width="20" height="20" rx="8" fill="#059669" stroke="#059669" stroke-width="1.2" />
-  <text x="345" y="562" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">Public declaration</text>
-  <rect x="560" y="545" width="20" height="20" rx="8" fill="#d97706" stroke="#d97706" stroke-width="1.2" />
-  <text x="590" y="562" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">Hideable or operator controlled</text>
-  <rect x="805" y="545" width="20" height="20" rx="8" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.2" />
-  <text x="835" y="562" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">Derived provider claim</text>
+  <text x="44" y="44" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="start">Figure 2. Nine-node Bayesian network</text>
+  <text x="44" y="68" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="500" fill="#64748b" text-anchor="start">Exact topology, priors, and local binding counts from the committed network specification</text>
+  <rect x="772" y="92" width="300" height="426" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.25" />
+  <text x="922" y="111" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#64748b" text-anchor="middle">Independent nodes</text>
+  <path d="M 132.0 198.0 C 132.0 236.5, 194.0 236.5, 194.0 275.0" fill="none" stroke="#475569" stroke-width="2.0" marker-end="url(#arrow)" />
+  <path d="M 358.0 198.0 C 358.0 236.5, 246.0 236.5, 246.0 275.0" fill="none" stroke="#475569" stroke-width="2.0" marker-end="url(#arrow)" />
+  <path d="M 220.0 352.0 C 220.0 386.5, 220.0 386.5, 220.0 421.0" fill="none" stroke="#475569" stroke-width="2.0" marker-end="url(#arrow)" />
+  <path d="M 174.0 198.0 C 174.0 246.5, 507.0 246.5, 507.0 275.0" fill="none" stroke="#475569" stroke-width="2.0" marker-end="url(#arrow)" />
+  <path d="M 410.0 198.0 C 410.0 236.5, 555.0 236.5, 555.0 275.0" fill="none" stroke="#475569" stroke-width="2.0" marker-end="url(#arrow)" />
+  <path d="M 622.0 198.0 C 622.0 236.5, 601.0 236.5, 601.0 275.0" fill="none" stroke="#475569" stroke-width="2.0" marker-end="url(#arrow)" />
+  <rect x="48.0" y="124.0" width="196.0" height="74.0" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="49.0" y="125.0" width="194.0" height="6" rx="3" fill="#2563eb" stroke="#2563eb" stroke-width="1.25" />
+  <text x="146.0" y="158.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">M365 tenant</text>
+  <rect x="64.0" y="168.0" width="164.0" height="20" rx="5" fill="#eff6ff" stroke="#eff6ff" stroke-width="1.25" />
+  <text x="146.0" y="182.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#2563eb" text-anchor="middle">prior 0.30 | 1 binding</text>
+  <rect x="286.0" y="124.0" width="196.0" height="74.0" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="287.0" y="125.0" width="194.0" height="6" rx="3" fill="#2563eb" stroke="#2563eb" stroke-width="1.25" />
+  <text x="384.0" y="158.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Google Workspace</text>
+  <rect x="302.0" y="168.0" width="164.0" height="20" rx="5" fill="#eff6ff" stroke="#eff6ff" stroke-width="1.25" />
+  <text x="384.0" y="182.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#2563eb" text-anchor="middle">prior 0.25 | 1 binding</text>
+  <rect x="122.0" y="278.0" width="196.0" height="74.0" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="123.0" y="279.0" width="194.0" height="6" rx="3" fill="#d97706" stroke="#d97706" stroke-width="1.25" />
+  <text x="220.0" y="312.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Federated identity</text>
+  <rect x="138.0" y="322.0" width="164.0" height="20" rx="5" fill="#fffbeb" stroke="#fffbeb" stroke-width="1.25" />
+  <text x="220.0" y="336.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#d97706" text-anchor="middle">2 parents | 1 binding</text>
+  <rect x="122.0" y="424.0" width="196.0" height="74.0" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="123.0" y="425.0" width="194.0" height="6" rx="3" fill="#d97706" stroke="#d97706" stroke-width="1.25" />
+  <text x="220.0" y="458.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Okta IdP</text>
+  <rect x="138.0" y="468.0" width="164.0" height="20" rx="5" fill="#fffbeb" stroke="#fffbeb" stroke-width="1.25" />
+  <text x="220.0" y="482.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#d97706" text-anchor="middle">1 parent | 1 binding</text>
+  <rect x="524.0" y="124.0" width="196.0" height="74.0" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="525.0" y="125.0" width="194.0" height="6" rx="3" fill="#d97706" stroke="#d97706" stroke-width="1.25" />
+  <text x="622.0" y="158.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Email gateway</text>
+  <rect x="540.0" y="168.0" width="164.0" height="20" rx="5" fill="#fffbeb" stroke="#fffbeb" stroke-width="1.25" />
+  <text x="622.0" y="182.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#d97706" text-anchor="middle">prior 0.18 | 1 binding</text>
+  <rect x="450.0" y="278.0" width="210.0" height="74.0" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="451.0" y="279.0" width="208.0" height="6" rx="3" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.25" />
+  <text x="555.0" y="312.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Modern mail provider</text>
+  <rect x="466.0" y="322.0" width="178.0" height="20" rx="5" fill="#f5f3ff" stroke="#f5f3ff" stroke-width="1.25" />
+  <text x="555.0" y="336.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="middle">3 parents | derived</text>
+  <rect x="804.0" y="124.0" width="238.0" height="74.0" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="805.0" y="125.0" width="236.0" height="6" rx="3" fill="#059669" stroke="#059669" stroke-width="1.25" />
+  <text x="923.0" y="158.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">Enforcing mail policy</text>
+  <rect x="820.0" y="168.0" width="206.0" height="20" rx="5" fill="#ecfdf5" stroke="#ecfdf5" stroke-width="1.25" />
+  <text x="923.0" y="182.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#059669" text-anchor="middle">prior 0.62 | 4 bindings</text>
+  <rect x="804.0" y="278.0" width="238.0" height="74.0" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="805.0" y="279.0" width="236.0" height="6" rx="3" fill="#d97706" stroke="#d97706" stroke-width="1.25" />
+  <text x="923.0" y="312.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">CDN fronting</text>
+  <rect x="820.0" y="322.0" width="206.0" height="20" rx="5" fill="#fffbeb" stroke="#fffbeb" stroke-width="1.25" />
+  <text x="923.0" y="336.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#d97706" text-anchor="middle">prior 0.45 | 1 binding</text>
+  <rect x="804.0" y="424.0" width="238.0" height="74.0" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.4" filter="url(#card-shadow)" />
+  <rect x="805.0" y="425.0" width="236.0" height="6" rx="3" fill="#d97706" stroke="#d97706" stroke-width="1.25" />
+  <text x="923.0" y="458.0" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">AWS hosting</text>
+  <rect x="820.0" y="468.0" width="206.0" height="20" rx="5" fill="#fffbeb" stroke="#fffbeb" stroke-width="1.25" />
+  <text x="923.0" y="482.0" font-family="JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#d97706" text-anchor="middle">prior 0.40 | 1 binding</text>
+  <rect x="48" y="540" width="1000" height="48" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.25" />
+  <rect x="70.0" y="555" width="18" height="18" rx="5" fill="#2563eb" stroke="#2563eb" stroke-width="1.25" />
+  <text x="96.0" y="569" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="500" fill="#334155" text-anchor="start">Provider attested</text>
+  <rect x="290.0" y="555" width="18" height="18" rx="5" fill="#059669" stroke="#059669" stroke-width="1.25" />
+  <text x="316.0" y="569" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="500" fill="#334155" text-anchor="start">Public declaration</text>
+  <rect x="515.0" y="555" width="18" height="18" rx="5" fill="#d97706" stroke="#d97706" stroke-width="1.25" />
+  <text x="541.0" y="569" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="500" fill="#334155" text-anchor="start">Hideable or operator controlled</text>
+  <rect x="810.0" y="555" width="18" height="18" rx="5" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.25" />
+  <text x="836.0" y="569" font-family="Inter, Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-size="13" font-weight="500" fill="#334155" text-anchor="start">Derived provider claim</text>
 </svg>

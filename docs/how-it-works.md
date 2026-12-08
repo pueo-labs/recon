@@ -166,14 +166,20 @@ claims such as:
 - Email-policy enforcement observable.
 - CDN fronting observable.
 
-The point estimate and band are model-relative. For posterior `p` and hand-set
-effective display mass `n_eff`, the band uses the Beta shape
-`alpha = p * n_eff`, `beta = (1 - p) * n_eff`. When both parameters are at least
-one, it uses central 80 percent quantiles if they contain `p`; otherwise it uses
-a clamped mean-centered normal fallback. It is not a Bayesian credible interval
-over CPT uncertainty and has no general frequentist coverage claim.
-`sparse=true` identifies the minimum effective-mass case. The public channel may
-still require an unresolved result even when the model emits a number.
+The point estimate and band are model-relative. Mutually exclusive evidence
+groups (such as `dmarc_policy`) conserve total likelihood mass across their
+outcomes and absence row so prior expectations are preserved under the model.
+For posterior `p` in `(0, 1)` and hand-set effective display mass `n_eff`, the
+band uses continuous exact 80 percent Beta quantiles with
+`alpha = p * n_eff`, `beta = (1 - p) * n_eff`, widened only when needed to
+contain `p` (`min(q_low, p)` and `max(q_high, p)`), with degenerate endpoint
+bands at exact `0` and `1`. Conflict penalties are scoped per affected node
+rather than globally, and leave-one-unit-out counterfactuals cover both local
+and cross-node active units (`|delta| >= 0.01`). The band is not a Bayesian
+credible interval over CPT uncertainty and has no general frequentist coverage
+claim. `sparse=true` identifies the minimum effective-mass case. The public
+channel may still require an unresolved result even when the model emits a
+number.
 
 The network has no runtime training, bundled estimator, or imported intelligence
 database. Parameters live in committed YAML; some are hand-elicited and some
