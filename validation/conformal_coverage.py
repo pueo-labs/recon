@@ -114,6 +114,86 @@ def prediction_set(posterior: float, q_hat: float) -> tuple[int, ...]:
     return tuple(included)
 
 
+def smoothed_prediction_set(
+    posterior: float,
+    cal_scores: list[float],
+    alpha: float,
+    *,
+    u: float,
+) -> tuple[int, ...]:
+    """Smoothed split-conformal prediction set with randomized tie-breaking.
+
+    For discrete score distributions with ties, evaluates the smoothed conformal
+    p-value ``(count(c > s) + u * (count(c == s) + 1)) / (n + 1)`` for each
+    candidate label and includes it when ``p_val > alpha``. Under exchangeability
+    and independent ``u ~ Uniform(0, 1)``, marginal coverage equals ``1 - alpha``
+    without abrupt abstention jumps across tied scores.
+    """
+    _validate_alpha(alpha)
+    if not math.isfinite(u) or not 0.0 <= u <= 1.0:
+        raise ValueError("u must be finite and in [0, 1]")
+    n = len(cal_scores)
+    if n == 0:
+        return (0, 1)
+    included: list[int] = []
+    for label in (0, 1):
+        score = binary_nonconformity(posterior, label)
+        gt = sum(1 for c in cal_scores if c > score)
+        eq = sum(1 for c in cal_scores if c == score)
+        p_val = (gt + u * (eq + 1)) / (n + 1)
+        if p_val > alpha:
+            included.append(label)
+    return tuple(included)
+
+
+def _summarize_prediction_sets(
+    test_labels: list[int],
+    sets: list[tuple[int, ...]],
+    n_cal: int,
+    alpha: float,
+    q_hat: float,
+) -> dict[str, float]:
+    n_test = len(test_labels)
+    if n_test == 0:
+        return {
+            "target_coverage": round(1.0 - alpha, 4),
+            "coverage": 0.0,
+            "mean_set_size": 0.0,
+            "singleton_rate": 0.0,
+            "multi_label_rate": 0.0,
+            "empty_set_rate": 0.0,
+            "n_cal": float(n_cal),
+            "n_test": 0.0,
+            "q_hat": q_hat,
+        }
+    covered = 0
+    total_size = 0
+    singleton = 0
+    multi_label = 0
+    empty_set = 0
+    for y, s in zip(test_labels, sets, strict=True):
+        total_size += len(s)
+        if y in s:
+            covered += 1
+        if len(s) == 1:
+            singleton += 1
+        elif len(s) == 2:
+            multi_label += 1
+        elif len(s) == 0:
+            empty_set += 1
+    return {
+        "target_coverage": round(1.0 - alpha, 4),
+        "coverage": round(covered / n_test, 4),
+        "mean_set_size": round(total_size / n_test, 4),
+        "singleton_rate": round(singleton / n_test, 4),
+        "multi_label_rate": round(multi_label / n_test, 4),
+        "empty_set_rate": round(empty_set / n_test, 4),
+        "n_cal": float(n_cal),
+        "n_test": float(n_test),
+        "q_hat": q_hat,
+    }
+
+
 def evaluate_explicit(
     cal_posteriors: list[float],
     cal_labels: list[int],
@@ -133,76 +213,59 @@ def evaluate_explicit(
     """
     cal_scores = [binary_nonconformity(p, y) for p, y in zip(cal_posteriors, cal_labels, strict=True)]
     q_hat = conformal_quantile(cal_scores, alpha)
-    n_test = len(test_posteriors)
-    if n_test == 0:
-        return {
-            "target_coverage": round(1.0 - alpha, 4),
-            "coverage": 0.0,
-            "mean_set_size": 0.0,
-            "singleton_rate": 0.0,
-            "multi_label_rate": 0.0,
-            "empty_set_rate": 0.0,
-            "n_cal": float(len(cal_scores)),
-            "n_test": 0.0,
-            "q_hat": q_hat,
-        }
-    covered = 0
-    total_size = 0
-    singleton = 0
-    multi_label = 0
-    empty_set = 0
-    for p, y in zip(test_posteriors, test_labels, strict=True):
-        s = prediction_set(p, q_hat)
-        total_size += len(s)
-        if y in s:
-            covered += 1
-        if len(s) == 1:
-            singleton += 1
-        elif len(s) == 2:
-            multi_label += 1
-        elif len(s) == 0:
-            empty_set += 1
-    return {
-        "target_coverage": round(1.0 - alpha, 4),
-        "coverage": round(covered / n_test, 4),
-        "mean_set_size": round(total_size / n_test, 4),
-        "singleton_rate": round(singleton / n_test, 4),
-        "multi_label_rate": round(multi_label / n_test, 4),
-        "empty_set_rate": round(empty_set / n_test, 4),
-        "n_cal": float(len(cal_scores)),
-        "n_test": float(n_test),
-        "q_hat": q_hat,
-    }
+    sets = [prediction_set(p, q_hat) for p in test_posteriors]
+    return _summarize_prediction_sets(test_labels, sets, len(cal_scores), alpha, q_hat)
 
 
-def evaluate_split(posteriors: list[float], labels: list[int], alpha: float, seed: int) -> dict[str, float]:
+def evaluate_smoothed_split(
+    calibration: tuple[list[float], list[int]],
+    test: tuple[list[float], list[int]],
+    alpha: float,
+    *,
+    tie_seed: int = 1729,
+) -> dict[str, float]:
+    """Explicit split evaluation using smoothed conformal randomized tie-breaking."""
+    cal_posteriors, cal_labels = calibration
+    test_posteriors, test_labels = test
+    cal_scores = [binary_nonconformity(p, y) for p, y in zip(cal_posteriors, cal_labels, strict=True)]
+    q_hat = conformal_quantile(cal_scores, alpha)
+    rng = random.Random(tie_seed)  # noqa: S311 - reproducible tie-breaking, not security-sensitive.
+    sets = [smoothed_prediction_set(p, cal_scores, alpha, u=rng.random()) for p in test_posteriors]
+    return _summarize_prediction_sets(test_labels, sets, len(cal_scores), alpha, q_hat)
+
+
+def evaluate_split(
+    posteriors: list[float],
+    labels: list[int],
+    alpha: float,
+    seed: int,
+    *,
+    randomized_tie_break: bool = False,
+) -> dict[str, float]:
     """One random half/half calibration/test split, seeded for reproducibility."""
     n = len(posteriors)
     idx = list(range(n))
     random.Random(seed).shuffle(idx)  # noqa: S311 - reproducible split, not security-sensitive.
     half = n // 2
     cal, test = idx[:half], idx[half:]
-    return evaluate_explicit(
-        [posteriors[i] for i in cal],
-        [labels[i] for i in cal],
-        [posteriors[i] for i in test],
-        [labels[i] for i in test],
-        alpha,
-    )
+    cal_p = [posteriors[i] for i in cal]
+    cal_y = [labels[i] for i in cal]
+    test_p = [posteriors[i] for i in test]
+    test_y = [labels[i] for i in test]
+    if randomized_tie_break:
+        return evaluate_smoothed_split((cal_p, cal_y), (test_p, test_y), alpha, tie_seed=seed)
+    return evaluate_explicit(cal_p, cal_y, test_p, test_y, alpha)
 
 
-def evaluate_cv(
-    posteriors: list[float], labels: list[int], alpha: float, trials: int = 20, seed: int = 1729
+def _aggregate_cv(
+    data: tuple[list[float], list[int]],
+    alpha: float,
+    trials: int,
+    seed: int,
+    *,
+    randomized_tie_break: bool,
 ) -> dict[str, float]:
-    """Describe several seeded re-splits of one selected labeled list.
-
-    The splits are dependent because they reuse observations. Their averages and
-    minimum summarize empirical stability; they do not create independent
-    samples, establish scorer-development disjointness, or establish the
-    marginal coverage theorem for this experiment. Legacy ``mean_coverage``,
-    ``min_coverage``, and ``mean_set_size`` keys are retained for recorded JSON
-    compatibility. Set composition must be read from the three explicit rates.
-    """
+    posteriors, labels = data
     _validate_alpha(alpha)
     n = len(posteriors)
     if n < 4:
@@ -215,7 +278,13 @@ def evaluate_cv(
     multi_label_rates: list[float] = []
     empty_set_rates: list[float] = []
     for t in range(trials):
-        r = evaluate_split(posteriors, labels, alpha, seed + t)
+        r = evaluate_split(
+            posteriors,
+            labels,
+            alpha,
+            seed + t,
+            randomized_tie_break=randomized_tie_break,
+        )
         coverages.append(r["coverage"])
         sizes.append(r["mean_set_size"])
         singleton_rates.append(r["singleton_rate"])
@@ -232,6 +301,36 @@ def evaluate_cv(
         "mean_multi_label_rate": round(sum(multi_label_rates) / trials, 4),
         "mean_empty_set_rate": round(sum(empty_set_rates) / trials, 4),
     }
+
+
+def evaluate_cv(
+    posteriors: list[float],
+    labels: list[int],
+    alpha: float,
+    trials: int = 20,
+    seed: int = 1729,
+) -> dict[str, float]:
+    """Describe several seeded re-splits of one selected labeled list.
+
+    The splits are dependent because they reuse observations. Their averages and
+    minimum summarize empirical stability; they do not create independent
+    samples, establish scorer-development disjointness, or establish the
+    marginal coverage theorem for this experiment. Legacy ``mean_coverage``,
+    ``min_coverage``, and ``mean_set_size`` keys are retained for recorded JSON
+    compatibility. Set composition must be read from the three explicit rates.
+    """
+    return _aggregate_cv((posteriors, labels), alpha, trials, seed, randomized_tie_break=False)
+
+
+def evaluate_cv_smoothed(
+    posteriors: list[float],
+    labels: list[int],
+    alpha: float,
+    trials: int = 20,
+    seed: int = 1729,
+) -> dict[str, float]:
+    """Repeated dependent re-splits with smoothed conformal tie-breaking."""
+    return _aggregate_cv((posteriors, labels), alpha, trials, seed, randomized_tie_break=True)
 
 
 def _print_summary(summary: dict[str, float]) -> None:

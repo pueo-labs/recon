@@ -59,6 +59,15 @@ Auth0 CNAME matching to documented `*.edge.tenants.auth0.com` and regional
 `^OSSRH-\d+$` TXT verification with hedged wording, and record four checked
 deferred apex TXT reviews with the 60-day backoff schedule.
 
+Add persisted per-UTC-day quota enforcement (`daily_quota=10`) to
+`AdaptiveRateLimiter` and `ct_rate_limiter_certspotter()` so CertSpotter stops
+making fruitless requests once its free-tier daily budget is spent, add
+secret-keyed uniform audit slice selection (`select_audit_slice`) and Wilson
+confidence intervals (`wilson_interval`) in `validation/catalog_freshness.py`,
+and add smoothed split-conformal tie-breaking (`smoothed_prediction_set`,
+`evaluate_smoothed_split`, `evaluate_cv_smoothed`) in
+`validation/conformal_coverage.py`.
+
 ### Tool Surface Changes
 
 Tool surface changes: no CLI command or flag changes.

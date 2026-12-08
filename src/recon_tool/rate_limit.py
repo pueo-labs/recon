@@ -82,6 +82,8 @@ class _RateLimitSnapshot(TypedDict):
     other_failure_count: int
     breaker_trip_count: int
     local_decline_count: int
+    daily_quota: int | None
+    daily_quota_used: int
 
 
 def rate_limit_state_dir() -> Path:
@@ -135,12 +137,16 @@ def _is_positive_integer(value: object) -> bool:
     return not isinstance(value, bool) and isinstance(value, int) and value >= 1
 
 
+def _utc_today_iso() -> str:
+    return datetime.now(UTC).date().isoformat()
+
+
 class RateLimited(Exception):
     """Raised when ``AdaptiveRateLimiter.acquire`` cannot grant a slot."""
 
 
 class AdaptiveRateLimiter:
-    """Per-provider AIMD pacing + circuit breaker.
+    """Per-provider multiplicative pacing (MIMD) + circuit breaker.
 
     State lives in this object and is per-process, per-loop. Each
     provider gets its own instance via the factories below; callers
@@ -160,6 +166,7 @@ class AdaptiveRateLimiter:
         cooldown_s: float = 60.0,
         max_cooldown_s: float = 600.0,
         persist: bool = True,
+        daily_quota: int | None = None,
     ) -> None:
         if _LIMITER_NAME_RE.fullmatch(name) is None:
             raise ValueError("rate limiter name must be a bounded filesystem-safe identifier")
@@ -187,6 +194,8 @@ class AdaptiveRateLimiter:
             or max_cooldown_s < cooldown_s
         ):
             raise ValueError(f"invalid cooldown bounds for {name}")
+        if daily_quota is not None and not _is_positive_integer(daily_quota):
+            raise ValueError(f"invalid daily quota for {name}")
         self.name = name
         self.min_interval_s = min_interval_s
         self.max_interval_s = max_interval_s
@@ -197,6 +206,9 @@ class AdaptiveRateLimiter:
         self._failure_threshold = failure_threshold
         self._cooldown_s = cooldown_s
         self._max_cooldown_s = max_cooldown_s
+        self._daily_quota: int | None = daily_quota
+        self._daily_quota_date: str = _utc_today_iso()
+        self._daily_quota_used: int = 0
         # Tally fields used for end-of-run summaries. Bumped by callers
         # via on_success / on_rate_limited / on_other_failure.
         self._success_count: int = 0
@@ -215,6 +227,22 @@ class AdaptiveRateLimiter:
         self._last_persist_at: float = 0.0
         if persist:
             self._load_persisted()
+
+    def _sync_utc_day(self) -> None:
+        today = _utc_today_iso()
+        if self._daily_quota_date != today:
+            self._daily_quota_date = today
+            self._daily_quota_used = 0
+
+    def _load_daily_quota(self, data: Mapping[str, object]) -> None:
+        raw_date = data.get("daily_quota_date")
+        if not isinstance(raw_date, str) or raw_date != self._daily_quota_date:
+            return
+        try:
+            used = _bounded_state_count(data, "daily_quota_used")
+        except ValueError:
+            return
+        self._daily_quota_used = used
 
     def _breaker_state(self) -> tuple[bool, float]:
         """Return (is_open, seconds_until_close). Closed means (False, 0.0)."""
@@ -280,6 +308,7 @@ class AdaptiveRateLimiter:
         self._interval_s = interval
         self._current_cooldown_s = cooldown
         self._consecutive_failures = cons_fail
+        self._load_daily_quota(data)
         # Convert the persisted remaining-cooldown into a monotonic deadline.
         # Subtract the wall-clock age so an operator restarting after the
         # persisted breaker would have closed sees a closed breaker.
@@ -309,6 +338,7 @@ class AdaptiveRateLimiter:
         if not force and (now - self._last_persist_at) < _PERSIST_WRITE_INTERVAL_S:
             return
         self._last_persist_at = now
+        self._sync_utc_day()
         is_open, remaining = self._breaker_state()
         payload = {
             "_state_version": _PERSISTED_STATE_VERSION,
@@ -324,6 +354,8 @@ class AdaptiveRateLimiter:
             "other_failure_count": self._other_failure_count,
             "breaker_trip_count": self._breaker_trip_count,
             "local_decline_count": self._local_decline_count,
+            "daily_quota_date": self._daily_quota_date,
+            "daily_quota_used": self._daily_quota_used,
         }
         try:
             path = self._state_path()
@@ -369,6 +401,14 @@ class AdaptiveRateLimiter:
             )
             raise self._decline(msg)
 
+        self._sync_utc_day()
+        if self._daily_quota is not None and self._daily_quota_used >= self._daily_quota:
+            msg = (
+                f"{self.name}: daily quota exhausted "
+                f"({self._daily_quota_used}/{self._daily_quota} UTC {self._daily_quota_date})"
+            )
+            raise self._decline(msg)
+
         now = time.monotonic()
         wait = max(0.0, self._next_slot_at - now)
         remaining_budget = max(0.0, deadline - now)
@@ -393,7 +433,9 @@ class AdaptiveRateLimiter:
 
     def on_success(self) -> None:
         """Caller observed a successful provider response. Speed up gently."""
+        self._sync_utc_day()
         self._success_count += 1
+        self._daily_quota_used += 1
         self._consecutive_failures = 0
         # Reset breaker cooldown on any success so a half-open probe
         # that succeeds returns the breaker to a healthy baseline.
@@ -405,7 +447,7 @@ class AdaptiveRateLimiter:
         # provider's rate limit.
         new = self._interval_s * self._success_decrease
         self._interval_s = max(self.min_interval_s, new)
-        self._persist_state()
+        self._persist_state(force=self._daily_quota is not None)
 
     def on_rate_limited(self, retry_after_s: float | None = None) -> None:
         """Caller observed a 429. Slow down hard, trip the breaker if needed."""
@@ -451,6 +493,7 @@ class AdaptiveRateLimiter:
 
     def snapshot(self) -> _RateLimitSnapshot:
         """Return current state for logging / panel surfacing."""
+        self._sync_utc_day()
         is_open, remaining = self._breaker_state()
         return {
             "name": self.name,
@@ -464,6 +507,8 @@ class AdaptiveRateLimiter:
             "other_failure_count": self._other_failure_count,
             "breaker_trip_count": self._breaker_trip_count,
             "local_decline_count": self._local_decline_count,
+            "daily_quota": self._daily_quota,
+            "daily_quota_used": self._daily_quota_used,
         }
 
 
@@ -507,14 +552,14 @@ def ct_rate_limiter_crtsh() -> AdaptiveRateLimiter:
 def ct_rate_limiter_certspotter() -> AdaptiveRateLimiter:
     """CertSpotter adaptive limiter.
 
-    Starts at 30s/request. CertSpotter's free-tier subdomain quota is
-    10/day, so a corpus run on a fresh IP burns the daily budget in
-    five minutes regardless of pacing. The breaker is what actually
-    saves the run: after the first 429 the interval jumps to 60s;
-    after three in a row the breaker opens for 60s, then 120s, then
-    240s, capped at 10 minutes. Long corpus runs effectively idle
-    CertSpotter once the daily quota is exhausted, letting crt.sh
-    and the on-disk cache carry the load.
+    Starts at 30s/request with a persisted 10-request UTC daily quota
+    matching CertSpotter's published free-tier subdomain budget. Once
+    the daily counter reaches 10 successes for the current UTC date,
+    ``acquire()`` declines locally without sleeping or burning extra
+    429 probes until UTC midnight rollover. On unexpected server-side
+    429s before the local counter is exhausted (for example on a shared
+    egress IP), the multiplicative pacer and exponential circuit breaker
+    still protect the run.
     """
     return _get_limiter(
         "certspotter",
@@ -524,4 +569,5 @@ def ct_rate_limiter_certspotter() -> AdaptiveRateLimiter:
         max_wait_s=120.0,
         failure_threshold=3,
         cooldown_s=60.0,
+        daily_quota=10,
     )

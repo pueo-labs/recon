@@ -245,3 +245,89 @@ def test_acquire_max_wait_raises_synchronously(cap: int, drains: int) -> None:
                 raise AssertionError("acquire should have raised RateLimited")
 
     asyncio.run(_drive())
+
+
+@pytest.mark.parametrize("quota", [0, -5, True, 1.5, "10"])
+def test_constructor_rejects_invalid_daily_quota(quota: object) -> None:
+    with pytest.raises(ValueError, match="daily quota"):
+        AdaptiveRateLimiter(
+            "invalid",
+            1.0,
+            2.0,
+            daily_quota=cast(Any, quota),
+            persist=False,
+        )
+
+
+def test_daily_quota_enforces_persists_and_resets_at_utc_rollover(
+    tmp_path: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    import recon_tool.rate_limit as rl
+
+    monkeypatch.setenv("RECON_CONFIG_DIR", str(tmp_path))
+    current_day = ["2026-12-07"]
+    monkeypatch.setattr(rl, "_utc_today_iso", lambda: current_day[0])
+
+    async def _drive() -> None:
+        limiter = AdaptiveRateLimiter(
+            "quota-test",
+            min_interval_s=0.001,
+            max_interval_s=1.0,
+            start_interval_s=0.001,
+            daily_quota=2,
+            persist=True,
+        )
+        await limiter.acquire()
+        limiter.on_success()
+        await asyncio.sleep(0.002)
+        await limiter.acquire()
+        limiter.on_success()
+
+        snap = limiter.snapshot()
+        assert snap["daily_quota"] == 2
+        assert snap["daily_quota_used"] == 2
+
+        with pytest.raises(RateLimited, match="daily quota exhausted"):
+            await limiter.acquire()
+        assert limiter.snapshot()["local_decline_count"] == 1
+
+        # Fresh instance on the same UTC date inherits the persisted quota count.
+        restarted = AdaptiveRateLimiter(
+            "quota-test",
+            min_interval_s=0.001,
+            max_interval_s=1.0,
+            start_interval_s=0.001,
+            daily_quota=2,
+            persist=True,
+        )
+        assert restarted.snapshot()["daily_quota_used"] == 2
+        with pytest.raises(RateLimited, match="daily quota exhausted"):
+            await restarted.acquire()
+
+        # Rolling to the next UTC date resets the counter and allows acquire().
+        current_day[0] = "2026-12-08"
+        assert restarted.snapshot()["daily_quota_used"] == 0
+        await restarted.acquire()
+        restarted.on_success()
+        assert restarted.snapshot()["daily_quota_used"] == 1
+
+    asyncio.run(_drive())
+
+
+def test_certspotter_factory_sets_ten_per_day_quota(
+    tmp_path: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    from recon_tool.rate_limit import ct_rate_limiter_certspotter
+
+    monkeypatch.setenv("RECON_CONFIG_DIR", str(tmp_path))
+
+    async def _check() -> int | None:
+        return ct_rate_limiter_certspotter().snapshot()["daily_quota"]
+
+    assert asyncio.run(_check()) == 10
