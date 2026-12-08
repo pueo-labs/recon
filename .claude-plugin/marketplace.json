@@ -9,7 +9,7 @@
       "name": "recon",
       "source": "./agents/claude-code",
       "description": "Public-metadata domain intelligence: recon MCP server plus usage and triage skills.",
-      "version": "2.27.9"
+      "version": "2.27.10"
     }
   ]
 }
