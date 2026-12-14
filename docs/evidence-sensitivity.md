@@ -90,6 +90,118 @@ and both supporting observations successfully negative. Its range is
 [0.4782, 0.5158]. None of this changes a published declaration. No evidence
 here establishes that the extreme dependencies occur in practice.
 
+## Coupled identity subgraph under parameter and shared-response uncertainty
+
+The email-policy node above is an isolated root. The shipped
+[identity subgraph](../src/recon_tool/data/bayesian_network.yaml) couples four
+binary hideable nodes: $M$ (`m365_tenant`, prior 0.30) and $G$
+(`google_workspace_tenant`, prior 0.25) feed $F$ (`federated_identity`), which
+in turn feeds $O$ (`okta_idp`). Each node binds one binary role-bearing signal
+($m$, $g$, $f$, $o$) under the hideable absence convention (an unfired signal
+contributes likelihood ratio 1). That gives $2^4=16$ fired-signal subsets and
+64 query-node pairs. The
+[coupled identity audit](../validation/identity_sensitivity.py) cross-checks
+exact 16-state latent-joint summation against variable elimination to
+four-decimal output precision across all 64 pairs.
+
+### Vary CPT and likelihood columns together
+
+Hold the root priors fixed ($0.30$ and $0.25$) and allow every conditional
+probability column in the six CPT entries ($P(F=1\mid M,G)$ and $P(O=1\mid F)$)
+and every active fired-signal likelihood column to move by at most
+$r=0.2\min(x,1-x)$ while remaining normalized in $(0,1)$. Holding all other
+coordinates fixed, any marginal posterior $P(X=1\mid E)$ is a ratio of positive
+affine functions in each binary CPT entry and in each active signal's
+likelihood ratio $L_{k,1}/L_{k,0}$. Because a positive affine ratio is monotone
+on any closed interval, the exact global minimum and maximum over the full
+parameter hyperrectangle are attained at vertices of the independent interval
+box (at most $2^{6+4}=1{,}024$ vertices per query, with no sampling).
+
+**Three of 64 cases** extend beyond the shipped Beta display band (all three on
+`federated_identity` when three or four identity signals fire together, where
+the Beta lower edge sits near 0.991 to 0.995 while the 20 percent credal lower
+bound reaches 0.980 to 0.987). **Seven of 64 cases** cross 0.5, including four
+on `m365_tenant` driven by backward belief propagation from `federated_identity`
+or `okta_idp`: observing `okta_idp_observed` alone raises `m365_tenant` from
+0.3000 to 0.4979, with a credal range of [0.4075, 0.5968].
+
+| Fired signals | Target node | Posterior | 20% credal range | Displayed Beta band |
+|---|---|---:|---|---|
+| none | `federated_identity` | 0.2420 | [0.1936, 0.2904] | [0.0313, 0.5250] |
+| `okta_idp_observed` | `m365_tenant` | 0.4979 | [0.4075, 0.5968] | [0.1940, 0.8024] |
+| `okta_idp_observed` | `federated_identity` | 0.7908 | [0.6585, 0.8783] | [0.5213, 0.9803] |
+| `federated_sso_hub`, `okta_idp_observed` | `federated_identity` | 0.9855 | [0.9659, 0.9940] | [0.9648, 1.0000] |
+| `m365_tenant_observed`, `federated_sso_hub`, `okta_idp_observed` | `federated_identity` | 0.9941 | [0.9844, 0.9979] | [0.9941, 1.0000] |
+
+### Vary shared-response dependence at fixed marginals
+
+As documented in
+[shared-response characterization](shared-response-characterization.md), one
+public identity-discovery HTTP response often emits two model signals together:
+one federated redirect naming Okta emits `federated_sso_hub` and
+`okta_idp_observed`, and one federated Microsoft GetUserRealm response emits
+`m365_tenant_observed` and `federated_sso_hub`. The shipped model multiplies
+their single-signal likelihoods as conditionally independent units.
+
+Hold each signal's single-node marginals $u_{x_i}=P(s_i=1\mid X_i=x_i)$ and
+$v_{x_j}=P(s_j=1\mid X_j=x_j)$ fixed for every joint state
+$(x_i,x_j)\in\lbrace 0,1\rbrace^2$. Frechet-Hoeffding nonnegativity bounds the
+joint firing probability to
+
+$$
+\max(0,u_{x_i}+v_{x_j}-1)\le q(x_i,x_j)\le\min(u_{x_i},v_{x_j}).
+$$
+
+Evaluating all $2^4=16$ endpoint tables (zero undefined vertices across all 32
+applicable query-node pairs) separates two distinct quantities: the unrestricted
+Frechet range and the **comonotonic** (all-upper-Frechet) point
+$q(x_i,x_j)=\min(u_{x_i},v_{x_j})$, which models complete positive coupling
+where the rarer signal always co-fires with the commoner signal from the same
+response.
+
+| Shared-response pair | Target node | Independent | Comonotonic | Frechet range |
+|---|---|---:|---:|---|
+| `federated_sso_hub`, `okta_idp_observed` | `federated_identity` | 0.9855 | 0.8182 | [0.7958, 1.0000] |
+| `federated_sso_hub`, `okta_idp_observed` | `okta_idp` | 0.9407 | 0.7801 | [0.7632, 1.0000] |
+| `federated_sso_hub`, `okta_idp_observed` | `m365_tenant` | 0.5681 | 0.5078 | [0.4997, 0.5733] |
+| `m365_tenant_observed`, `federated_sso_hub` | `m365_tenant` | 0.9717 | 0.8636 | [0.8489, 1.0000] |
+| `m365_tenant_observed`, `federated_sso_hub` | `federated_identity` | 0.9342 | 0.8313 | [0.8196, 1.0000] |
+
+Unlike the email-policy table, the identity subgraph never collapses to [0, 1]
+because both positive-state marginals exceed 0.90. Even so, counting one shared
+redirect as two conditionally independent observations inflates
+`federated_identity` by 16.7 percentage points and `okta_idp` by 16.1 percentage
+points relative to the comonotonic single-response law, and shifts
+`m365_tenant` across 0.5 at the lower Frechet endpoint (1 of 32 cases).
+
+### End-to-end worked trace across three regimes
+
+Consider one synthetic domain (`alpha.invalid`) under three distinct public
+observation regimes to see how the deterministic catalog, the four-state claim
+contract, and the Bayesian diagnostic stay separated:
+
+1. **Observed federated redirect naming Okta:** DNS and identity discovery
+   succeed and return a federated redirect to an Okta host, emitting
+   `federated_sso_hub` and `okta_idp_observed`. The claim contract records
+   observed federation and Okta redirect indicators; the shipped independent
+   model computes `federated_identity = 0.9855` ([0.9648, 1.0000]) and
+   `okta_idp = 0.9407` ([0.8182, 0.9999]), while the shared-response audit
+   above cautions that single-response coupling lowers those figures to 0.8182
+   and 0.7801.
+2. **Identity-discovery failure (degraded source):** Identity discovery times
+   out and DNS shows no role-bearing identity signal. No identity signal fires,
+   the claim contract reports the identity channel unavailable rather than
+   confirmed absent, and the hideable-node LR = 1 convention leaves
+   `m365_tenant = 0.3000`, `federated_identity = 0.2420`, and
+   `okta_idp = 0.0764` unchanged at their priors.
+3. **Planted verification TXT token only:** The apex publishes an `okta-verify=`
+   TXT token with no federated redirect or identity-host CNAME. The catalog
+   records the public verification indicator in `Services`, but the Bayesian
+   adapter emits neither `federated_sso_hub` nor `okta_idp_observed` from a
+   bare verification TXT record. Every identity node remains at its exact prior
+   (0.3000, 0.2420, 0.0764), separating stale or planted administrative tokens
+   from role-bearing identity evidence.
+
 ## One broad certificate
 
 The [preregistration](https://github.com/pueo-labs/recon/issues/459#issuecomment-7702084556)
@@ -166,9 +278,10 @@ failure. No change to the default grouping or public fields follows.
 
 ~~~bash
 uv run python -m validation.policy_sensitivity
+uv run python -m validation.identity_sensitivity
 uv run python -m validation.ct_projection
 uv run python -m validation.ct_abstention
-uv run pytest tests/test_policy_assurance.py tests/test_ct_projection.py
+uv run pytest tests/test_policy_assurance.py tests/test_identity_sensitivity.py tests/test_ct_projection.py
 ~~~
 
 The [statistical assurance dossier](statistical-assurance.md) records the

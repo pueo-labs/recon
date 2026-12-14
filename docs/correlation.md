@@ -2263,7 +2263,10 @@ the mathematical identification problem has not changed.
 
 The [December 2026 literature update](related-work.md#december-2026-review)
 and [finite examples](evidence-sensitivity.md) examine sensitivity to
-conditional dependence, normalized parameter changes and SAN set size.
+conditional dependence (both on the isolated email-policy node and on
+shared-response pairs in the coupled four-node identity subgraph), normalized
+CPT and likelihood parameter changes, stale DNS verification residue, and SAN
+set size.
 
 These sources motivate methods and limitations. They do not validate recon's
 manually encoded parameters or product claims.

@@ -63,6 +63,7 @@ docs/accuracy.md
 !/validation/ct_projection.py
 !/validation/ct_abstention.py
 !/validation/policy_sensitivity.py
+!/validation/identity_sensitivity.py
 !/validation/bounded_catalog_collection.py
 !/validation/catalog_freshness.py
 !/validation/catalog_maintenance.py
