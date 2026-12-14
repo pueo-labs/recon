@@ -20,10 +20,8 @@ import deal
 import yaml
 
 from recon_tool.fingerprint_artifact import FingerprintArtifactError, load_artifact_sources
-from recon_tool.regex_safety import (
-    clear_compiled_regex_cache,
-    compile_regex,
-)
+from recon_tool.fingerprint_index import clear_txt_pattern_index_cache, get_txt_pattern_index, match_txt_reference
+from recon_tool.regex_safety import clear_compiled_regex_cache
 from recon_tool.regex_safety import validate_regex as _validate_regex
 from recon_tool.validator import has_no_control_chars, strip_control_chars
 
@@ -545,6 +543,7 @@ def _invalidate_caches_locked() -> None:
     _cache_state.m365_names = None
     _cache_state.m365_slugs = None
     clear_compiled_regex_cache()
+    clear_txt_pattern_index_cache()
 
 
 def _reserved_semantic_slugs() -> frozenset[str]:
@@ -924,12 +923,9 @@ def match_txt_all(txt_value: str, patterns: tuple[Detection, ...] | list[Detecti
     if len(txt_value) > _MAX_TXT_MATCH_LENGTH:
         return ()
 
-    matches: list[Detection] = []
-    for det in patterns:
-        compiled = compile_regex(det.pattern, re.IGNORECASE)
-        if compiled is not None and compiled.search(txt_value):
-            matches.append(det)
-    return tuple(matches)
+    if isinstance(patterns, tuple):
+        return get_txt_pattern_index(patterns).match_all(txt_value)
+    return match_txt_reference(txt_value, patterns)
 
 
 def _no_shadowed_pairs_survive(result: list[Detection]) -> bool:

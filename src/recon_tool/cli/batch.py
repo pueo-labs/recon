@@ -627,6 +627,7 @@ async def _batch_process_one(
     fusion_network: Any | None = None,
     fusion_priors_override: dict[str, float] | None = None,
     fusion_configuration_error: str | None = None,
+    skip_render: bool = False,
 ) -> object:
     """Resolve a single domain under the semaphore and shape its result.
 
@@ -677,15 +678,18 @@ async def _batch_process_one(
                     network=fusion_network,
                     priors_override=fusion_priors_override,
                 )
-            result = _batch_success_result(
-                info,
-                domain,
-                json_output=json_output,
-                ndjson=ndjson,
-                csv_output=csv_output,
-                markdown=markdown,
-                include_unclassified=include_unclassified,
-            )
+            if skip_render:
+                result: object = None
+            else:
+                result = _batch_success_result(
+                    info,
+                    domain,
+                    json_output=json_output,
+                    ndjson=ndjson,
+                    csv_output=csv_output,
+                    markdown=markdown,
+                    include_unclassified=include_unclassified,
+                )
             # A formatting failure becomes an error record, so it must not
             # also contribute peers, hyperedges, or a successful summary row.
             if batch_infos is not None:
@@ -822,6 +826,7 @@ async def batch(
             fusion_network=fusion_network,
             fusion_priors_override=fusion_priors_override,
             fusion_configuration_error=fusion_configuration_error,
+            skip_render=summary and not include_ecosystem,
         )
 
     # Retained output needs every result, but scheduling remains bounded to the
