@@ -217,7 +217,7 @@ and per-domain rows never leave the private workspace.
 
 ### Maintenance waves
 
-Completed waves (shipped in v2.27.8, v2.27.9, and prepared on main):
+Completed maintenance waves through December 14:
 
 - Partial Microsoft identity evidence visibility ([#437](https://github.com/pueo-labs/recon/issues/437)),
   provider-drift fixture-refusal separation ([#426](https://github.com/pueo-labs/recon/issues/426)),
@@ -237,14 +237,17 @@ Completed waves (shipped in v2.27.8, v2.27.9, and prepared on main):
   bootstrap diagnostics, 60/120/240-day deferred freshness backoff and queue
   feasibility telemetry, and the first `security.yaml` review pass (Auth0 CNAME
   narrowing and Sonatype `OSSRH-<ticket>` verification).
+- December 14 covers [policy and graph sensitivity](evidence-sensitivity.md),
+  DMARC testing and legacy percentage qualifiers in the panel, minimized
+  parser warnings and the [Zendesk review](catalog-maintenance.md#december-14-reference-rechecks).
 
 Next waves:
 
 1. **Run the December 16 catalog reference batch and remaining unreviewed files.**
    Review the next scheduled dated rules and continue through the remaining
    never-reviewed rules in `productivity.yaml`, `security.yaml`, `surface.yaml`,
-   `verifications.yaml`, and `verticals.yaml`, plus evaluate adding a random
-   audit slice to the freshness scheduler.
+   `verifications.yaml`, and `verticals.yaml`. The keyed random audit helper
+   exists. Decide how to allocate the review budget before scheduling it.
 2. **Complete the first-time reader handoff exercise.** Walk a first-time
    reader from README through the panel, `--explain`, and CLI/MCP
    `NamespaceReviewBundle` artifacts on the three synthetic cases (match,
@@ -1154,12 +1157,16 @@ Acceptance evidence:
 
 ### Qualify or demote CT graph correlation before adding graph machinery
 
-The current graph is a clique projection of certificate SAN sets. Its Louvain
-edge weight is shared-certificate count; modularity is not a calibrated quality
-score, and seed-sweep ARI does not measure sensitivity to missing or noisy CT
-entries. Compare the current projection with fixed-total certificate weighting,
-a certificate-host bipartite representation, or a native hypergraph view before
-considering CPM, Leiden, or a stochastic block model.
+The current graph is a clique projection of certificate SAN sets. Each distinct
+canonical set contributes one unit of Louvain weight per pair. The
+[offline comparison](evidence-sensitivity.md#one-broad-certificate) found
+false co-membership even with fixed total mass and a bipartite representation.
+The [abstention experiment](evidence-sensitivity.md#the-cost-of-withholding-a-grouping)
+eliminated false pairs on separate fixtures but lost every genuine pair
+in a single-witness group. Retain the current diagnostic with explicit
+caveats. Reopen only for a named review decision and new evidence against
+the acceptance criteria below. Modularity and seed-sweep ARI alone cannot
+qualify a graph.
 
 Acceptance evidence:
 

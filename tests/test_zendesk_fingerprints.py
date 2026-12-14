@@ -72,7 +72,7 @@ def test_current_zendesk_rules_have_exact_scoped_evidence(
     rule = _zendesk_rule(rule_type, pattern)
 
     assert rule.reference == reference
-    assert rule.verified == "2026-08-21"
+    assert rule.verified == ("2026-12-14" if rule_type in {"spf", "cname"} else "2026-08-21")
     assert description_fragment in rule.description
 
 
@@ -125,6 +125,16 @@ async def test_zendesk_current_txt_owner_is_exact_and_traceable(
         )
         in context._matched_fp_detections
     ) is expected
+
+
+@pytest.mark.asyncio
+async def test_empty_sources_give_no_zendesk_credit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(dns_base, "safe_resolve", _resolver({}))
+    context = dns_base.DetectionCtx()
+    await dns_email.detect_txt(context, "example.com")
+    await dns_infra.detect_cname_infra(context, "example.com")
+    assert "zendesk" not in context.slugs
+    assert all(record.slug != "zendesk" for record in context.evidence)
 
 
 @pytest.mark.asyncio

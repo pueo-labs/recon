@@ -2044,6 +2044,34 @@
       "reviewed_on": "2026-12-07",
       "source_checked_on": "2026-12-07",
       "reason": "Sonatype's ownership-verification FAQ continues to document publishing an OSSRH-<ticket> TXT record for Maven Central namespace verification; hedged description to avoid active-publishing claims. https://central.sonatype.org/faq/verify-ownership/"
+    },
+    {
+      "rule": {
+        "source": "productivity.yaml",
+        "slug": "zendesk",
+        "detection_type": "cname",
+        "pattern": "zendesk.com"
+      },
+      "before": "bac1084f862ab6943f7de8561edb027fabe86a2f839285e5889d3e09f0060449",
+      "after": "1d2c988780fa52f52f0aa443525fba582ddc6a9b63742b548d310bd8587982ae",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "Zendesk host mapping still specifies an account or brand subdomain under zendesk.com as the CNAME destination. Routing alone cannot establish activation."
+    },
+    {
+      "rule": {
+        "source": "productivity.yaml",
+        "slug": "zendesk",
+        "detection_type": "spf",
+        "pattern": "mail.zendesk.com"
+      },
+      "before": "8afe32229c629fc125f40aa1ebaf982efac10865e2fa063d0bf68954723359be",
+      "after": "ff2d18a6d16a9b526c1e4840bbd2bd55917f82e76e00fd23795542a2c84b164d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "Zendesk recommends mail.zendesk.com for an SPF include and labels the smtp and support variants outdated. The declaration alone cannot establish delivery."
     }
   ]
 }

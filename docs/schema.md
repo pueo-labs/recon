@@ -464,7 +464,8 @@ independent corroboration.
 
 - `louvain`: graph fits inside the 500-node cap; the Louvain heuristic returned
   a partition.
-- `connected_components`: graph above cap; deterministic fallback. `modularity` is 0.0.
+- `connected_components`: construction was clipped, the graph exceeded its
+  cap, or Louvain failed. The fallback reports `modularity` of 0.0.
 - `skipped`: empty graph or no edges. `clusters` is empty.
 
 `partition_stability` (number or null, additive, 2.2.0+) is the partition
@@ -477,9 +478,14 @@ outside the Louvain path, where the partition is deterministic and the
 measure is not applicable; the *reported* clusters always come from the
 fixed shipped seed, so output stays deterministic.
 
-Each cluster member is a SAN hostname. Clusters describe **observed
-co-issuance** (names that show up on the same certificates), never
-ownership. Raw edge data is not emitted in the default `--json`
+Each cluster member is a SAN hostname. A cluster groups names by observed
+co-issuance, which need not connect every pair directly. The cluster's
+`shared_cert_count` sums certificate entries across pairs of displayed
+members. One entry with three displayed names contributes three, and a
+repeat contributes another three. The corresponding edge count increases
+by one per entry. Louvain counts each distinct SAN set once per pair.
+See the [broad certificate example](evidence-sensitivity.md#one-broad-certificate).
+No grouping establishes ownership. Raw edge data is not emitted in the default `--json`
 envelope; use the `export_graph` MCP tool when you need it.
 
 ### `FingerprintMetadata` (v1.8+)

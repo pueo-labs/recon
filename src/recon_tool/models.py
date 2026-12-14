@@ -443,7 +443,7 @@ class InfrastructureCluster:
 
     Members are SAN names that co-occur across the same certificates,
     grouped by community detection (Louvain) over an in-memory graph
-    whose edge weights count shared-certificate co-occurrences. Issuer
+    whose edge weights count distinct canonical SAN sets. Issuer
     tallies are retained for display and do not affect the partition.
     The cluster is observable structure; it does not assert ownership.
 
@@ -454,8 +454,8 @@ class InfrastructureCluster:
     cluster_id: int
     members: tuple[str, ...]  # sorted SAN names
     size: int  # len(members)
-    shared_cert_count: int  # certs that contributed at least one edge inside this cluster
-    dominant_issuer: str | None = None  # most common issuer across contributing certs
+    shared_cert_count: int  # sum of certificate-entry counts over surfaced member pairs
+    dominant_issuer: str | None = None  # most frequent issuer in retained pair tallies
 
 
 @dataclass(frozen=True)

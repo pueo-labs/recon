@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import random
 
+import pytest
+
 from recon_tool.bayesian import _Evidence, _Node, infer, load_network
 from validation.differential_verification import _reference_node_likelihood, prior_joint
 from validation.interval_coverage import (
@@ -36,6 +38,12 @@ from validation.interval_coverage import (
 _WORLDS = 3
 _SAMPLES = 80
 _SEED = 1729
+
+
+@pytest.mark.parametrize("mass", [0.0, float("inf"), float("nan")])
+def test_invalid_reference_mass_never_creates_a_neutral_forecast(mass: float) -> None:
+    with pytest.raises(FloatingPointError, match="normalization mass"):
+        _posteriors_from_likelihoods((["state"], [(("present",), mass)]), {"state": (1.0, 1.0)})
 
 
 def test_consistency_total_coverage_at_zero_delta() -> None:

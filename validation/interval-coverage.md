@@ -1,6 +1,10 @@
 # Uncertainty-band perturbation experiment (2026-06)
 
-Interpretation corrected 2026-07-10. The recorded measurements are unchanged.
+Historical experiment. The recorded measurements are unchanged. The current
+[display rule](../docs/statistical-assurance.md#evidence-responsive-uncertainty-band)
+uses Beta quantiles throughout. The December 14 sensitivity fix also preserves
+interior likelihoods below 0.02 during nonzero perturbations. Do not attribute
+the historical table to that implementation.
 
 Harness: `validation/interval_coverage.py`. CI gate:
 `tests/test_interval_coverage.py`. Synthetic-only, offline, fixed-seed, and free
@@ -8,7 +12,7 @@ to run.
 
 ## Question
 
-The shipped `interval_low` and `interval_high` values are an 80 percent
+In the June experiment, `interval_low` and `interval_high` used an 80 percent
 evidence-responsive uncertainty band centered on the committed Bayesian model's
 posterior. For posterior `p` and hand-set effective display mass `n_eff`, the
 post-inference display uses `alpha = p * n_eff` and
@@ -39,7 +43,11 @@ For each perturbation level `delta`:
 2. Scale each evidence likelihood and declarative `group_absence` value by an
    independently sampled factor in `[1 - delta, 1 + delta]`, clipped to the open
    unit interval.
-3. Sample synthetic states and observations from each perturbed network.
+3. Sample synthetic states and independent Bernoulli bindings. This stress
+   generator can fire mutually exclusive bindings together and independently
+   jittered columns need not sum to one. Its normalized factor calculations
+   do not define a coherent categorical observation experiment. See the
+   [separate normalized audit](../docs/evidence-sensitivity.md).
 4. Run the shipped model on those observations.
 5. Compute the perturbed network's conditional probability through the separate
    full-joint reference implementation.
@@ -76,7 +84,7 @@ they are another reason not to read the table as a nested uncertainty bound.
 At `delta = 0.2`, every recorded node exceeded 0.999 containment in this finite
 scenario. At larger perturbations, the narrow policy-node band degraded first.
 This establishes that the harness can detect at least some over-tightening and
-that the current band has substantial slack for the sampled scenarios. It does
+that the historical band had substantial slack for the sampled scenarios. It does
 not establish general parameter robustness.
 
 ## CI gate
@@ -86,7 +94,7 @@ The reduced gate uses three worlds and 80 samples at `delta = 0.2`:
 - `delta = 0` must have total containment as a truth-path sanity check;
 - `delta = 0.2` must meet the historical nominal 0.80 threshold for every node
   in the sampled scenario;
-- `delta = 0.9` must make at least one node fall below total containment, proving
+- `delta = 1.0` must make at least one node fall below total containment, proving
   the check can fail;
 - hand-computed anchors check the fully observed Bernoulli likelihood path and empty-evidence
   enumeration.
@@ -103,7 +111,7 @@ coverage guarantee.
 - A finite sampled set cannot establish worst-case bounds.
 - The band remains centered on the potentially wrong shipped posterior.
 
-The product-quality ablation in `docs/roadmap.md` is the next decision gate. The
+The original product-quality ablation was [cancelled before collection](../docs/statistical-assurance.md#validation-that-remains-necessary). The
 claim-robustness envelope proposed in `docs/correlation.md` addresses explicit
 model sets and evidence transformations rather than reinterpreting this display
 band.

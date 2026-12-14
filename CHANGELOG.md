@@ -26,6 +26,20 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.27.11] - 2026-12-14
+
+Show DMARC testing and legacy percentage adjustments beside the published
+request in the panel and source details. Keep duplicate tag names and rejected
+values out of DMARC warnings. Refresh the Zendesk SPF and CNAME references
+without expanding matching.
+
+Fix offline sensitivity checks that could double a 0.01 likelihood under
+tiny perturbations or return a neutral probability for invalid reference
+mass. Add [worked examples](docs/evidence-sensitivity.md) and regression
+tests for all 36 email-policy observation states, conditional dependence,
+broad certificate effects and the cost of withholding groups. The production model, scoring and graph weights
+stay unchanged.
+
 Redesign the four deterministic paper SVG figures in
 `scripts/generate_paper_figures.py` with editorial card framing, live priors
 and binding counts read from `bayesian_network.yaml` on curved Bezier DAG
@@ -43,6 +57,10 @@ cross-node counterfactuals via divide-and-conquer VE, normalized declarative
 absence (`0.0368` on empty evidence), distinct-SAN-set per-component Louvain
 partitioning, MIMD pacing comments, and the offline calibration, conformal, and
 catalog-audit diagnostic helpers.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
 
 ## [2.27.10] - 2026-12-07
 

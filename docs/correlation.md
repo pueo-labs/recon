@@ -2261,6 +2261,10 @@ the mathematical identification problem has not changed.
   future DANE observation must distinguish secure, insecure, bogus, and
   indeterminate DNSSEC states.
 
+The [December 2026 literature update](related-work.md#december-2026-review)
+and [finite examples](evidence-sensitivity.md) examine sensitivity to
+conditional dependence, normalized parameter changes and SAN set size.
+
 These sources motivate methods and limitations. They do not validate recon's
 manually encoded parameters or product claims.
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from recon_tool.collection_view import collection_observable_evidence
-from recon_tool.constants import SVC_DKIM, SVC_DKIM_EXCHANGE, SVC_DKIM_GOOGLE
+from recon_tool.constants import SVC_DKIM, SVC_DKIM_EXCHANGE, SVC_DKIM_GOOGLE, effective_dmarc_policy
 from recon_tool.email_security import observed_email_control_services
 from recon_tool.formatter.classify import evidence_role_service_label
 from recon_tool.merger_tables import GATEWAY_SLUG_NAMES, GATEWAY_SLUGS
@@ -76,6 +76,20 @@ def _email_summary_providers(
         _append_unique(summary, label)
 
 
+def dmarc_summary(policy: str, pct: int | None, testing: bool) -> str:
+    """Keep the published request visible when recon counts a lower policy."""
+    qualifiers: list[str] = []
+    if testing:
+        qualifiers.append("t=y")
+    if pct is not None and pct < 100:
+        qualifiers.append(f"legacy pct={pct}")
+    if not qualifiers:
+        return policy
+    counted = effective_dmarc_policy(policy, pct, testing)
+    qualifiers.append(f"counted as {counted}")
+    return f"p={policy} ({', '.join(qualifiers)})"
+
+
 def _email_summary_controls(
     info: TenantInfo,
     service_set: set[str],
@@ -85,7 +99,7 @@ def _email_summary_controls(
 ) -> None:
     """Append compact observations for the primary email controls."""
     if info.dmarc_policy:
-        _append_unique(summary, f"DMARC {info.dmarc_policy}")
+        _append_unique(summary, f"DMARC {dmarc_summary(info.dmarc_policy, info.dmarc_pct, info.dmarc_testing)}")
     elif "DMARC" in service_set:
         _append_unique(summary, "DMARC")
 

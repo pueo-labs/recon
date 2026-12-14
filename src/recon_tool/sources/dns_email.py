@@ -622,15 +622,15 @@ def extract_dmarc_rua(
 def _parse_dmarc_pct(raw_pct: str, domain: str) -> int | None:
     """Validate a DMARC ``pct=`` value (0-100), warning on bad input."""
     if re.fullmatch(r"-[0-9]{1,3}", raw_pct):
-        logger.warning("DMARC pct= value %d out of range for %s - ignored", int(raw_pct), domain)
+        logger.warning("DMARC pct= value out of range for %s - ignored", domain)
         return None
     if not re.fullmatch(r"[0-9]{1,3}", raw_pct):
-        logger.warning("DMARC pct= value %r is not a valid integer for %s - ignored", raw_pct, domain)
+        logger.warning("DMARC pct= value is not a valid integer for %s - ignored", domain)
         return None
     pct_val = int(raw_pct)
     if 0 <= pct_val <= 100:
         return pct_val
-    logger.warning("DMARC pct= value %d out of range for %s - ignored", pct_val, domain)
+    logger.warning("DMARC pct= value out of range for %s - ignored", domain)
     return None
 
 
@@ -644,7 +644,7 @@ def _parse_dmarc_request(raw_policy: str, domain: str, *, tag: str) -> str | Non
     policy = raw_policy.lower()
     if policy in _DMARC_POLICY_VALUES:
         return policy
-    logger.warning("DMARC %s= value %r is not a valid policy for %s - ignored", tag, raw_policy, domain)
+    logger.warning("DMARC %s= value is not a valid policy for %s - ignored", tag, domain)
     return None
 
 
@@ -657,7 +657,7 @@ def _parse_dmarc_testing(raw_testing: str, domain: str) -> bool | None:
     """Validate RFC 9989 ``t=`` testing mode."""
     testing = raw_testing.lower()
     if testing not in _DMARC_TESTING_VALUES:
-        logger.warning("DMARC t= value %r is not valid for %s - ignored", raw_testing, domain)
+        logger.warning("DMARC t= value is not valid for %s - ignored", domain)
         return None
     return testing == "y"
 
@@ -672,7 +672,7 @@ def parse_dmarc_tags(dmarc_record: str, domain: str) -> dict[str, str] | None:
             continue
         key = key.strip(" \t").lower()
         if key in tags:
-            logger.warning("DMARC record for %s contains duplicate %s= tag - ignored", domain, key)
+            logger.warning("DMARC record for %s contains a duplicate tag - ignored", domain)
             return None
         value = value.lstrip(" \t")
         tags[key] = value.rstrip(" \t") if index < len(parts) - 1 else value
@@ -784,7 +784,7 @@ def _apply_dmarc(ctx: dns_base.DetectionCtx, dmarc_results: list[str], domain: s
         if version == "DMARC1":
             records.append((txt, parse_dmarc_tags(txt, domain)))
         elif version is not None:
-            logger.warning("DMARC v= value %r is not valid for %s - ignored", version, domain)
+            logger.warning("DMARC v= value is not valid for %s - ignored", domain)
 
     if len(records) > 1:
         logger.warning("Multiple DMARC records found for %s - ignored", domain)

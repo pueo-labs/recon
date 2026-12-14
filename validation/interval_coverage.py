@@ -64,6 +64,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import math
 import random
 import sys
 from pathlib import Path
@@ -163,8 +164,8 @@ def _posteriors_from_likelihoods(
         for i, state in enumerate(combo):
             if state == "present":
                 present_mass[names[i]] += weight
-    if total <= 0.0:
-        return dict.fromkeys(names, 0.5)
+    if not math.isfinite(total) or total <= 0.0:
+        raise FloatingPointError("Invalid reference normalization mass")
     return {name: present_mass[name] / total for name in names}
 
 

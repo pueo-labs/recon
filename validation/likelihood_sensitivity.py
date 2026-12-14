@@ -52,14 +52,14 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from recon_tool.bayesian import BayesianNetwork, infer, load_network  # noqa: E402
 
-# Stay inside the valid open interval the schema enforces (no {0, 1}
-# degenerate likelihoods, which would pin a posterior permanently).
-_LIK_LO = 0.02
-_LIK_HI = 0.98
-
 
 def _clip(x: float) -> float:
-    return max(_LIK_LO, min(_LIK_HI, x))
+    """Preserve all interior likelihoods, including the shipped 0.01 entry."""
+    if x <= 0.0:
+        return 1e-12
+    if x >= 1.0:
+        return 1.0 - 1e-12
+    return x
 
 
 def _sample_topological(net: BayesianNetwork, rng: random.Random) -> dict[str, str]:
