@@ -413,17 +413,15 @@ fingerprints:
   - type: spf
     pattern: mail.zendesk.com
     reference: https://support.zendesk.com/hc/en-us/articles/4408832543770-Allowing-Zendesk-to-send-email-on-behalf-of-your-email-domain
-    verified: '2026-08-21'
+    verified: '2026-12-14'
     description: >-
-      Zendesk's current recommended SPF include,
-      `include:mail.zendesk.com`. It authorizes Zendesk to send using
-      the domain for configured external support addresses. It does
-      not establish inbound routing, successful delivery, ticket
-      activity, or use of a Zendesk help center.
+      Zendesk recommends `include:mail.zendesk.com` in SPF for external
+      support addresses. The reference does not establish inbound routing,
+      successful delivery, ticket activity, or help-center use.
   - type: cname
     pattern: zendesk.com
     reference: https://support.zendesk.com/hc/en-us/articles/4408838571930-Host-mapping-Changing-the-URL-of-your-help-center
-    verified: '2026-08-21'
+    verified: '2026-12-14'
     description: >-
       CNAME target under `zendesk.com`. Zendesk's current host-mapping
       guide directs a branded help-center subdomain to the account or

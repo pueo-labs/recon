@@ -59,7 +59,7 @@ from recon_tool.formatter.delta import (  # re-exported: stable import path afte
     format_delta_json,
     render_delta_panel,
 )
-from recon_tool.formatter.email_summary import normalize_email_services
+from recon_tool.formatter.email_summary import dmarc_summary, normalize_email_services
 from recon_tool.formatter.explanations import format_explanations_list, render_explanations_panel
 from recon_tool.formatter.exposure import (  # re-exported: stable import path after the split
     format_exposure_dict,
@@ -1068,7 +1068,7 @@ def _source_success_description(result: SourceResult) -> str:
     if result.tenant_domains:
         parts.append(f"{len(result.tenant_domains)} domains")
     if result.dmarc_policy:
-        parts.append(f"DMARC: {result.dmarc_policy}")
+        parts.append(f"DMARC: {dmarc_summary(result.dmarc_policy, result.dmarc_pct, result.dmarc_testing)}")
     return ", ".join(parts) if parts else "data returned"
 
 

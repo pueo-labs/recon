@@ -260,6 +260,17 @@ guides do not print the literal prefix (`sonatype-domain-verification=`,
 `pingoneemail=`, `okta-domain-verification`, and `duo_sso_verification=`) were
 recorded as checked and deferred with the 60-day geometric backoff schedule.
 
+## December 14 reference rechecks
+
+The two-rule Zendesk review confirmed the current
+[sender-policy include](https://support.zendesk.com/hc/en-us/articles/4408832543770-Allowing-Zendesk-to-send-email-on-behalf-of-your-email-domain)
+and [help-center CNAME mapping](https://support.zendesk.com/hc/en-us/articles/4408838571930-Host-mapping-Changing-the-URL-of-your-help-center)
+in `productivity.yaml`. The current include is `mail.zendesk.com`. The vendor
+calls its older smtp and support forms outdated. Keep the broad legacy SPF
+rule undated. The CNAME establishes a route only. Positive, lookalike,
+empty-source and provenance checks are in
+[the Zendesk tests](../tests/test_zendesk_fingerprints.py). Matching is unchanged.
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) starts with the

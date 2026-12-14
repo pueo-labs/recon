@@ -37,6 +37,14 @@ absent.
 
 ## Resume here
 
+The December 14 maintenance batch covers DMARC display and warning hygiene,
+two Zendesk reference checks and [offline sensitivity tests](docs/evidence-sensitivity.md)
+for [#459](https://github.com/pueo-labs/recon/issues/459) and
+[#461](https://github.com/pueo-labs/recon/issues/461). The
+[withholding test](https://github.com/pueo-labs/recon/issues/460) missed
+its recall floor. Keep the current model and graph defaults. The next dated catalog batch
+is December 16, followed by the first-time reader exercise.
+
 GitHub, PyPI, and the MCP Registry published
 [v2.27.10](CHANGELOG.md#22710---2026-12-07) from `72f2e86a`. Exact-main CI,
 CodeQL, Secrets scan, Scorecard workflow, PEP 740 attestations, CycloneDX SBOM
@@ -67,7 +75,7 @@ tests), paired the README terminal output with the generated assurance
 architecture figure (two deterministic visuals total), and synchronized
 `docs/how-it-works.md`, `docs/correlation.md`, `docs/statistical-assurance.md`,
 and `cert_providers.py` comments with the shipped v2.27.10 mathematical behavior
-(kept under `Unreleased` per the batch release policy).
+(included in the December 14 maintenance batch).
 
 Previous release: [v2.27.9](CHANGELOG.md#2279---2026-12-07) (`58ea77b2`)
 adopted the committed one-line `CLAUDE.md` pointer to `AGENTS.md`
@@ -85,8 +93,7 @@ The [research gate](docs/roadmap.md#post-quantum-migration-evidence) defines
 when caller-supplied cryptographic evidence would warrant a prototype.
 
 Follow the [maintenance waves](docs/roadmap.md#maintenance-waves).
-Zero open GitHub issues remain, and the overdue dated catalog queue is clear as
-of December 7; the next scheduled dated catalog batch is December 16. Continue
+The December 7 review cleared the overdue dated catalog queue. Continue
 with the December 16 batch, remaining unreviewed rules in `security.yaml`,
 `surface.yaml`, `verifications.yaml`, and `verticals.yaml`, and the first-time
 reader handoff exercise. See the
@@ -161,7 +168,7 @@ What is next, and why:
    survey-include check. That check dates the LucidLink verification
    value, the Miro verification value, and the Qualtrics survey
    include, and it leaves five admitted rules undated.
-   The catalog has 293 dated rules and 830 undated rules. Those passes
+   At that point the catalog had 293 dated rules and 830 undated rules. Those passes
    ship in 2.27.3. Tag `v2.27.2` remains `071c4356`.
    The next round uses a new question list and the rules that are still due.
    The closed 5,199-row drift round remains a measurement contract. It does

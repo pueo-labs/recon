@@ -90,6 +90,10 @@ only prior check summaries plus bounded spawned-server stderr.
 **Surface:** A compromised or adversarial DNS response could attempt to exfiltrate via crafted values or trigger injection in downstream formatting.
 
 **Mitigation:**
+- DMARC parse warnings retain the reason and query context. Duplicate tag
+  names and rejected values stay out of those warnings. Review any retained
+  raw evidence separately before sharing it. See the
+  [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#event-collection).
 - Length caps on all DNS string values (`sources/dns.py`)
 - A-to-PTR hosting detection only reverse-resolves globally routable unicast
   A-record IPs; private, loopback, link-local, reserved, multicast,

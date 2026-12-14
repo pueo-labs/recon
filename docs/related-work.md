@@ -63,9 +63,8 @@ sets.
 What recon cannot take wholesale: NACP's guarantee is derived under the
 assumption that the noisy label is independent of the input given the
 truth, and the paper names feature-dependent noise as out of scope.
-recon's missingness is feature-dependent by construction: whether a
-signal is absent depends on what that signal would have revealed and on
-the target's intent. recon is precisely the case that thread excludes.
+Publication can depend on unobserved state or operator choices. The public
+data alone cannot determine how strongly this affects missingness.
 And the conformal coverage guarantee holds only under exchangeability, which is
 not established when transferring from recon's selected development corpus to
 adversarially hardened targets.
@@ -172,6 +171,34 @@ Self-defining references can test agreement but do not independently validate
 the predictor that consumes them. Hideable claims remain model-relative until a
 training-disjoint, predictor-input-disjoint reference and evaluation population
 exist.
+
+## December 2026 review
+
+The [worked examples](evidence-sensitivity.md) apply two lessons from this
+review. Vary dependence separately from marginal probabilities, and keep
+the original witnesses when evaluating a projection.
+
+- **Calibration.** Dimitriadis and colleagues describe
+  [isotonic reliability diagrams](https://arxiv.org/abs/2008.03033) and
+  [complementary diagnostics](https://arxiv.org/abs/2301.10803). A future
+  independently labeled evaluation could separate miscalibration,
+  discrimination and outcome uncertainty in a Brier decomposition. Compare
+  raw forecasts on the same rows. Reusing the fitted reliability curve as a
+  fresh validation score would give it access to the answers.
+- **Missingness.** Yi and colleagues propose
+  [conformal prediction with nonignorable missing responses](https://www3.stat.sinica.edu.tw/statistica/fp/SS-2025-0156.html).
+  Their approach requires consistent estimates of observation propensity.
+  recon lacks such a model for selectively published records. Smoothing
+  ties cannot supply it. Also distinguish missing input evidence from a
+  missing external outcome label.
+- **Dependence.** [Bounds for multivariate Bernoulli distributions](https://doi.org/10.1007/s42519-021-00231-x)
+  motivate keeping fixed marginals while varying feasible joint tables.
+  This gives an exact two-signal check without fitting new parameters.
+- **Graphs.** The [hyperedge percolation study](https://www.nature.com/articles/s41598-025-19974-9)
+  and [Li, Schaub and Peel's 2026 preprint](https://arxiv.org/abs/2601.10502)
+  examine representation and group-size effects. Neither evaluates this
+  certificate graph. The local comparison measures the effect of deleting
+  one witness while holding the optimizer fixed.
 
 ## Pointers
 

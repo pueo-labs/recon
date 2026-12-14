@@ -86,7 +86,8 @@ posterior probability. Retained provenance occurrences are not removed.
 ### Bayesian-network posterior
 
 `posterior_observations[*].posterior` is an exact marginal for the committed
-nine-node Bayesian network. Exact arithmetic is level 2. The value is
+nine-node Bayesian network, subject to floating-point precision and output
+rounding. Exact inference is level 2. The value is
 model-relative because the priors, CPTs, likelihoods, dependence groups, and
 missingness rules are manually encoded, and several parameters were informed
 by a June 2026 development corpus. They were not fitted by a runtime training
@@ -118,7 +119,9 @@ The band is level 2. It is not:
 
 The current perturbation harness shows selected model-internal containment under
 its elicitation scenarios. That is a useful regression property, not empirical
-coverage.
+coverage. The [36-case policy audit](evidence-sensitivity.md) separately
+checks all channel masks and exhibits both parameter changes outside the
+displayed band and sensitivity to dependence at fixed marginals.
 
 ### `sparse`
 
@@ -172,7 +175,7 @@ establishes complete collection or presentation.
 | Hideable IdP, gateway, CDN, and hosting posteriors | 2 | Exact model computation and selected synthetic properties | No training-disjoint and predictor-input-disjoint two-class reference |
 | `email_security_modern_provider` | 2 | Pure propagation from parent nodes | Not an independent measurement |
 | Uncertainty band | 2 | Continuous mean/concentration Beta display widened only to contain the mean, plus finite model-internal scenario checks | No coherent parameter posterior, identification region, or empirical coverage claim |
-| CT graph partition | 2 | Deterministic fixed-seed per-component partition weighted by distinct SAN sets, plus seed sweep | Clique-projection bias and data stability remain unmeasured |
+| CT graph partition | 2 | Fixed-seed partition, seed sweep and [synthetic witness removal](evidence-sensitivity.md#one-broad-certificate) | A broad witness alone can drive false co-membership. Real-world stability remains unmeasured |
 | Cohort summaries | 1 plus 2 | Caller-supplied set, explicit denominators, model-relative reductions | No population inference or ownership claim |
 
 The M365 and policy figures are development-corpus aggregate diagnostics, not

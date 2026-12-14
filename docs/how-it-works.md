@@ -120,6 +120,13 @@ the absence of an expected declared control.
 Signals are deterministic and data-driven. They do not call the network and they
 do not use a model.
 
+For example, `DMARC p=reject (t=y, counted as quarantine)` preserves both the
+published request and the level used for the control count. Testing steps the
+policy down one level. [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989.html)
+marks `pct` historic. For compatibility recon still counts `pct=0` as none
+and steps partial percentages down one level before applying testing. A mail
+receiver makes its own delivery decision.
+
 The first machine-enforced internal claim contract now covers the exact
 observation that a fresh valid apex DMARC record declares `p=reject`. It keeps
 positive and explicit-disconfirming certificates separate, names collection
@@ -180,6 +187,9 @@ credible interval over CPT uncertainty and has no general frequentist coverage
 claim. `sparse=true` identifies the minimum effective-mass case. The public
 channel may still require an unresolved result even when the model emits a
 number.
+
+The [worked sensitivity examples](evidence-sensitivity.md) show how the same
+records can support different model values under different assumptions.
 
 The network has no runtime training, bundled estimator, or imported intelligence
 database. Parameters live in committed YAML; some are hand-elicited and some

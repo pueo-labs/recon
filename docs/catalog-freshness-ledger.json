@@ -1,5 +1,5 @@
 {
-  "catalog_digest": "8e5c70bae4a435eff1ba7573efbcf674e2c628f88e56e13d3e90d50ab4f7b980",
+  "catalog_digest": "6411f7af7a06d112cdf95604d18b99d3d99d24b828d026de5783592aca3aaa5b",
   "reviews": [
     {
       "basis": "First-party documentation checked for the exact role and grammar; bounded synthetic family tests preserve namespace provenance. See docs/catalog-maintenance.md documented family review, 2026-10-23.",
@@ -4644,8 +4644,32 @@
       "rule_id": "security.yaml/duo/txt/^duo_sso_verification=",
       "source_checked_on": "2026-12-07",
       "source_status": "checked"
+    },
+    {
+      "basis": "Zendesk host mapping still specifies an account or brand subdomain under zendesk.com as the CNAME destination. Routing alone cannot establish activation.",
+      "disposition": "unchanged",
+      "new_reference": "https://support.zendesk.com/hc/en-us/articles/4408838571930-Host-mapping-Changing-the-URL-of-your-help-center",
+      "next_review": "2027-01-14",
+      "prior_reference": "https://support.zendesk.com/hc/en-us/articles/4408838571930-Host-mapping-Changing-the-URL-of-your-help-center",
+      "review_digest": "1d2c988780fa52f52f0aa443525fba582ddc6a9b63742b548d310bd8587982ae",
+      "reviewed_on": "2026-12-14",
+      "rule_id": "productivity.yaml/zendesk/cname/zendesk.com",
+      "source_checked_on": "2026-12-14",
+      "source_status": "checked"
+    },
+    {
+      "basis": "Zendesk recommends mail.zendesk.com for an SPF include and labels the smtp and support variants outdated. The declaration alone cannot establish delivery.",
+      "disposition": "unchanged",
+      "new_reference": "https://support.zendesk.com/hc/en-us/articles/4408832543770-Allowing-Zendesk-to-send-email-on-behalf-of-your-email-domain",
+      "next_review": "2027-01-14",
+      "prior_reference": "https://support.zendesk.com/hc/en-us/articles/4408832543770-Allowing-Zendesk-to-send-email-on-behalf-of-your-email-domain",
+      "review_digest": "ff2d18a6d16a9b526c1e4840bbd2bd55917f82e76e00fd23795542a2c84b164d",
+      "reviewed_on": "2026-12-14",
+      "rule_id": "productivity.yaml/zendesk/spf/mail.zendesk.com",
+      "source_checked_on": "2026-12-14",
+      "source_status": "checked"
     }
   ],
   "schema_version": 1,
-  "scope": "Documented checks through 2026-11-16, including the 2026-10-30 Salesforce and advertising reference check, a 2026-11-02 CRM and advertising reference check, a later 2026-11-02 data and analytics reference check, a later 2026-11-02 data, analytics, and infrastructure reference check, the 2026-11-16 email and cloud reference check, and a later 2026-11-16 email reporting reference check, and a later 2026-11-16 email, DNS, and event reference check, and a later 2026-11-16 DNS and email reference check, and a later 2026-11-16 DMARC reporting and DNS reference check, and a later 2026-11-16 DNS provider reference check, and a later 2026-11-16 email and DNS reference check, and a later 2026-11-16 nameserver and mail reference check, and a later 2026-11-16 nameserver, mail, and reporting reference check, and a later 2026-11-16 mail, SPF, and custom-DNS reference check, and a later 2026-11-16 mail and verification reference check, and a later 2026-11-16 mail exchanger and reporting reference check, and a later 2026-11-16 CloudHub and mail exchanger reference check, and a later 2026-11-16 nameserver and sender-policy reference check, and a later 2026-11-16 portal verification and mail routing reference check, and a later 2026-11-16 SPF, reporting, and support-domain reference check, and a later 2026-11-16 mail exchanger, SPF, and site-validation reference check, and a later 2026-11-16 SPF include and mail-exchanger reference check, and a later 2026-11-16 nameserver, SPF, and CNAME reference check, and a later 2026-11-16 verification prefix and reporting reference check, and a later 2026-11-16 sender include and aggregate reporting reference check, and a later 2026-11-16 verification prefix, SPF include, and TLS reporting reference check, and a later 2026-11-16 reporting mailbox, verification prefix, mail exchanger, and nameserver reference check, and a later 2026-11-16 certificate issuer, distribution suffix, environment name, and load balancer hostname reference check, and a later 2026-11-16 nameserver label, website infix, REST suffix, and edge hostname reference check, and a later 2026-11-16 endpoint suffix, routing suffix, token prefix, and issuer host reference check, and a later 2026-11-16 nameserver suffix, edge hostname, edge pattern, and publication hostname reference check, and a later 2026-11-17 verification owner, verification value, and issuer host reference check, and a later 2026-11-17 image suffix, edge suffix, and issuer host reference check, and a later 2026-11-17 traffic edge hostname reference check, and a later 2026-11-17 store suffix, site suffix, and issuer host reference check, and a later 2026-11-17 SSO verification value and nameserver label reference check, and a later 2026-11-17 pointing label, legacy label, and verification value reference check, and a later 2026-11-17 community CNAME label reference check, and a later 2026-11-17 mail include and verification value reference check, and a later 2026-11-17 verification value and survey include reference check, not a complete catalog review"
+  "scope": "Bounded first-party reference checks through 2026-12-14. Individual rows identify the rule, source, disposition and next review. Coverage is partial."
 }
