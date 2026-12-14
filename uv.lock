@@ -2455,7 +2455,7 @@ wheels = [
 
 [[package]]
 name = "recon-tool"
-version = "2.27.11"
+version = "2.27.12"
 source = { editable = "." }
 dependencies = [
     { name = "anyio" },
