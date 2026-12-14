@@ -37,202 +37,38 @@ absent.
 
 ## Resume here
 
-The December 14 maintenance batch covers DMARC display and warning hygiene,
-two Zendesk reference checks and [offline sensitivity tests](docs/evidence-sensitivity.md)
-for [#459](https://github.com/pueo-labs/recon/issues/459) and
-[#461](https://github.com/pueo-labs/recon/issues/461). The
-[withholding test](https://github.com/pueo-labs/recon/issues/460) missed
-its recall floor. Keep the current model and graph defaults. The next dated catalog batch
-is December 16, followed by the first-time reader exercise.
+Use best-effort public evidence. Assume the organization will never confirm
+its private inventory. Verify the published rule, test synthetic matches,
+lookalikes and missing sources, then check the wording against what the
+evidence can support. Keep unresolved questions visible. The
+[worked sensitivity examples](docs/evidence-sensitivity.md) explain why
+the model and graph defaults stay unchanged.
 
-GitHub, PyPI, and the MCP Registry published
-[v2.27.10](CHANGELOG.md#22710---2026-12-07) from `72f2e86a`. Exact-main CI,
-CodeQL, Secrets scan, Scorecard workflow, PEP 740 attestations, CycloneDX SBOM
-provenance, and PyPI-to-GitHub SHA-256 channel parity passed. That release
-landed the Bayesian and CT-graph mathematical assurance waves: normalized the
-mutually exclusive `dmarc_policy` group so both states sum to 1.0 (with loader
-column-sum enforcement and CPT-discipline ledger entry), replaced the
-discontinuous normal-fallback branch in `bayesian_interval.credible_interval`
-with continuous exact Beta quantiles (plus fixing `perturb_world(delta=0.0)`
-clipping valid `0.01` likelihoods and tightening `PLR0911` to 17), stopped
-double-counting `federated_sso_hub` on Google-to-Okta redirects, added
-cross-node unit counterfactuals (`|delta| >= 0.01`) backed by
-divide-and-conquer multi-marginal variable elimination, scoped structured
-conflict penalties per affected node, switched CT graph Louvain weights to
-distinct canonical SAN sets with per-component partitioning (and removed
-`infra_graph.py` from legacy typing exceptions), added calibrated ECE
-noise-floor and basic bootstrap diagnostics, added 60/120/240-day deferred
-freshness backoff, queue-feasibility telemetry, uniform keyed audit-slice
-selection, and Wilson intervals, added smoothed split-conformal tie-breaking
-helpers, added persisted per-UTC-day quota enforcement (`daily_quota=10`) to
-the CertSpotter rate limiter, and completed the first newly unblocked
-`security.yaml` review pass (narrowing Auth0 CNAME targets and verifying
-Sonatype `OSSRH-<ticket>` TXT).
+The December 14 work covers DMARC qualifiers, the [Zendesk reference
+review](docs/catalog-maintenance.md#december-14-reference-rechecks) and
+[offline artifact checks](docs/observation-capsules.md#compare). Check
+the [changelog](CHANGELOG.md) for version boundaries. The
+[v2.27.11 release](https://github.com/pueo-labs/recon/releases/tag/v2.27.11)
+passed hosted CI and artifact verification. The public Scorecard service
+could not evaluate SAST on that revision. Follow
+[#464](https://github.com/pueo-labs/recon/issues/464) without lowering
+the required score.
 
-Since v2.27.10, `main` upgraded all four deterministic paper SVG figures
-(`scripts/generate_paper_figures.py`, backed by XML and geometry regression
-tests), paired the README terminal output with the generated assurance
-architecture figure (two deterministic visuals total), and synchronized
-`docs/how-it-works.md`, `docs/correlation.md`, `docs/statistical-assurance.md`,
-and `cert_providers.py` comments with the shipped v2.27.10 mathematical behavior
-(included in the December 14 maintenance batch).
-
-Previous release: [v2.27.9](CHANGELOG.md#2279---2026-12-07) (`58ea77b2`)
-adopted the committed one-line `CLAUDE.md` pointer to `AGENTS.md`
-([#447](https://github.com/pueo-labs/recon/issues/447)), cleared all nine
-overdue dated catalog references from late November and early December, fixed
-Rich markup stripping of `[mcp_servers.recon]` in `recon mcp install --help`,
-refreshed the compatible dependency lock and derived exports, raised the
-`crt.sh` pacer floor to 12.6s for 5/min steady-state compliance, and
-prioritized never-reviewed rules ahead of deferred rules in
-`validation.catalog_freshness.due_work`.
+1. Review the December 16 catalog queue using the
+   [maintenance procedure](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts).
+   Keep private inputs local and publish only supported patterns and fixtures.
+2. Run the [first-time reader exercise](docs/roadmap.md#measure-the-first-evidence-handoff)
+   on synthetic cases. Its purpose is to measure whether a new reader can
+   tell an empty result from an unavailable source.
+3. Keep fixing reproducible defects through the
+   [maintenance waves](docs/roadmap.md#maintenance-waves). Run
+   `uv sync --locked` and `uv run python scripts/check.py` before pushing.
+   Follow the [release process](docs/release-process.md) for user-visible changes.
 
 For post-quantum migration, use the
 [defender handoff](docs/defender-workflow.md#post-quantum-migration-handoff).
 The [research gate](docs/roadmap.md#post-quantum-migration-evidence) defines
 when caller-supplied cryptographic evidence would warrant a prototype.
-
-Follow the [maintenance waves](docs/roadmap.md#maintenance-waves).
-The December 7 review cleared the overdue dated catalog queue. Continue
-with the December 16 batch, remaining unreviewed rules in `security.yaml`,
-`surface.yaml`, `verifications.yaml`, and `verticals.yaml`, and the first-time
-reader handoff exercise. See the
-[catalog review](docs/catalog-maintenance.md#december-7-reference-rechecks).
-
-GitHub, PyPI, and the MCP Registry published [v2.27.3](CHANGELOG.md#2273---2026-11-17) from commit `c5482aad`.
-It covers the resolver warning, DKIM vendor display, policy comparisons,
-cache directory handling, and a compatible dependency refresh. Continue with
-the monthly catalog review and check fresh operator reports before expanding
-the detection engine. The public Scorecard result for that commit reports
-SAST as unavailable because GitHub denied access to third-party check data.
-CodeQL and the Scorecard workflow passed. Keep the public SAST floor at 10.
-
-Previous baseline: tag `v2.27.2` is `071c4356`. That tag's PyPI
-release, GitHub Release, and MCP Registry entry
-`io.github.pueo-labs/recon` report 2.27.2. 2.27.2 raised the dnspython
-floor to 2.9.2 (CVE-2026-128089) and the opentelemetry-api floor to
-1.45.2 (CVE-2026-126360), pinned local and container CPython to 3.15.2,
-and corrected three output defects: doctor reports both
-certificate-transparency providers, DMARC `p=none` is not a present
-hardening control, and `--verbose` uses the source-health ladder.
-Issues 356, 357, and 358 are closed. The four Dependabot alerts are
-fixed. The agentic-validation pins are Anthropic 2.10.0 and OpenAI
-3.53.0, and the draft Cloud Run Google provider constraint is
-`>= 8.0, < 9.0`. That maintainer-harness and draft-module bump ships
-inside 2.27.3 and does not justify a further release by itself. The
-public Scorecard API reports SAST as an internal error for this
-commit, the same result it reports for tag `v2.27.1`. The repository
-Scorecard workflow succeeded. Do not lower the SAST floor.
-2.27.1 corrected the validation price table, recorded the catalog date
-passes, refreshed the toolchain, and pointed package metadata at
-`pueo-labs/recon`. The packaging batch and tracker #324 are closed.
-Shipped behavior is in the changelog. A documentation commit after the
-tag does not move the tag or the package. The 2026-11-02 toolchain
-refresh updates Hatchling to 1.33.0, the development lock, and the pinned
-setup-uv, setup-python, and codeql-action releases. That refresh shipped
-in 2.27.1. Dependabot proposed those updates. The maintainer re-lands
-them, because a bot author fails the commit-metadata hygiene gate and
-those pull requests cannot merge.
-
-The 2026-10-29 repository transfer prepared `pueo-labs/recon` and the
-`io.github.pueo-labs/recon` registry identity. 2.27.1 carries that
-metadata, and PyPI accepted it through the `pueo-labs` trusted publisher.
-The v2.27.0 package and its `io.github.blisspixel/recon` registry entry
-stay as published. Deprecation of that older registry entry stays outside
-the source tree. See the
-[transfer checklist](docs/release-process.md#repository-transfer-checklist).
-
-What is next, and why:
-
-1. The monthly fingerprint-freshness loop. The resolver and detection engine
-   are feature-complete, so the durable work is a fresh look at public
-   patterns, not another product surface. Each round makes a new temporary
-   list of questions. That list is unique to the round, it is not a reused
-   roster of organizations, and it is not committed. Research public vendor
-   documents and standards for a new or changed pattern on the records recon
-   already reads. The maintainer skills `recon-catalog-maintenance`,
-   `recon-corpus-plan`, `recon-catalog-round`, and
-   `recon-fingerprint-triage` are the procedure. Refine a skill when a round
-   shows that the instructions are wrong or incomplete. Promote a rule only
-   with a current public or disclosure-safe basis, a real `verified` date,
-   synthetic positive and lookalike fixtures, and provenance tests. GitHub
-   receives that pattern. It does not receive a statement that a named
-   organization uses a service, and it does not receive an apex, a tenant
-   identifier, an opaque token, or a per-domain row. Those stay in the
-   gitignored private roots when an operator supplies them. The passes
-   from 2026-10-28 through the 2026-11-17 survey-include check are the
-   record in [catalog maintenance](docs/catalog-maintenance.md) and the
-   [public freshness ledger](docs/catalog-freshness-ledger.json).
-   `c4c952941badd689e0478e657194a1c7ca8025d1` carries the mail-include
-   check. `3218c8aa269c5b328ecd04e7a03167b08a1f60c0` carries the
-   survey-include check. That check dates the LucidLink verification
-   value, the Miro verification value, and the Qualtrics survey
-   include, and it leaves five admitted rules undated.
-   At that point the catalog had 293 dated rules and 830 undated rules. Those passes
-   ship in 2.27.3. Tag `v2.27.2` remains `071c4356`.
-   The next round uses a new question list and the rules that are still due.
-   The closed 5,199-row drift round remains a measurement contract. It does
-   not promote rules. Start at [catalog maintenance](docs/catalog-maintenance.md).
-
-2. PyYAML 6.0.4 publishes CPython 3.15 wheels. Keep the runtime lock and
-   hash-pinned export synchronized. The development lock uses pip 26.3, which
-   bundles urllib3 2.8.0 with the proxy TLS and chunk-size fixes.
-
-3. Black-box defects before any new surface. Issues 356, 357, and 358
-   shipped in 2.27.2. `recon doctor --help` now names both
-   certificate-transparency probes, crt.sh and CertSpotter. The
-   agentic-validation provider SDKs are Anthropic 2.10.0 and OpenAI
-   3.53.0, and the draft Cloud Run Google provider constraint is
-   `>= 8.0, < 9.0`. That bump ships inside 2.27.3 and does not justify
-   a further release by itself. A new collector, score, inference path,
-   or set-level review bundle needs a named operator handoff that the
-   existing surfaces cannot solve. Output truthfulness outranks another
-   feature release.
-
-Not next, and why:
-
-- A further package release. 2.27.2 shipped the security floors, the
-  CPython 3.15.2 pin, and the three output corrections. 2.27.3 publishes
-  the catalog date checks since that tag, the doctor help correction,
-  the lock-drift policy, and the hosted Ubuntu floor. A later package
-  waits for a new user-visible defect or a catalog change that should
-  ship on its own. The provider-SDK and Terraform constraint bump does
-  not by itself justify a further release.
-- A new DNS record-type collector. IANA's parameter table, last updated
-  2026-10-16, added temporary `DELEG` and `DELEGPARAM` registrations.
-  `HTTPS`, `SVCB`, `DSYNC`, `RESINFO`, `HHIT`, and `BRID` were already
-  assigned. `RESINFO` describes the recursive resolver, not the queried
-  name. `DELEG` is a parent-zone delegation draft. `HHIT` and `BRID` are
-  remote-identification records. `HTTPS` and `SVCB` are service-binding
-  records, often published by a CDN that NS or CNAME rules already name.
-  Querying a new type is a new collector. The 2026-10 documentation pass
-  did not find a miss the current records cannot answer.
-- Antigravity CLI (`agy`). `--client=gemini` writes the Gemini CLI file
-  `~/.gemini/settings.json`. `agy` is a separate client and reads global
-  `~/.gemini/config/mcp_config.json` and workspace `.agents/mcp_config.json`.
-  There is no open issue for that client, and adding it would not correct the
-  installer that shipped.
-- Agent Plugins promotion, a project-operated service, and an overall
-  security rating. The gates are in
-  [What Is Deliberately Not Next](#what-is-deliberately-not-next).
-
-When picking work back up, sync `main` and run
-`uv run python scripts/check.py` before starting anything else. 2.27.2 is
-published at `071c4356`. 2.27.3 publishes the catalog date checks since
-that tag, the doctor help correction, the lock-drift policy, and the
-hosted Ubuntu floor. Qualifying CI jobs install the project environment
-with `uv sync --locked` and `UV_LOCKED`. A dependency change that
-`uv.lock` does not contain fails those jobs and leaves the lock
-unchanged. Installed-wheel smoke and the reproducible build stay
-separate from that sync. Issue 399 is that policy. Hosted Ubuntu jobs
-stay on `ubuntu-latest`. actionlint v1.7.12 does not recognize
-`ubuntu-26.04`, and its configuration can only add self-hosted labels
-or ignore errors. GitHub moves that label to Ubuntu 26.04 through
-2026-11-19, and the required CI lint job on 2026-11-17 already ran on
-that image. Issue 402 is that recorded floor.
-Continue the freshness loop on rules that are still due. A documentation or catalog date
-pass does not by itself cut another release. Batch user-visible
-behavior through the [release process](docs/release-process.md).
 
 ## Current release and next steps
 
@@ -249,59 +85,11 @@ modification but is not a signature or proof of collector identity. A future
 operator-supplied set extension remains deferred until real use demonstrates a
 handoff the single-namespace contract cannot solve.
 
-v2.18.1 fixed the first stability-soak defect: degraded CNAME classification no
-longer erases names supplied by successful certificate transparency. v2.18.2
-updated dependency tooling and workflow pins without changing product behavior.
-v2.18.3 tightened diagnostic and renderer truthfulness. v2.18.4 withdrew the
-interactive fusion-transition notice; the implicit default remains enabled and
-silent.
-
-v2.19 shipped the duplicate-evidence correction, documented catalog additions,
-and PR-first release workflow. Installation and update maintenance focuses on the first
-five minutes: one-command Windows and macOS/Linux installers, working upgrades
-from version-pinned installs, release status in `recon doctor`, and clear pip
-instructions. Normal lookup output stays quiet. Acceptance requires fresh
-install and upgrade tests, PATH and failure handling, and release parity.
-
-v2.20 shipped reliable installation and update recovery and replaced the
-Omarchy bar widget with an on-demand native panel; v2.20.1 kept home-managed uv
-and pipx updates available from any working directory.
-
-v2.21 closed the October black-box issue sweep without adding a collector,
-score or inference path. Collection truth: total collection failure exits 4,
-an apex NXDOMAIN is stated rather than narrated as a quiet domain, a collection
-with unavailable sources is never reused from the result cache, and the
-generated MCP launcher starts from the home directory or a filesystem root
-while still refusing a working-directory shadow package. Toolchain: Python 3.15
-is the default, CI tests 3.11 through 3.15 plus a free-threaded probe, and
-actions and Node are current. Interface: one theme role table on the 16 ANSI
-colors with an ASCII fallback, a source ladder on stderr, narrow-terminal
-layout that never breaks identifiers, the same qualifiers on every surface, one
-doctor vocabulary with JSON output, and theme-following Omarchy status colors.
-
-The [Linux interface qualification](docs/interface-qualification-2026-10-20.md)
-exercises the source ladder and native panel on a running desktop. It identifies
-and corrects idle ladder redraws, palette singleton shadowing, and input
-selection that did not follow the accent; publication is tracked in the changelog.
-Typecheck and release jobs run Node 26 with `check-latest`, so they pick up
-each new 26.x release, including the 2026-10-21 security release (26.12.1) and
-the LTS line from 2026-10-28, without a pin change. Python 3.15.2 is the
-pinned local and container interpreter. It is the current GA security
-release, published 2026-10-25. 3.11 through
-3.15 remain the tested compatibility range. Drop PyYAML source builds once a
-cp315 wheel ships.
-
-v2.22 isolated lower-trust MCP collection from split-horizon DNS and finished
-the build-toolchain CA remediation. v2.23 published the harness-neutral catalog
-maintenance entry point, bounded maintenance and batch correlation inputs,
-replaced suite-wide typing relaxations with exact scopes, and repaired
-Bayesian assurance scenarios without changing model parameters. v2.24 closed
-the next black-box issue batch (issues 284 through 291): Null MX applicability,
-wide boxed reports, MCP DNS capability and chain-depth bounds, evidence
-canonicalization, literal `www` hosts, cache policy labels, offline exit codes,
-and shared CNAME matching between fresh and cached detection. v2.25 made MCP DNS
-collection work without setup by defaulting to encrypted Cloudflare
-DNS-over-HTTPS, with saved settings and `RECON_DNS_VIEW=none` as overrides.
+See [the changelog](CHANGELOG.md) for later milestones and the
+[Linux interface qualification](docs/interface-qualification-2026-10-20.md)
+for the desktop acceptance checks. Python 3.15.2 is the pinned local and
+container interpreter. CI tests 3.11 through 3.15 and includes a free-threaded
+probe. Jobs that sync the project use `uv sync --locked` with `UV_LOCKED`.
 
 `main` is the single integration and release branch. Short-lived implementation
 and release-preparation branches merge through required checks and are deleted
@@ -387,6 +175,8 @@ silent-failure, and contract-preserving fixes.
 | v2.19 | Shipped | Catalog and operator assurance, reproducible builds, and reviewed release preparation |
 | v2.20 | Shipped | Installation and update recovery, accessible prose, and the native Omarchy panel |
 | v2.21 | Shipped; maintenance continues | Collection truth, the Python 3.15 toolchain, and the interface rules from the October issue sweep |
+| v2.22 through v2.26 | Shipped | Collection isolation, catalog tooling, typing, operator fixes and the encrypted DNS view |
+| v2.27 | Shipped, maintenance continues | Registry publication, catalog reviews, evidence sensitivity and offline artifact integrity |
 | v3.0, conditional | Not scheduled | Exists only if a genuine claim or observation contract change cannot remain additive; otherwise v2 remains current |
 
 The fusion omitted-choice change is claim-neutral compatibility debt. The

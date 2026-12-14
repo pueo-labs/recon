@@ -90,7 +90,10 @@ The replay record includes both recorded and current interpretation contexts.
 catalog, or model does not match the one recorded in the capsule. It does not
 mean that either interpretation is correct or incorrect.
 
-An explicit `--as-of` changes the time-evaluation context only. Capsule schema
+Omit `--as-of` to use the recorded time. Supply an ISO 8601 timestamp with
+a timezone to change the time-evaluation context only. An empty value is a
+validation error. The same rules apply to `--before-as-of` and `--after-as-of`
+in comparisons. Capsule schema
 v1 emits an empty `freshness_changes` array because recon has not assigned one
 universal freshness rule to heterogeneous public metadata. A later stable claim
 family may add concrete freshness transitions when it has an absolute,
@@ -108,7 +111,7 @@ The result has four independent sections:
 | Section | Meaning |
 |---|---|
 | `observation` | Retained normalized facts changed under comparable source opportunities. Every confirmed fact names its source role and endpoint observation window. |
-| `collection_regime` | Options, vantage, cache provenance, or source opportunity state changed. |
+| `collection_regime` | Options, vantage, cache provenance, source state, degradation markers or attempted instance count changed. |
 | `time_evaluation` | The explicit evaluation `as_of` changed. This is not new public evidence. |
 | `interpretation` | The recon version, normalizer, catalog, model, or same-facts rendered result changed. |
 
@@ -122,12 +125,30 @@ probes do not become `observed_empty` results or contribute to a role's
 instance count. If a role was attempted in only one capsule, comparison
 withholds its observation changes and records the collection-regime change.
 
+The same rule applies when the number of attempted instances differs. For
+example, if two instances contributed records to one role yesterday and only
+one ran today, a missing record may reflect the smaller collection. Look at
+`before.instance_count` and `after.instance_count` on the corresponding
+`source_opportunity:<role>` change. recon withholds that role even when both
+captures returned values. Other comparable roles still contribute changes.
+Equal counts alone cannot establish identical coverage.
+
+The terminal names up to five withheld roles and shows the two UTC evaluation
+times when they differ. Use `--json` for the full list. Zero additions and
+removals can coexist with withheld roles.
+
 The current role boundary follows the resolver's source results. It can be
 coarser than an individual DNS channel, so suppression may withhold a valid
 change rather than overstate one. A future channel-level capsule revision must
 remain backward compatible or use a new capsule schema version.
 
 ## Integrity, privacy, and retention
+
+The reader rejects duplicate JSON names within any object, including names
+that become identical after decoding escapes. A role marked `observed_empty`
+must have no retained facts. A role marked `observed_value` must have at
+least one. Neither state can carry degradation markers. These checks apply
+even when the digest matches.
 
 The content digest detects modification, but it is not a digital signature and
 does not authenticate who collected the data. If provenance across trust

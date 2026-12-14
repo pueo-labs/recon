@@ -29,10 +29,8 @@ tracked separately from product work.
 > for idle redraws, QML singleton resolution and accent-colored input selection.
 > Typecheck and release jobs run Node 26 with `check-latest`, tracking each new
 > 26.x release, including security releases and the LTS line from 2026-10-28.
-> Python 3.15.2 is the pinned local and container interpreter. It is the
-> current GA security release, published 2026-10-25. Older maintained versions
-> are compatibility targets, not the
-> development or release default.
+> Python 3.15.2 is the pinned local and container interpreter. Earlier
+> supported releases remain compatibility targets.
 > The [October review](maintenance-review-2026-10-08.md) records the dependency
 > refresh, synchronized build graph, current bug fixes and local security
 > boundaries. The changelog records its release batch. The current development lock uses pip 26.3
@@ -240,6 +238,11 @@ Completed maintenance waves through December 14:
 - December 14 covers [policy and graph sensitivity](evidence-sensitivity.md),
   DMARC testing and legacy percentage qualifiers in the panel, minimized
   parser warnings and the [Zendesk review](catalog-maintenance.md#december-14-reference-rechecks).
+- [Capsule comparisons](observation-capsules.md#compare) record unequal
+  attempted instance counts and withhold affected roles. File readers for
+  capsules and review bundles reject ambiguous JSON. The
+  [OpenSSF follow-up](https://github.com/pueo-labs/recon/issues/464) tracks
+  the unavailable public SAST result separately from hosted CI.
 
 Next waves:
 
@@ -904,21 +907,12 @@ check. `3218c8aa269c5b328ecd04e7a03167b08a1f60c0` carries the
 survey-include check. That check dates the LucidLink verification
 value, the Miro verification value, and the Qualtrics survey
 include, and it leaves five admitted rules undated.
-The catalog has 293 dated rules and 830 undated rules. Those passes
-ship in 2.27.3. Tag `v2.27.2` remains `071c4356`. 2.27.3 publishes
-the catalog date checks since that tag, the resolver warning, DKIM role
-labels, DMARC and MTA-STS comparison details, the doctor help correction,
-the lock-drift policy, and the hosted Ubuntu floor. Qualifying CI
-jobs install the project environment with `uv sync --locked` and
-`UV_LOCKED`. A dependency change that `uv.lock` does not contain
-fails those jobs and leaves the lock unchanged. Issue 399 is that
-policy. Hosted Ubuntu jobs stay on `ubuntu-latest`. actionlint
-v1.7.12 does not recognize `ubuntu-26.04`, and its configuration
-can only add self-hosted labels or ignore errors. GitHub moves that
-label to Ubuntu 26.04 through 2026-11-19, and the required CI lint
-job on 2026-11-17 already ran on that image. Issue 402 is that
-recorded floor. The next round uses a new
-question list and the rules that are still due. The 2026-10 documentation
+Those counts and dates describe the November review. The December 7
+review cleared the overdue dated rules. The December 14
+[reference pass](catalog-maintenance.md#december-14-reference-rechecks)
+rechecked two Zendesk rules. Use the current ledger and catalog to select
+the next batch. Qualifying CI jobs use `uv sync --locked` and `UV_LOCKED`.
+The 2026-10 documentation
 pass read the IANA DNS parameter update and left collection on the existing
 record types. Agent portability remains a separate maintainer track and does
 not appear here as a product milestone:
@@ -1064,10 +1058,10 @@ raw DNS observations, normalized facts and snapshots, per-source opportunity
 states, observation windows, a
 frozen evaluation `as_of`, cache and vantage metadata, collection options,
 software and normalizer versions, catalog and model digests, and a content
-digest. Compare public observations by applying one frozen normalizer to both
-raw capsules. Classify comparison results as observation, collection-regime,
-time-evaluation, or interpretation deltas. Store stable signal identifiers
-instead of reconstructing them from human-facing insight prose.
+digest. Comparison uses the retained facts and records normalizer differences
+in the interpretation section. It separates observation, collection-regime,
+time-evaluation and interpretation changes. Stable signal identifiers survive
+changes to the wording of insights.
 
 Shipped acceptance evidence:
 
@@ -1075,8 +1069,10 @@ Shipped acceptance evidence:
   degraded sources and withheld changes;
 - replaying the same capsule under the same version is deterministic apart from
   excluded render timestamps;
-- replaying one capsule under a different explicit `as_of` produces only a
-  time-evaluation delta and resulting freshness-state changes;
+- an explicit timezone-aware `as_of` changes the evaluation context only.
+  Version 1 assigns no freshness rule. An explicitly empty override is invalid.
+- different numbers of attempted instances for the same role count as a
+  collection change and withhold fact additions and removals for that role.
 - replaying the same facts under different catalog or model versions creates
   interpretation deltas only;
 - unavailable previous sources cannot create fact additions, unavailable
