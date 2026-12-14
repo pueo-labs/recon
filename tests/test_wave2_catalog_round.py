@@ -197,6 +197,104 @@ def _find_rule(slug: str, rule_type: str, pattern: str) -> DetectionRule:
             "https://knowledge.workspace.google.com/admin/domains/verify-your-domain-with-a-txt-record",
             "does not establish Google Workspace mail",
         ),
+        (
+            "linode-dns",
+            "ns",
+            "ns1.linode.com",
+            "https://techdocs.akamai.com/cloud-computing/docs/ns-records",
+            "does not establish compute hosting",
+        ),
+        (
+            "linode-dns",
+            "ns",
+            "ns2.linode.com",
+            "https://techdocs.akamai.com/cloud-computing/docs/ns-records",
+            "does not establish compute hosting",
+        ),
+        (
+            "linode-dns",
+            "ns",
+            "ns3.linode.com",
+            "https://techdocs.akamai.com/cloud-computing/docs/ns-records",
+            "does not establish compute hosting",
+        ),
+        (
+            "linode-dns",
+            "ns",
+            "ns4.linode.com",
+            "https://techdocs.akamai.com/cloud-computing/docs/ns-records",
+            "does not establish compute hosting",
+        ),
+        (
+            "linode-dns",
+            "ns",
+            "ns5.linode.com",
+            "https://techdocs.akamai.com/cloud-computing/docs/ns-records",
+            "does not establish compute hosting",
+        ),
+        (
+            "icloud-mail",
+            "spf",
+            "icloud.com",
+            "https://support.apple.com/en-us/102374",
+            "does not establish positive authorization",
+        ),
+        (
+            "render",
+            "cname_target",
+            "onrender.com",
+            "https://render.com/docs/configure-other-dns",
+            "does not establish active deployments",
+        ),
+        (
+            "azure-static-web-apps",
+            "cname",
+            "azurestaticapps.net",
+            "https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain",
+            "does not establish active site serving",
+        ),
+        (
+            "azure-static-web-apps",
+            "cname_target",
+            "azurestaticapps.net",
+            "https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain",
+            "does not establish active site serving",
+        ),
+        (
+            "azure-cdn",
+            "cname_target",
+            "azurefd.net",
+            "https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/how-to-add-custom-domain",
+            "does not establish active traffic proxying",
+        ),
+        (
+            "aaf",
+            "cname_target",
+            "aaf.edu.au",
+            "https://support.aaf.edu.au/support/solutions/articles/19000133800-on-premise-idp-migration-to-rapid-idp",
+            "not the namespace owner's complete identity stack",
+        ),
+        (
+            "aws-acm",
+            "caa",
+            "awstrust.com",
+            "https://docs.aws.amazon.com/acm/latest/userguide/setup.html",
+            "does not establish that a certificate was issued",
+        ),
+        (
+            "aws-acm",
+            "caa",
+            "amazonaws.com",
+            "https://docs.aws.amazon.com/acm/latest/userguide/setup.html",
+            "does not establish that a certificate was issued",
+        ),
+        (
+            "cloudflare",
+            "txt",
+            "^cloudflare_dashboard_sso=",
+            "https://developers.cloudflare.com/fundamentals/manage-members/dashboard-sso/",
+            "does not prove the connector remains enabled",
+        ),
     ],
 )
 def test_wave2_rules_carry_verified_first_party_provenance(
@@ -227,16 +325,20 @@ def test_new_slugs_registered_in_classify_tables() -> None:
     assert CATEGORY_BY_SLUG["cloudflare-tunnel"] == "Cloud"
     assert CATEGORY_BY_SLUG["digitalocean-dns"] == "Cloud"
     assert CATEGORY_BY_SLUG["hetzner-dns"] == "Cloud"
+    assert CATEGORY_BY_SLUG["linode-dns"] == "Cloud"
     assert CATEGORY_BY_SLUG["atproto"] == "Identity"
 
     assert CLOUD_VENDOR_BY_SLUG["cloudflare-tunnel"] == "Cloudflare"
     assert CLOUD_VENDOR_BY_SLUG["digitalocean-dns"] == "DigitalOcean"
     assert CLOUD_VENDOR_BY_SLUG["hetzner-dns"] == "Hetzner"
+    assert CLOUD_VENDOR_BY_SLUG["linode-dns"] == "Linode"
 
     assert CLOUD_SLUG_QUALIFIERS["digitalocean-dns"] == "DNS"
     assert CLOUD_SLUG_QUALIFIERS["hetzner-dns"] == "DNS"
+    assert CLOUD_SLUG_QUALIFIERS["linode-dns"] == "DNS"
     assert SLUG_DISPLAY_OVERRIDES["digitalocean-dns"] == "DigitalOcean"
     assert SLUG_DISPLAY_OVERRIDES["hetzner-dns"] == "Hetzner"
+    assert SLUG_DISPLAY_OVERRIDES["linode-dns"] == "Linode"
 
 
 @pytest.mark.asyncio
@@ -297,6 +399,11 @@ async def test_cloudflare_tunnel_cname_and_surface_target_boundaries(
         ("ns3.digitalocean.com", "digitalocean-dns"),
         ("ns4.digitalocean.com", None),
         ("ns1.digitalocean.com.evil.invalid", None),
+        ("ns1.linode.com", "linode-dns"),
+        ("NS3.LINODE.COM.", "linode-dns"),
+        ("ns5.linode.com", "linode-dns"),
+        ("ns6.linode.com", None),
+        ("ns1.linode.com.evil.invalid", None),
     ],
 )
 async def test_wave2_nameserver_rules_are_exact_and_label_bounded(
@@ -308,7 +415,7 @@ async def test_wave2_nameserver_rules_are_exact_and_label_bounded(
     ctx = dns_base.DetectionCtx()
     await dns_infra.detect_ns(ctx, "alpha.invalid")
     if expected_slug is None:
-        assert not ({"vercel", "hetzner-dns", "digitalocean-dns"} & ctx.slugs)
+        assert not ({"vercel", "hetzner-dns", "digitalocean-dns", "linode-dns"} & ctx.slugs)
     else:
         assert expected_slug in ctx.slugs
 
@@ -358,6 +465,10 @@ async def test_atproto_subdomain_txt_boundaries_and_wildcard_guard(
         ("v=spf1 include:SPF.MESSAGINGENGINE.COM -all", "fastmail"),
         ("v=spf1 include:spf.messagingengine.com.evil.invalid ~all", None),
         ("note mentioning spf.messagingengine.com without spf syntax", None),
+        ("v=spf1 include:icloud.com ~all", "icloud-mail"),
+        ("v=spf1 include:ICLOUD.COM -all", "icloud-mail"),
+        ("v=spf1 include:icloud.com.evil.invalid ~all", None),
+        ("note mentioning icloud.com without spf syntax", None),
     ],
 )
 async def test_protonmail_and_fastmail_spf_rules_are_label_bounded(
@@ -369,7 +480,7 @@ async def test_protonmail_and_fastmail_spf_rules_are_label_bounded(
     ctx = dns_base.DetectionCtx()
     await dns_email.detect_txt(ctx, "alpha.invalid")
     if expected_slug is None:
-        assert not ({"protonmail", "fastmail"} & ctx.slugs)
+        assert not ({"protonmail", "fastmail", "icloud-mail"} & ctx.slugs)
     else:
         assert expected_slug in ctx.slugs
 
@@ -429,6 +540,70 @@ def test_google_site_txt_prefix_anchored(txt_value: str, expected: bool) -> None
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [
+        ("orange-pond-0a04b7203.2.azurestaticapps.net", True),
+        ("SYNTHETIC-APP.AZURESTATICAPPS.NET.", True),
+        ("orange-pond.azurestaticapps.net.evil.invalid", False),
+        ("evilazurestaticapps.net", False),
+    ],
+)
+async def test_azure_static_web_apps_cname_and_surface_boundaries(
+    monkeypatch: pytest.MonkeyPatch,
+    target: str,
+    expected: bool,
+) -> None:
+    monkeypatch.setattr(
+        dns_base,
+        "safe_resolve",
+        _resolver({("www.alpha.invalid", "CNAME"): [target], ("alpha.invalid", "CNAME"): []}),
+    )
+    ctx = dns_base.DetectionCtx()
+    await dns_infra.detect_cname_infra(ctx, "alpha.invalid")
+    assert ("azure-static-web-apps" in ctx.slugs) is expected
+
+    rules = tuple(sorted(get_cname_target_rules(), key=lambda r: -len(r.pattern)))
+    app, infra = classify_chain([target], rules)
+    assert app is None
+    if expected:
+        assert infra is not None
+        assert infra.slug == "azure-static-web-apps"
+    else:
+        assert infra is None or infra.slug != "azure-static-web-apps"
+
+
+@pytest.mark.parametrize(
+    ("target", "expected_slug", "expected_tier"),
+    [
+        ("synthetic-svc.onrender.com", "render", "application"),
+        ("SYNTHETIC-SVC.ONRENDER.COM.", "render", "application"),
+        ("synthetic-svc.onrender.com.evil.invalid", None, None),
+        ("synth-edge.z01.azurefd.net", "azure-cdn", "infrastructure"),
+        ("synth-edge.z01.azurefd.net.evil.invalid", None, None),
+    ],
+)
+def test_render_and_azure_front_door_surface_boundaries(
+    target: str,
+    expected_slug: str | None,
+    expected_tier: str | None,
+) -> None:
+    rules = tuple(sorted(get_cname_target_rules(), key=lambda r: -len(r.pattern)))
+    app, infra = classify_chain([target], rules)
+    if expected_slug is None:
+        assert app is None
+        assert infra is None
+    elif expected_tier == "application":
+        assert app is not None
+        assert app.slug == expected_slug
+        assert infra is None
+    else:
+        assert app is None
+        assert infra is not None
+        assert infra.slug == expected_slug
+
+
+@pytest.mark.asyncio
 async def test_wave2_empty_and_degraded_sources_give_no_vendor_credit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -458,12 +633,17 @@ async def test_wave2_empty_and_degraded_sources_give_no_vendor_credit(
         "cloudflare-tunnel",
         "hetzner-dns",
         "digitalocean-dns",
+        "linode-dns",
         "atproto",
         "protonmail",
         "fastmail",
+        "icloud-mail",
         "postmark",
         "github-pages",
         "google-site",
+        "render",
+        "azure-static-web-apps",
+        "azure-cdn",
     }
     assert not (wave2_slugs & ctx.slugs)
     assert "dns:ns" in ctx.degraded_sources

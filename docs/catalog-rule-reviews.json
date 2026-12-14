@@ -2352,6 +2352,202 @@
       "reviewed_on": "2026-12-14",
       "source_checked_on": "2026-12-14",
       "reason": "First-party documentation checked 2026-12-14: https://knowledge.workspace.google.com/admin/domains/verify-your-domain-with-a-txt-record. Updated canonical reference URL and hedged description so the TXT prefix observes an administrative verification token only without claiming completed verification or Google product adoption."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "icloud-mail",
+        "detection_type": "spf",
+        "pattern": "icloud.com"
+      },
+      "before": null,
+      "after": "8b65b49c80c65276ddf0afa918b1f1cb7b919f88c8297e7fb91704d625519e14",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://support.apple.com/en-us/102374. Adds Apple iCloud Mail's documented include:icloud.com custom-domain SPF reference only; does not establish positive authorization, active sending, or sole mail provider."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-acm",
+        "detection_type": "caa",
+        "pattern": "amazonaws.com"
+      },
+      "before": "aacc58d2a695656f48f2c36d8e36ae4f5cfb82ecfca095ee8b30f6f83dd552a9",
+      "after": "5c2175f0a341bc3a42bdcfaaa19575dfbb1d2e6a882b062f296c4f0ae2f811ec",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation re-checked 2026-12-14: https://docs.aws.amazon.com/acm/latest/userguide/setup.html. AWS Certificate Manager continues to document amazonaws.com as an accepted CAA issuer identifier; authorization does not establish certificate issuance."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-acm",
+        "detection_type": "caa",
+        "pattern": "awstrust.com"
+      },
+      "before": "cbf46f267e99deba0cde111f625ceaebe001284c1417923048857a1fc07845c5",
+      "after": "5ea7a2ae167cd9f833d72cb3665d0cba0407213da24188896b33ff12841ff4b5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation re-checked 2026-12-14: https://docs.aws.amazon.com/acm/latest/userguide/setup.html. AWS Certificate Manager continues to document awstrust.com as an accepted CAA issuer identifier; authorization does not establish certificate issuance."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "azure-static-web-apps",
+        "detection_type": "cname",
+        "pattern": "azurestaticapps.net"
+      },
+      "before": null,
+      "after": "68ec8d292f43d3a59669b331b6732dab516516c71e7549893070a796f948c5af",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain. Adds apex/www CNAME suffix azurestaticapps.net observing DNS routing only; does not establish active site serving, TLS status, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "cloudflare",
+        "detection_type": "txt",
+        "pattern": "^cloudflare_dashboard_sso="
+      },
+      "before": "50fec776122cb58ac2a01ec19db77b688d9761bbbfc01032ce59ce28a6deb055",
+      "after": "1c8ed627a15747f9e33fc23b496f1c778023313818f8b7e56f210e03e284ab42",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation re-checked 2026-12-14: https://developers.cloudflare.com/fundamentals/manage-members/dashboard-sso/. Cloudflare Dashboard SSO continues to document the cloudflare_dashboard_sso= TXT verification prefix; token publication does not establish an active connector."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "linode-dns",
+        "detection_type": "ns",
+        "pattern": "ns1.linode.com"
+      },
+      "before": null,
+      "after": "7dab9d2bf72b84bfd0730c66d01217de6856348203177ab1ef2dd5fe6d8f699e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://techdocs.akamai.com/cloud-computing/docs/ns-records. Observes authoritative NS delegation to ns1.linode.com only; does not establish compute hosting, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "linode-dns",
+        "detection_type": "ns",
+        "pattern": "ns2.linode.com"
+      },
+      "before": null,
+      "after": "dcf87aed53cc3c540fc7d3820c4ff2a8a7ea6eff2f1a79179c037f307adce856",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://techdocs.akamai.com/cloud-computing/docs/ns-records. Observes authoritative NS delegation to ns2.linode.com only; does not establish compute hosting, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "linode-dns",
+        "detection_type": "ns",
+        "pattern": "ns3.linode.com"
+      },
+      "before": null,
+      "after": "954e6896d96b7fc88958fdf74ca9e52ab9dc34474558c85d61ab6a1f236f0ac0",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://techdocs.akamai.com/cloud-computing/docs/ns-records. Observes authoritative NS delegation to ns3.linode.com only; does not establish compute hosting, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "linode-dns",
+        "detection_type": "ns",
+        "pattern": "ns4.linode.com"
+      },
+      "before": null,
+      "after": "96e2ecfcd076e53fda37ce33e3c0aa79a6a24ef0d50ca59d70aea932da2f34b8",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://techdocs.akamai.com/cloud-computing/docs/ns-records. Observes authoritative NS delegation to ns4.linode.com only; does not establish compute hosting, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "linode-dns",
+        "detection_type": "ns",
+        "pattern": "ns5.linode.com"
+      },
+      "before": null,
+      "after": "e3ce1f910c1c793f32e2c272d8712c7214ac30c405143994a9537fd46e1aa825",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://techdocs.akamai.com/cloud-computing/docs/ns-records. Observes authoritative NS delegation to ns5.linode.com only; does not establish compute hosting, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "aaf",
+        "detection_type": "cname_target",
+        "pattern": "aaf.edu.au"
+      },
+      "before": "3300124b3bc0837afd60893bd13ac28ecf71eaf393117aff0a47e02b1eec9d74",
+      "after": "cb68293c0d9b1af5fb1adca9560e3749907873b896f85f32603a58b4c101b6db",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation re-checked 2026-12-14: https://support.aaf.edu.au/support/solutions/articles/19000133800-on-premise-idp-migration-to-rapid-idp. AAF Rapid IdP migration guide continues to document customer CNAME targets under aaf.edu.au."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "azure-cdn",
+        "detection_type": "cname_target",
+        "pattern": "azurefd.net"
+      },
+      "before": "a094daae4cc6235a9b84ed5158d35e907395ee6d2b8caaa9211f47a0e6d49267",
+      "after": "c6b3f78f03871949f9272b5320c1c2499c25900e3519635ed0948eb652207a48",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/how-to-add-custom-domain. Updated reference to Azure Front Door custom-domain guide and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "azure-static-web-apps",
+        "detection_type": "cname_target",
+        "pattern": "azurestaticapps.net"
+      },
+      "before": "abe30bed318e780e6aecd99b7b540f4397cdb0a8d64a6f8921ca99492f53c332",
+      "after": "118863b0e41cfc0b6b8398344567bb48c000537c9fde3db09057f61bb127e8b8",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain. Verified azurestaticapps.net CNAME target and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "render",
+        "detection_type": "cname_target",
+        "pattern": "onrender.com"
+      },
+      "before": null,
+      "after": "6e920f402942291ff1ee704995cfb5fc9df3e548bdf5ede395d2cf6b5c94899c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://render.com/docs/configure-other-dns. Adds Render's documented onrender.com subdomain CNAME target observing DNS routing on the queried related host only; does not establish active deployments or account ownership."
     }
   ]
 }

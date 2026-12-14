@@ -848,6 +848,16 @@ fingerprints:
       This observes an MX host under `icloud.com`. It does not
       prove that mail is delivered or that iCloud Mail is the
       only exchanger.
+  - type: spf
+    pattern: icloud.com
+    reference: https://support.apple.com/en-us/102374
+    verified: '2026-12-14'
+    description: >-
+      SPF policy reference matching Apple iCloud Mail's documented
+      `include:icloud.com` custom-domain sender-policy mechanism.
+      Observes the published SPF reference only; does not establish
+      positive authorization, active sending, or that iCloud Mail
+      is the sole mail provider.
 - name: Iberlayer Mailguard
   slug: iberlayer
   category: Email

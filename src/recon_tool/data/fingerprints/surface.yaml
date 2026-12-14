@@ -2825,13 +2825,14 @@ fingerprints:
       domain delegates to an Azure CDN profile.
   - type: cname_target
     pattern: azurefd.net
-    reference: https://learn.microsoft.com/en-us/azure/cdn/cdn-map-content-to-custom-domain
+    reference: https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/how-to-add-custom-domain
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into azurefd.net (Azure Front Door
-      global-edge endpoint). Indicates the domain proxies
-      through Azure Front Door, Microsoft's global load
-      balancer and edge-acceleration product.
+      Subdomain CNAME target terminating in Azure Front Door's documented
+      `azurefd.net` endpoint suffix. Observes DNS routing on the queried
+      related host only; does not establish active traffic proxying, WAF
+      policy, or account ownership.
 
 - name: Azure Traffic Manager
   slug: azure-tm
@@ -3608,8 +3609,13 @@ fingerprints:
   - type: cname_target
     pattern: azurestaticapps.net
     tier: infrastructure
-    description: Azure Static Web Apps custom-domain target; SWA-hosted sites CNAME to ``<random>.<region>.azurestaticapps.net``.
-    reference: https://learn.microsoft.com/azure/static-web-apps/custom-domain
+    reference: https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain
+    verified: '2026-12-14'
+    description: >-
+      Subdomain CNAME target terminating in Azure Static Web Apps' documented
+      `azurestaticapps.net` endpoint suffix. Observes DNS routing on the queried
+      related host only; does not establish active site serving, TLS status,
+      or account ownership.
 
 - name: Azure Container Apps
   slug: azure-container-apps
@@ -5196,7 +5202,7 @@ fingerprints:
   - type: cname_target
     pattern: aaf.edu.au
     reference: https://support.aaf.edu.au/support/solutions/articles/19000133800-on-premise-idp-migration-to-rapid-idp
-    verified: 2026-07-16
+    verified: '2026-12-14'
     tier: application
     description: >-
       Subdomain CNAME terminating in the Australian Access Federation's
@@ -5585,3 +5591,19 @@ fingerprints:
       hostname on a related host. Observes tunnel-shaped DNS routing only;
       does not establish an active connector, origin reachability, Zero Trust
       access policy, or account ownership.
+
+- name: Render
+  slug: render
+  category: DevTools & Infrastructure
+  confidence: high
+  detections:
+  - type: cname_target
+    pattern: onrender.com
+    tier: application
+    reference: https://render.com/docs/configure-other-dns
+    verified: '2026-12-14'
+    description: >-
+      Subdomain CNAME target terminating in Render's documented `onrender.com`
+      service hostname suffix. Observes DNS routing on the queried related
+      host only; does not establish active deployments, completed domain
+      verification, or account ownership.
