@@ -4,7 +4,8 @@ recon runs as a local stdio MCP server so MCP-compatible AI tools can call it
 directly, with no API keys and no glue code. The default `pip install recon-tool`
 includes the MCP server.
 
-Works with Claude Desktop, Cursor, VS Code + Copilot, ChatGPT, Codex, Gemini CLI, or any other
+Works with Claude Desktop, Claude Code, Cursor, VS Code + Copilot, Windsurf,
+Kiro, ChatGPT, Codex, Gemini CLI, or any other
 [MCP client](https://modelcontextprotocol.io/).
 
 > [!WARNING]

@@ -196,9 +196,34 @@ the original witnesses when evaluating a projection.
   This gives an exact two-signal check without fitting new parameters.
 - **Graphs.** The [hyperedge percolation study](https://www.nature.com/articles/s41598-025-19974-9)
   and [Li, Schaub and Peel's 2026 preprint](https://arxiv.org/abs/2601.10502)
-  examine representation and group-size effects. Neither evaluates this
-  certificate graph. The local comparison measures the effect of deleting
-  one witness while holding the optimizer fixed.
+  examine representation and group-size effects. Foundational modularity work
+  establishes why recon treats its projected Louvain CT clustering as a bounded
+  diagnostic rather than significant community discovery:
+  [Barber (2007)](https://doi.org/10.1103/PhysRevE.76.066102) formulates
+  bipartite modularity directly on two-mode graphs,
+  [Traag, Waltman and van Eck (2019)](https://doi.org/10.1038/s41598-019-41695-z)
+  show that Louvain can yield disconnected communities and introduce Leiden,
+  and [Chodrow, Veldt and Benson (2021)](https://doi.org/10.1126/sciadv.abh1303)
+  contrast degree-corrected hypergraph blockmodels and hypergraph modularity
+  against pairwise clique expansion. Neither study evaluates this certificate
+  graph; the local comparison measures the effect of deleting one witness while
+  holding the optimizer fixed.
+- **Imprecise probability and epistemic uncertainty.**
+  [Frohlich and Williamson (2024)](https://arxiv.org/abs/2410.23001) show that
+  proper scoring rules and calibration diverge for credal sets, and
+  [Hofman, Sale and Hullermeier (2024)](https://arxiv.org/abs/2404.12215)
+  decompose aleatoric and epistemic uncertainty under proper scoring rules for
+  credal sets and second-order distributions. Both reinforce why recon reports
+  exact finite credal and Frechet sensitivity bounds separately from its
+  hand-constructed Beta display band instead of claiming the band represents
+  calibrated epistemic uncertainty.
+- **Stale DNS verification residue.**
+  [Thottungal Valapu et al. (2026)](https://arxiv.org/abs/2605.06880)
+  empirically document how DNS TXT verification records outlive domain transfers
+  and abandoned third-party integrations ("zombie" integrations). That finding
+  backs recon's rule boundary: verification TXT prefixes observe published
+  administrative tokens only, never active SaaS use, completed verification, or
+  role-bearing identity evidence.
 
 ## Pointers
 

@@ -250,7 +250,8 @@ ceiling from a complete nine-component ledger. Each component retains its
 generator, basis state, typed predicates, observation scope, point weight, and
 supporting record evidence. Comparisons carry one ledger per namespace;
 simulation-only changes use a distinct hypothetical state. Static guidance
-families and per-query observation timestamps remain open work.
+families are complete across all 29 audited claim families; per-query
+observation timestamps remain open work.
 
 Use `recon alpha.invalid --explain-dag` for the separate Bayesian
 evidence-to-network renderer in text, DOT, or Mermaid form. That diagnostic does

@@ -336,7 +336,10 @@ Best practices:
   recently cached result. `recon delta <domain>` is the supported run-over-run
   output diff. It suppresses additions when the previous endpoint was degraded,
   removals when the current endpoint was degraded, and dependent scalar changes
-  unless both required observation opportunities existed. It cannot yet
-  separate public-fact changes from catalog, model, version, normalizer,
-  evaluation-time, option, cache, or vantage changes. Continuous monitoring
-  needs a separate retention contract.
+  unless both required observation opportunities existed. Legacy `recon delta`
+  cannot separate public-fact changes from catalog, model, version, normalizer,
+  evaluation-time, option, cache, or vantage changes. For offline comparisons
+  that separate observation changes from collection-regime, evaluation-time, and
+  interpretation changes without altering legacy `recon delta`, use
+  `recon capsule compare` ([observation-capsules.md](observation-capsules.md#compare)).
+  Continuous monitoring needs a separate retention contract.

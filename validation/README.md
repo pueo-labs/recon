@@ -86,6 +86,12 @@ Committed (generic tooling, no company names):
 - `reproduce_paper_numbers.py`: one-command public reproduction bundle for the
   paper's no-private-data numbers. It runs existing synthetic/proof harnesses and
   writes local artifacts under `validation/local/`.
+- `policy_sensitivity.py`, `identity_sensitivity.py`, `ct_projection.py`, and
+  `ct_abstention.py`: exact finite offline audits for email-policy parameter and
+  Frechet dependence sensitivity, coupled four-node identity credal and
+  shared-response Frechet bounds, and synthetic CT graph projection and
+  abstention checks (documented in
+  [`docs/evidence-sensitivity.md`](../docs/evidence-sensitivity.md)).
 - `corpus-example.txt`: numbered `.invalid` scenarios showing the format
   without implying a company or querying a live namespace.
 
