@@ -271,65 +271,26 @@ rule undated. The CNAME establishes a route only. Positive, lookalike,
 empty-source and provenance checks are in
 [the Zendesk tests](../tests/test_zendesk_fingerprints.py). Matching is unchanged.
 
+Two follow-up first-party documentation rounds on 2026-12-14 added 25 verified
+rules (new slugs `cloudflare-tunnel`, `hetzner-dns`, `digitalocean-dns`,
+`linode-dns`, and `atproto`, plus multi-path rules for `vercel`, `protonmail`,
+`fastmail`, `icloud-mail`, `render`, and `azure-static-web-apps`), narrowed
+Postmark `dmarc_rua` from `postmarkapp.com` to `inbound.postmarkapp.com`,
+hedged `github-pages`, `google-site`, `azure-static-web-apps`, and `azure-cdn`
+(`azurefd.net`), and refreshed July 2026 rules (`aaf`, `aws-acm`, and
+`cloudflare` Dashboard SSO). Every rule carries a live-checked first-party
+reference, semantic review disposition in
+[catalog-rule-reviews.json](catalog-rule-reviews.json), and synthetic positive,
+lookalike, and sparse-source tests in
+[the Wave 2 catalog tests](../tests/test_wave2_catalog_round.py).
+
 ## Monthly due work and review receipts
 
-The versioned [public ledger](catalog-freshness-ledger.json) starts with the
-eight documented additions checked on 2026-10-23. Later rows record the
-2026-10-28 checks, including a later CRM pass the same day, and the
-2026-10-29 marketing reference check, and the 2026-10-30 Salesforce and
-advertising reference check, and the 2026-11-02 CRM and advertising
-reference check, a later 2026-11-02 data and analytics reference
-check, and a later 2026-11-02 data, analytics, and infrastructure
-reference check, and the 2026-11-16 email and cloud reference check,
-and a later 2026-11-16 email reporting reference check,
-and a later 2026-11-16 email, DNS, and event reference check,
-and a later 2026-11-16 DNS and email reference check,
-and a later 2026-11-16 DMARC reporting and DNS reference check,
-and a later 2026-11-16 DNS provider reference check,
-and a later 2026-11-16 email and DNS reference check,
-and a later 2026-11-16 nameserver and mail reference check,
-and a later 2026-11-16 nameserver, mail, and reporting reference
-check, and a later 2026-11-16 mail, SPF, and custom-DNS reference
-check, and a later 2026-11-16 mail and verification reference check,
-and a later 2026-11-16 mail exchanger and reporting reference check,
-and a later 2026-11-16 CloudHub and mail exchanger reference check,
-and a later 2026-11-16 nameserver and sender-policy reference check,
-and a later 2026-11-16 portal verification and mail routing
-reference check, and a later 2026-11-16 SPF, reporting, and
-support-domain reference check, and a later 2026-11-16 mail
-exchanger, SPF, and site-validation reference check, and a later
-2026-11-16 SPF include and mail-exchanger reference check, and a later
-2026-11-16 nameserver, SPF, and CNAME reference check, and a later
-2026-11-16 verification prefix and reporting reference check, and a
-later 2026-11-16 sender include and aggregate reporting reference
-check, and a later 2026-11-16 verification prefix, SPF include, and
-TLS reporting reference check, and a later 2026-11-16 reporting
-mailbox, verification prefix, mail exchanger, and nameserver
-reference check, and a later 2026-11-16 certificate issuer,
-distribution suffix, environment name, and load balancer hostname
-reference check, and a later 2026-11-16 nameserver label,
-website infix, REST suffix, and edge hostname
-reference check, and a later 2026-11-16 endpoint suffix,
-routing suffix, token prefix, and issuer host
-reference check, and a later 2026-11-16 nameserver suffix,
-edge hostname, edge pattern, and publication hostname
-reference check, and a later 2026-11-17 verification owner,
-verification value, and issuer host
-reference check, and a later 2026-11-17 image suffix,
-edge suffix, and issuer host
-reference check, and a later 2026-11-17 traffic edge
-hostname
-reference check, and a later 2026-11-17 store suffix,
-site suffix, and issuer host
-reference check, and a later 2026-11-17 SSO verification
-value and nameserver label
-reference check, and a later 2026-11-17 pointing label,
-legacy label, and verification value
-reference check, and a later 2026-11-17 community
-CNAME label
-reference check, and a later 2026-11-17 mail
-include and verification value
-reference check.
+The versioned [public ledger](catalog-freshness-ledger.json) records each
+dated monthly review batch from 2026-10-23 through 2026-11-17 across CRM,
+marketing, analytics, email, DNS, CDN, cloud, CAA, and verification families,
+and [catalog-rule-reviews.json](catalog-rule-reviews.json) records every exact
+before/after rule disposition through 2026-12-14.
 It is a bounded
 review record, not a claim that every rule was reviewed that month. Private monthly receipts
 bind due rules to their exact claim/catalog digest, prior/new reference, actual

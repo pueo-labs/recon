@@ -44,17 +44,22 @@ evidence can support. Keep unresolved questions visible. The
 [worked sensitivity examples](docs/evidence-sensitivity.md) explain why
 the model and graph defaults stay unchanged.
 
-The December 14 work covers DMARC qualifiers, the [Zendesk reference
-review](docs/catalog-maintenance.md#december-14-reference-rechecks) and
-[offline artifact checks](docs/observation-capsules.md#compare). Check
-the [changelog](CHANGELOG.md) for version boundaries. The
-[v2.27.11 release](https://github.com/pueo-labs/recon/releases/tag/v2.27.11)
+The December 14 waves cover DMARC qualifiers, the [Zendesk and December 14
+verified catalog rounds](docs/catalog-maintenance.md#december-14-reference-rechecks)
+(881 entries, 1,147 detections, 324 dated), [offline artifact
+checks](docs/observation-capsules.md#compare), pure-Python prefix-indexed TXT
+matching and summary-mode render skipping ([performance
+checkpoint](docs/performance.md#december-14-2026-python-3152-characterization-and-prefix-indexed-matcher-checkpoint)),
+and the [coupled identity-subgraph sensitivity audit](docs/evidence-sensitivity.md#coupled-identity-subgraph-under-parameter-and-shared-response-uncertainty).
+Check the [changelog](CHANGELOG.md) for version boundaries. The
+[v2.27.12 release](https://github.com/pueo-labs/recon/releases/tag/v2.27.12)
 passed hosted CI and artifact verification. The public Scorecard service
-could not evaluate SAST on that revision. Follow
-[#464](https://github.com/pueo-labs/recon/issues/464) without lowering
+could not evaluate SAST on recent revisions (upstream `ossf/scorecard#5382`).
+Follow [#464](https://github.com/pueo-labs/recon/issues/464) without lowering
 the required score.
 
-1. Review the December 16 catalog queue using the
+1. Review the remaining December 16 catalog queue (`cdn77`, `classy`, `clerk`,
+   `ngrok`, `salesforce`) using the
    [maintenance procedure](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts).
    Keep private inputs local and publish only supported patterns and fixtures.
 2. Run the [first-time reader exercise](docs/roadmap.md#measure-the-first-evidence-handoff)

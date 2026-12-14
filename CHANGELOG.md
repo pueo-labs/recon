@@ -26,6 +26,53 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.28.0] - 2026-12-14
+
+### Added
+
+- Add pure-Python prefix-indexed TXT fingerprint matching
+  (`src/recon_tool/fingerprint_index.py`) partitioning immutable TXT pattern
+  tuples into anchored ASCII prefix buckets, plain ASCII substrings, and
+  fallback regexes with exact `re.IGNORECASE` Unicode fallback and cache
+  invalidation on catalog reload or ephemeral mutation.
+- Add two rounds of first-party live-verified DNS fingerprints:
+  Cloudflare Tunnel (`cname` and `cname_target` `<UUID>.cfargotunnel.com`),
+  Hetzner DNS (6 NS hosts), DigitalOcean DNS (3 NS hosts), Linode DNS
+  (5 NS hosts), and AT Protocol handle (`_atproto` `subdomain_txt`), plus
+  multi-path rules for Vercel (`ns1`/`ns2.vercel-dns.com`), Proton Mail
+  (`_spf.protonmail.ch`), Fastmail (`spf.messagingengine.com`), Apple iCloud
+  Mail (`spf: icloud.com`), Render (`cname_target: onrender.com`), and Azure
+  Static Web Apps (apex/www `cname: azurestaticapps.net`).
+- Add exact offline sensitivity audit (`validation/identity_sensitivity.py`)
+  for the coupled four-node identity subgraph (`m365_tenant`,
+  `google_workspace_tenant`, `federated_identity`, `okta_idp`), verifying
+  16-state exact joint parity against variable elimination, +/-20% normalized
+  CPT and likelihood credal bounds via vertex enumeration, and Frechet
+  shared-response coupling bounds.
+
+### Changed
+
+- Skip constructing discarded per-domain Rich panel and JSON renderings in
+  summary-only `recon batch --summary` runs (when `--ecosystem` is off).
+- Narrow Postmark `dmarc_rua` from broad `postmarkapp.com` to the documented
+  `inbound.postmarkapp.com` reporting host; verify and hedge `github-pages`,
+  `google-site`, `azure-static-web-apps`, and `azure-cdn` (`azurefd.net`)
+  rules; and refresh July 2026 rules (`aaf`, `aws-acm`, and `cloudflare`
+  Dashboard SSO). Catalog now holds 881 entries, 703 unique slugs, 1,147
+  detections, and 324 dated rules (28.2%).
+- Re-characterize local compute on CPython 3.15.2 in `docs/performance.md`
+  (1,000 TXT values x 303 rules at 7.00 ms median, 2.9 KiB peak), expand
+  `docs/evidence-sensitivity.md` and `docs/related-work.md` with coupled
+  identity bounds and verified 2007-2026 literature references, and sync
+  documentation across `docs/paper-draft.md`, `docs/catalog-strategy.md`,
+  `docs/catalog-maintenance.md`, `docs/engineering-refinement-plan.md`,
+  `docs/how-it-works.md`, `docs/weak-areas.md`, `docs/limitations.md`,
+  `docs/mcp.md`, and `ROADMAP.md`.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.27.12] - 2026-12-14
 
 Capsule comparisons now report a change in the number of attempts for a

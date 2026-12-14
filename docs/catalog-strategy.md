@@ -1,7 +1,7 @@
 # Catalog Growth and Quality Strategy
 
 Status: measurement-first maintenance plan
-Review date: 2026-09-05 UTC
+Review date: 2026-12-14 UTC
 
 This document is the plan for growing and maintaining the fingerprint catalog
 (`src/recon_tool/data/fingerprints/*.yaml`) so coverage, precision, and
@@ -232,13 +232,16 @@ python -m validation.audit_fingerprints --freshness
 ```
 
 It defaults to the canonical built-in catalog and reports verified-date
-coverage and detections older than a staleness threshold. As of 2026-09-05 the
-catalog had 162 dated detections of 1,109 (14.6 percent), after the
+coverage and detections older than a staleness threshold. Historical checkpoints
+recorded 162 dated detections of 1,109 (14.6 percent) on 2026-09-05 after the
 [claim and retirement review](../validation/2026-09-05-catalog-claim-review.md)
-and the [documented CNAME round](../validation/2026-09-05-documented-cname-review.md).
-As of 2026-09-08 it has 166 dated detections of 1,113 (14.9 percent) after
+and the [documented CNAME round](../validation/2026-09-05-documented-cname-review.md),
+and 166 dated detections of 1,113 (14.9 percent) on 2026-09-08 after
 adding documented Tailscale, PostHog, and Resend rules
 ([review](../validation/2026-09-08-documented-fingerprint-review.md)).
+As of 2026-12-14, the catalog holds 324 dated detections of 1,147 (28.2 percent)
+across 881 entries and 703 unique slugs after the October through December
+first-party documentation passes and December 14 verified catalog rounds.
 An explicit `--effective-catalog` audit includes local additions and is not a
 canonical baseline. The diff-aware `scripts/check_fingerprint_freshness.py`
 gate permits the legacy undated backlog but requires every new detection to
@@ -471,10 +474,11 @@ already holds at the end of a normal lookup.
 | Certificate transparency | Disabled in the 2026-07-17 round | Chain discovery ran on the common-subdomain probe alone. CT is where the existing `cname_target` rules came from. |
 
 These are ranked deliberately. The first three add an evidence path to slugs
-that already exist, which is worth more than a new vendor: 569 of 679 slugs
-define exactly one detection type, so no amount of new single-path vendors
-improves the share of claims that can be corroborated. See
-[the 2026-07-25 base-rate memo](../validation/2026-07-25-pattern-base-rates.md).
+that already exist, which is worth more than a new vendor: 579 of 703 slugs
+(82.4 percent) define exactly one detection type as of 2026-12-14 (compared
+with 569 of 679 in [the 2026-07-25 base-rate memo](../validation/2026-07-25-pattern-base-rates.md)),
+so no amount of new single-path vendors improves the share of claims that can
+be corroborated.
 
 ## 5c. Inverting the discovery direction
 

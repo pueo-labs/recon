@@ -1,7 +1,7 @@
 # Performance
 
 Status: measured local-compute characterization, not a service-level objective
-Review date: 2026-07-14
+Review date: 2026-12-14
 
 recon is a passive, concurrent DNS and HTTP-endpoint client. A default lookup
 is usually dominated by CT provider time and the slowest identity-discovery
@@ -157,6 +157,49 @@ entry, detection, and repeated-slug order, and emits canonical UTF-8 JSON with
 sorted object keys and one LF terminator. Local, CI, and release gates reject
 any byte drift. Custom and process-scoped ephemeral fingerprints still use the existing
 runtime validation and lifecycle paths.
+
+## December 14, 2026 Python 3.15.2 characterization and prefix-indexed matcher checkpoint
+
+The v2.28.0 local-compute pass applies two pure-Python optimizations without
+changing public CLI, JSON, MCP, cache, or evidence contracts:
+
+- `src/recon_tool/fingerprint_index.py` builds a bounded, thread-safe
+  `TxtPatternIndex` that partitions immutable TXT pattern tuples into anchored
+  ASCII 1-char and 2-char prefix buckets, plain ASCII substrings, and fallback
+  regexes, while preserving exact `re.IGNORECASE` semantics (including full
+  Unicode fallback for non-ASCII inputs) and clearing on catalog reload or
+  ephemeral mutation.
+- `recon batch --summary` (without `--ecosystem`) skips constructing discarded
+  per-domain Rich panel and JSON renderings while keeping summary counts and
+  degraded-source accounting intact.
+
+Clean-commit diagnostic measurements on Windows 11, CPython 3.15.2, AMD Ryzen
+9 5950X, commit `e356ab5f` (`working_tree_dirty: false`, nine repetitions after
+one warm-up via `uv run python scripts/characterize_performance.py --repetitions 9`):
+
+| Local operation | Synthetic shape | Median | Python peak |
+|---|---:|---:|---:|
+| Fingerprint catalog load (generated JSON) | 881 entries, cold | 91.7 ms | 2.1 MiB |
+| Fingerprint catalog load (split YAML ref.) | 881 entries, cold | 480.6 ms | 6.7 MiB |
+| TXT fingerprint matching | 100 values x 303 rules | 0.77 ms | 2.9 KiB |
+| TXT fingerprint matching | 1,000 values x 303 rules | 7.00 ms | 2.9 KiB |
+| Bayesian inference | 1 domain, shipped 9-node network | 15.3 ms | 96.1 KiB |
+| Bayesian inference | 100 sequential domains | 1,398.9 ms | 456.4 KiB |
+| Batch fusion snapshot | 25 domains, 1 config load | 412.5 ms | 333.4 KiB |
+| CT graph | 50 nodes, 10 exact fixture entries | 45.3 ms | 356.5 KiB |
+| CT graph | 200 nodes, 40 exact fixture entries | 179.3 ms | 1.2 MiB |
+| CT graph | 1,000 repeated 60-SAN hyperedges | 273.9 ms | 2.8 MiB |
+| CT graph | 1,000 x 20 dense fixture, 200-host pool | 1,112.0 ms | 5.8 MiB |
+| Panel rendering | 1,000 synthetic services | 38.7 ms | 994.8 KiB |
+
+Compared with the July 12, 2026 compiled-regex checkpoint (115 ms median, 91 KiB
+peak for 1,000 TXT values) and pre-v2.5.1 (348 ms), prefix-indexed pure-Python
+TXT matching drops to 7.00 ms median and 2.9 KiB peak while preserving exact
+differential parity across the built-in catalog and non-ASCII edge cases. Under
+[ADR-0010](adr/0010-evidence-gated-native-acceleration.md), these figures confirm
+that a Rust or native extension is not justified: hot local paths sit far below
+DNS, identity-endpoint, and CT network wait, and staying pure Python preserves
+universal `py3-none-any` wheels across CPython 3.11 through 3.15 and 3.15t.
 
 The network-free harness compared the full canonical YAML parse and validation
 path with the generated runtime path on Windows 11, CPython 3.14.4, and an AMD
@@ -316,11 +359,11 @@ constant completed-result memory should continue to use NDJSON.
 The package continues to require Python 3.11 or newer. Python 3.15 is the
 preferred development runtime and the interpreter for single-version CI and
 release jobs, so users receive current interpreter, import, and asyncio
-improvements without a compatibility break. The performance figures in this
-document were characterized on Python 3.14 and have not been re-measured on
-3.15. CI still runs the full functional and coverage contract on Python 3.11
-through 3.15 across Windows, macOS, and Linux, with a non-blocking 3.15t
-dependency probe.
+improvements without a compatibility break. The July 2026 baseline tables above
+were characterized on Python 3.14.4, and the December 14, 2026 checkpoint above
+re-measures the full local fixture suite on CPython 3.15.2. CI still runs the
+full functional and coverage contract on Python 3.11 through 3.15 across
+Windows, macOS, and Linux, with a non-blocking 3.15t dependency probe.
 
 Reviewed July 13, 2026 against current official guidance:
 
@@ -360,12 +403,12 @@ and a product-shaped benchmark all justify it.
    rebinding checks, CT provider policy, and degraded-source reporting. Promote
    only after a synthetic warm-batch benchmark shows a material connection or
    throughput gain with no failure-rate regression.
-2. Complete the remaining batch-wide bounds before raising concurrency. The
-   retained-output scheduler is now fixed-size and input-ordered. Next avoid
-   constructing discarded per-domain renderings in summary mode, then replace
-   pairwise ecosystem overlap and unbounded peer materialization with an
-   indexed, capped design that reports omitted counts. Characterize sparse and
-   dense-correlation tails at 100, 1,000, and 10,000 synthetic domains.
+2. Characterize remaining batch-wide tails before raising concurrency. The
+   retained-output scheduler is fixed-size and input-ordered, summary-only
+   batch mode skips discarded per-domain renderings (v2.28.0), and ecosystem
+   overlap uses bounded indexed materialization with omitted counts. Next
+   characterize sparse and dense-correlation tails at 100, 1,000, and 10,000
+   synthetic domains.
 
 Rust remains a possible future implementation detail only if one stable,
 coarse capability still clears ADR-0010 after these Python changes. Go still
@@ -374,17 +417,17 @@ to own.
 
 ## Current runtime and interop constraints
 
-Checked July 11, 2026 against official documentation:
+Checked December 14, 2026 against official documentation:
 
-- [Python 3.14 free threading](https://docs.python.org/3/howto/free-threading-python.html)
+- [Python free threading](https://docs.python.org/3/howto/free-threading-python.html)
   is supported but optional. It benefits code designed for parallel threads;
   it is not an automatic speedup for recon's async network workflow.
 - [PyO3 supports free-threaded CPython](https://pyo3.rs/main/free-threading),
-  but its [ABI feature guidance](https://pyo3.rs/main/features) states that
-  `abi3` does not support free-threaded builds and `abi3t` starts with Python
-  3.15. Supporting a free-threaded build such as recon's 3.15t probe with
-  native code would therefore require an `abi3t` or per-version free-threaded
-  artifact in addition to regular stable-ABI wheels.
+  and its [ABI feature guidance](https://pyo3.rs/main/features) now covers
+  Python 3.15 `abi3t` alongside regular `abi3` wheels. Supporting native code
+  across Python 3.11 through 3.15 and 3.15t would still require building and
+  signing per-platform native wheels instead of recon's single `py3-none-any`
+  distribution.
 - [Maturin distribution guidance](https://www.maturin.rs/distribution.html)
   requires platform-compatible native wheels and explicit Linux compatibility.
   This is materially broader than recon's current `py3-none-any` release.
