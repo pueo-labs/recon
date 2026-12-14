@@ -236,7 +236,7 @@ def render_assurance_architecture() -> str:
         (
             "03",
             "Nine-node inference",
-            ["Exact variable elimination", "Intervals widen on sparse evidence"],
+            ["Exact variable elimination", "Model-relative Beta bands"],
             COLORS["purple"],
             COLORS["purple_soft"],
         ),

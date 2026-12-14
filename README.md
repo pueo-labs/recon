@@ -143,8 +143,6 @@ and [batch guide](https://github.com/pueo-labs/recon/blob/main/docs/getting-star
 
 ## How It Works
 
-![Assurance architecture and evidence tiers](https://raw.githubusercontent.com/pueo-labs/recon/main/docs/assets/paper/assurance-architecture.svg)
-
 Public DNS, certificate transparency, and unauthenticated identity responses
 feed deterministic rules. The panel's **Confidence** describes source
 corroboration. A separate nine-node Bayesian network uses exact variable
