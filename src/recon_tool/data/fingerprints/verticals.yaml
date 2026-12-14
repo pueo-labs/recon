@@ -43,14 +43,14 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^google-site-verification=
-    reference: https://support.google.com/a/answer/183895
+    reference: https://knowledge.workspace.google.com/admin/domains/verify-your-domain-with-a-txt-record
+    verified: '2026-12-14'
     description: >-
-      Google site-verification TXT for Google Search Console or
-      Google site-ownership claim. Indicates someone has proven
-      ownership of the domain to Google for a search or webmaster
-      surface. Does not indicate Google Workspace email or identity
-      adoption; the same TXT prefix is used across many Google
-      products and is the lowest-signal Google binding.
+      Google site-verification TXT (`google-site-verification=` prefix)
+      documented for Google domain verification. Observes a published
+      administrative verification token only; does not establish Google
+      Workspace mail or identity adoption, completed verification, or
+      active use of any specific Google product.
 - name: Canvas LMS (Instructure)
   slug: canvas-lms
   parent_vendor: Instructure

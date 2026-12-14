@@ -338,9 +338,14 @@ fingerprints:
   confidence: high
   detections:
   - type: dmarc_rua
-    pattern: postmarkapp.com
+    pattern: inbound.postmarkapp.com
+    reference: https://dmarc.postmarkapp.com/
+    verified: '2026-12-14'
     description: >-
-      Postmark DMARC aggregate-report endpoint (`postmarkapp.com`). Indicates the org uses Postmark for DMARC monitoring.
+      DMARC aggregate-report destination matching Postmark's documented
+      `inbound.postmarkapp.com` reporting host. Observes the published `rua`
+      target only; does not establish active report delivery, digest review,
+      or Postmark transactional email sending.
 - name: MxToolbox DMARC
   slug: mxtoolbox-dmarc
   category: Email & Communication
@@ -776,6 +781,15 @@ fingerprints:
       host under `messagingengine.com`. It does not prove
       that mail is delivered or that Fastmail is the only
       exchanger.
+  - type: spf
+    pattern: spf.messagingengine.com
+    reference: https://www.fastmail.help/hc/en-us/articles/360060591153-Manual-DNS-configuration
+    verified: '2026-12-14'
+    description: >-
+      SPF policy reference matching Fastmail's documented
+      `spf.messagingengine.com` include target. Observes the published
+      sender-policy reference only; does not establish positive authorization,
+      active sending, or that Fastmail is the sole mail provider.
 - name: Hornetsecurity
   slug: hornetsecurity
   category: Email

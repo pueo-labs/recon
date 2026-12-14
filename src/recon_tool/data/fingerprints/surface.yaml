@@ -2469,12 +2469,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: github.io
-    reference: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site
+    reference: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Subdomain CNAMEs into github.io (GitHub Pages
-      static-site hosting). Indicates the domain serves a
-      GitHub-hosted static site under a custom subdomain.
+      Subdomain CNAME target under `github.io` matching GitHub Pages'
+      documented `<user>.github.io` custom-domain CNAME guidance. Observes
+      a CNAME route on the queried related host only; does not establish
+      active site serving, HTTPS enforcement, or repository ownership.
 
 - name: Webflow
   slug: webflow
@@ -5565,3 +5567,21 @@ fingerprints:
     description: CNAME routing to the documented Convex custom-domain target convex.domains. Applies to
       the queried related host, not an apex-wide service inventory. Does not establish an active deployment,
       traffic, plan, ownership or security state. Child targets are not admitted.
+
+- name: Cloudflare Tunnel
+  slug: cloudflare-tunnel
+  category: Infrastructure
+  confidence: high
+  product_family: Cloudflare Zero Trust
+  parent_vendor: Cloudflare
+  detections:
+  - type: cname_target
+    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.cfargotunnel\.com\.?$
+    tier: infrastructure
+    reference: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/dns/
+    verified: '2026-12-14'
+    description: >-
+      CNAME target matching Cloudflare Tunnel's documented `<UUID>.cfargotunnel.com`
+      hostname on a related host. Observes tunnel-shaped DNS routing only;
+      does not establish an active connector, origin reachability, Zero Trust
+      access policy, or account ownership.
