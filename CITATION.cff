@@ -18,7 +18,7 @@ authors:
 repository-code: "https://github.com/pueo-labs/recon"
 url: "https://github.com/pueo-labs/recon"
 license: Apache-2.0
-version: 2.27.12
+version: 2.28.0
 date-released: "2026-12-14"
 keywords:
   - passive reconnaissance
