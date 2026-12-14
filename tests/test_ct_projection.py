@@ -63,26 +63,25 @@ def test_degree_reference_includes_original_and_nine_mixed_splits() -> None:
 
 
 @pytest.mark.parametrize(
-    ("case", "eligible", "positive", "shipped", "screened", "withheld"),
+    ("case", "denominators", "shipped", "screened", "withheld"),
     [
-        ("overlap", 6, 6, (6, 0), (6, 0), ()),
-        ("single", 6, 6, (6, 0), (0, 0), (0, 1, 2, 3)),
-        ("unrelated", 28, 0, (0, 28), (0, 0), tuple(range(8))),
-        ("bridge", 28, 12, (12, 0), (12, 0), ()),
-        ("mixed", 66, 12, (12, 6), (12, 0), (8, 9, 10, 11)),
-        ("clipped", 1830, 1830, (1225, 0), (0, 0), tuple(range(50))),
+        ("overlap", (6, 6), (6, 0), (6, 0), ()),
+        ("single", (6, 6), (6, 0), (0, 0), (0, 1, 2, 3)),
+        ("unrelated", (28, 0), (0, 28), (0, 0), tuple(range(8))),
+        ("bridge", (28, 12), (12, 0), (12, 0), ()),
+        ("mixed", (66, 12), (12, 6), (12, 0), (8, 9, 10, 11)),
+        ("clipped", (1830, 1830), (1225, 0), (0, 0), tuple(range(50))),
     ],
 )
 def test_withholding_tradeoff(
     case: str,
-    eligible: int,
-    positive: int,
+    denominators: tuple[int, int],
     shipped: tuple[int, int],
     screened: tuple[int, int],
     withheld: tuple[int, ...],
 ) -> None:
     row = evaluate(case)
-    assert (row["eligible"], row["positive"]) == (eligible, positive)
+    assert (row["eligible"], row["positive"]) == denominators
     assert row["shipped"] == shipped
     assert row["screened"] == screened
     assert row["withhold_all"] == (0, 0)
