@@ -55,6 +55,10 @@ the same normalized content. They are references within the artifact, not
 claims that a source is authoritative or that an observation proves product
 use, ownership, or operational state.
 
+The file reader rejects duplicate JSON names at every level before digest
+verification. This includes names that differ only in JSON escape spelling.
+The same name can appear in separate objects.
+
 The content digest detects modification. It is not a digital signature, does
 not authenticate the collector, and is not proof that collection occurred at a
 particular location or under a particular identity.

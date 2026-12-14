@@ -498,8 +498,8 @@ systems, runner images, archive implementations, or other host environment
 details. The release and CI paths use Python 3.15 on Ubuntu. Hosted Ubuntu
 jobs keep the `ubuntu-latest` label. actionlint v1.7.12 does not recognize
 `ubuntu-26.04`, and its configuration can only add self-hosted labels or
-ignore errors. GitHub moves `ubuntu-latest` to Ubuntu 26.04 through
-2026-11-19. The required CI lint job on 2026-11-17 already ran on that
+ignore errors. GitHub scheduled the Ubuntu 26.04 rollout for
+`ubuntu-latest` through 2026-11-19. The required CI lint job on 2026-11-17 ran on that
 image. Windows and macOS jobs stay on `windows-latest` and `macos-latest`.
 Each job still installs its own uv and Python. A consumer seeking an exact
 hash match should reproduce those inputs as closely as practical.
@@ -679,7 +679,7 @@ The repository also runs supply-chain posture checks outside the release flow:
   external pull requests have a clear review owner.
 
 Remote release readiness requires an overall score of at least `8.0` and
-enforces the current SAST floor of `10`. For v2.27.3 the public result
+enforces the current SAST floor of `10`. For v2.27.11 the public result
 reported 8.3 overall. A third-party access restriction prevented OpenSSF
 from scoring SAST and CI-Tests. An unavailable required check fails remote
 readiness. See the [dated Scorecard snapshot](openssf-posture.md#current-snapshot).

@@ -734,11 +734,12 @@ script from the `recon-tool` package. A client that inserts the package
 identifier between the runtime arguments and the package arguments builds
 a different command, so that insertion does not match this entry.
 `recon mcp install` remains the interpreter-bound path. The Registry
-record points at the PyPI release. It is not a second build, and the
-Registry is preview. The organization entry is prepared, not yet published:
-the existing v2.27.0 package still identifies `io.github.blisspixel/recon`.
+record points at the PyPI release. The
+[published organization entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.pueo-labs%2Frecon/versions/latest)
+identifies `io.github.pueo-labs/recon`. The historical v2.27.0 package
+identifies `io.github.blisspixel/recon`.
 Follow the [repository transfer checklist](release-process.md#repository-transfer-checklist)
-for the next authorized release and old-entry deprecation. Existing marketplace
+for old-entry deprecation. Existing marketplace
 users should follow the [marketplace migration](../agents/claude-code/README.md#marketplace-migration).
 
 Per-agent install scaffolds (config snippets + guidance templates) live under [`agents/`](../agents/), one folder per client.

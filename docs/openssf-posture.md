@@ -6,11 +6,12 @@ while the Best Practices Badge is an account-backed project questionnaire.
 
 ## Current Snapshot
 
-The November 17, 2026 recheck of the v2.27.3 release commit returned
-an overall score of 8.3 from Scorecard v5.6.0. The
-[manual Scorecard run](https://github.com/pueo-labs/recon/actions/runs/44202514366)
-completed successfully and refreshed the
-[public result](https://api.securityscorecards.dev/projects/github.com/pueo-labs/recon).
+The December 14, 2026 recheck of the v2.27.11 release commit returned
+an overall score of 8.3 from Scorecard v5.7.0. The
+[manual Scorecard run](https://github.com/pueo-labs/recon/actions/runs/49326271044)
+completed successfully and refreshed the public result.
+The [live result](https://api.securityscorecards.dev/projects/github.com/pueo-labs/recon)
+may refer to a later revision.
 
 The public API is authoritative for the exact commit behind the badge. Docs-only
 commits can move `main` after a snapshot is written, so this file records the
@@ -24,6 +25,9 @@ Every required check except SAST scored 10. SAST and CI-Tests both returned
 SAST therefore fails remote release readiness even though the repository's
 CodeQL and CI runs passed. Pull requests targeting `main` and pushes to
 `main` run CodeQL, with weekly and manual default-branch analysis available.
+Follow [#464](https://github.com/pueo-labs/recon/issues/464) for the next
+recheck and [the upstream report](https://github.com/ossf/scorecard/issues/5382)
+for the third-party check data error.
 
 The remaining low or unknown checks are process-bound:
 

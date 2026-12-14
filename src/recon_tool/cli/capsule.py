@@ -14,7 +14,13 @@ from typing import Annotated, Any
 import typer
 from rich.markup import escape
 
-from recon_tool.cli.shared import fmt_exc, positive_finite_float, preflight_artifact_output, raise_lookup_error
+from recon_tool.cli.shared import (
+    fmt_exc,
+    positive_finite_float,
+    preflight_artifact_output,
+    raise_lookup_error,
+    safe_diagnostic_markup,
+)
 from recon_tool.exit_codes import EXIT_INTERNAL, EXIT_VALIDATION
 from recon_tool.formatter import get_console, render_error
 
@@ -24,6 +30,8 @@ capsule_app = typer.Typer(
 )
 
 __all__ = ["capsule_app"]
+
+_ROLE_PREVIEW_LIMIT = 5
 
 
 def _default_output(domain: str) -> Path:
@@ -163,8 +171,8 @@ def replay(
     console.print(f"  Domain         {escape(str(result['queried_domain']))}")
     console.print(f"  Evaluated as   {escape(str(result['evaluated_as_of']))}")
     console.print(f"  Context match  {'yes' if result['interpretation_context_match'] else 'no'}")
-    console.print(f"  Provider       {escape(str(replayed.get('provider') or 'not observed'))}")
-    console.print(f"  Confidence     {escape(str(replayed.get('confidence') or 'not observed'))}")
+    console.print(f"  Provider       {safe_diagnostic_markup(replayed.get('provider') or 'not observed')}")
+    console.print(f"  Confidence     {safe_diagnostic_markup(replayed.get('confidence') or 'not observed')}")
     console.print(f"  Services       {len(replayed.get('services', []))}")
     console.print("  Network calls  none")
 
@@ -215,5 +223,14 @@ def compare(
         f"{_change_count(observation, 'suppressed_source_roles')} source roles withheld"
     )
     console.print(f"  Collection      {_change_count(collection, 'changes')} regime changes")
+    withheld: list[str] = observation["suppressed_source_roles"]
+    if withheld:
+        preview = ", ".join(withheld[:_ROLE_PREVIEW_LIMIT])
+        omitted = len(withheld) - _ROLE_PREVIEW_LIMIT
+        remainder = f" (+{omitted} more)" if omitted > 0 else ""
+        console.print(f"  Withheld roles  {safe_diagnostic_markup(preview)}{remainder}")
     console.print(f"  Time evaluation {'changed' if time_evaluation['changed'] else 'unchanged'}")
+    if time_evaluation["changed"]:
+        console.print(f"  Before         {time_evaluation['before_as_of']}")
+        console.print(f"  After          {time_evaluation['after_as_of']}")
     console.print(f"  Interpretation  {_change_count(interpretation, 'changes')} context or result changes")

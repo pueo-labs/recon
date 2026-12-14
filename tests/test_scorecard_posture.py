@@ -359,7 +359,9 @@ def test_openssf_posture_docs_track_real_scorecard_limits() -> None:
     text = " ".join((_ROOT / "docs" / "openssf-posture.md").read_text(encoding="utf-8").split())
 
     for required in (
-        "November 17, 2026 recheck of the v2.27.3 release commit",
+        "December 14, 2026 recheck of the v2.27.11 release commit",
+        "github.com/pueo-labs/recon/issues/464",
+        "github.com/ossf/scorecard/issues/5382",
         "overall score of 8.3",
         "manual Scorecard run",
         "live API URL",
@@ -397,7 +399,7 @@ def test_supply_chain_docs_name_current_scorecard_recheck() -> None:
     text = " ".join((_ROOT / "docs" / "supply-chain.md").read_text(encoding="utf-8").split())
 
     for required in (
-        "For v2.27.3 the public result reported 8.3 overall",
+        "For v2.27.11 the public result reported 8.3 overall",
         "An unavailable required check fails remote readiness",
         "overall score of at least `8.0`",
         "enforces the current SAST floor of `10`",

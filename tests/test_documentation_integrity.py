@@ -236,12 +236,14 @@ def test_documented_current_catalog_counts_match_the_generated_catalog() -> None
     catalog = json.loads(_read("src/recon_tool/data/fingerprints.generated.json"))
     entries = 0
     detections = 0
+    dated = 0
     slugs: set[str] = set()
     for source in catalog["sources"]:
         for fingerprint in source.get("fingerprints", ()):
             entries += 1
             slugs.add(fingerprint["slug"])
             detections += len(fingerprint.get("detections", ()) or ())
+            dated += sum(bool(rule.get("verified")) for rule in fingerprint.get("detections", ()) or ())
 
     assert entries == catalog["fingerprint_count"]
     assert detections == catalog["detection_count"]
@@ -254,6 +256,9 @@ def test_documented_current_catalog_counts_match_the_generated_catalog() -> None
         "docs/catalog-strategy.md"
     )
     assert f"The catalog has {entries:,} entries and {detections:,} detections." in _read("docs/strategic-gap-audit.md")
+    share = f"{dated:,} of {detections:,} detections carry a `verified` date ({100 * dated / detections:.1f} percent)"
+    for guide in ("docs/catalog-strategy.md", "docs/strategic-gap-audit.md"):
+        assert share in " ".join(_read(guide).split())
 
 
 def test_batch_csv_documentation_matches_runtime_contract() -> None:

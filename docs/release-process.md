@@ -598,12 +598,12 @@ Dropping a Python version is a compatibility change and should be called out in
 
 ## Repository transfer checklist
 
-The 2026-10-29 transfer changes the repository to `pueo-labs/recon`, not the
-PyPI project name. Keep `recon-tool`, the `recon` command, and existing release
-versions. This change prepares metadata only: it does not publish a package,
-move a tag, replace old artifacts, or migrate an existing registry record.
-
-Before the next separately authorized release, complete these external steps:
+The 2026-10-29 transfer moved the repository to `pueo-labs/recon`. The
+PyPI project remains `recon-tool` and the CLI remains `recon`. Publication
+through the new owner is established. The [v2.27.11 release](https://github.com/pueo-labs/recon/releases/tag/v2.27.11)
+and [registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.pueo-labs%2Frecon/versions/2.27.11)
+provide a dated check. Keep the following steps as a transfer checklist.
+A successful publication alone cannot establish every old account setting.
 
 1. **PyPI Trusted Publishing.** On the existing `recon-tool` project's
    Publishing settings, register the GitHub owner `pueo-labs`, repository
@@ -632,7 +632,7 @@ Before the next separately authorized release, complete these external steps:
    and public URL; this repository has no Pages deployment workflow. Check
    external integrations and local Git remotes. Existing Claude Code users
    should follow the [marketplace migration](../agents/claude-code/README.md#marketplace-migration).
-4. **MCP Registry, in order.** `server.json` and the README now prepare
+4. **MCP Registry, in order.** `server.json` and the README identify
    `io.github.pueo-labs/recon`. The official rules allow
    `io.github.<orgname>/<server>`; the hyphenated organization is retained.
    [GitHub OIDC](https://modelcontextprotocol.io/registry/github-actions)
@@ -642,9 +642,8 @@ Before the next separately authorized release, complete these external steps:
    `<!-- mcp-name: io.github.pueo-labs/recon -->` in its PyPI description, then
    let the tag's workflow publish the matching registry entry. The
    [PyPI ownership check](https://modelcontextprotocol.io/registry/package-types)
-   reads the published description, not this checkout. Until then, v2.27.0
-   remains under `io.github.blisspixel/recon`; do not retry that immutable
-   version with new package metadata or claim the new entry is already live.
+   reads the description of the published package. The v2.27.0 record
+   belongs to `io.github.blisspixel/recon`. Leave that immutable version intact.
 5. **Deprecate the old registry entry only after the new entry is verified.**
    With separate authorization and authentication as the old namespace owner
    (`blisspixel`), use the pinned publisher's

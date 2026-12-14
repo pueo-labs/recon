@@ -1,9 +1,10 @@
 # Engineering Refinement Plan
 
-Status: active implementation plan; v2.16 shipped, the engine is
-feature-complete, and the standing work is the fingerprint-freshness loop. The
-v2.15 representative-client preflight remains parked on client availability.
-Review date: 2026-08-18
+Reviewed December 14, 2026. The engine is feature-complete. Current work
+covers public fingerprint references, offline evidence quality and fixes
+for reproducible operator problems. Assume private inventory confirmation
+will remain unavailable. The v2.15 representative-client preflight remains
+parked on client availability.
 
 This plan translates the canonical [roadmap](roadmap.md) into bounded
 engineering tracks. It does not authorize unrelated runtime expansion. Every

@@ -38,7 +38,7 @@ from recon_tool.collection_view import (
 from recon_tool.exposure import find_gaps_from_info
 from recon_tool.exposure_models import HardeningGap
 from recon_tool.formatter import format_tenant_dict
-from recon_tool.json_limits import is_positive_timeout, load_bounded_json_file
+from recon_tool.json_limits import decode_artifact_json, is_positive_timeout, load_bounded_json_file
 from recon_tool.models import EvidenceRecord, SourceResult, TenantInfo
 from recon_tool.validator import strip_control_chars, validate_domain
 
@@ -951,7 +951,9 @@ def validate_review_bundle(bundle: Mapping[str, Any]) -> None:
 def load_review_bundle(path: Path) -> dict[str, Any]:
     """Load one bounded regular-file ReviewBundle and verify its integrity."""
     try:
-        raw, _stat, _age = load_bounded_json_file(path, maximum_bytes=MAX_REVIEW_BUNDLE_BYTES)
+        raw, _stat, _age = load_bounded_json_file(
+            path, maximum_bytes=MAX_REVIEW_BUNDLE_BYTES, decoder=decode_artifact_json
+        )
     except (OSError, UnicodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
         raise ValueError(f"Could not load review bundle {path}: {exc}") from exc
     if not isinstance(raw, dict):

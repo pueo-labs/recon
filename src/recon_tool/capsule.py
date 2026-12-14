@@ -26,7 +26,7 @@ from typing import Any
 from recon_tool import __version__
 from recon_tool.cache import tenant_info_from_dict, tenant_info_to_dict
 from recon_tool.formatter import format_tenant_dict
-from recon_tool.json_limits import is_positive_timeout, load_bounded_json_file
+from recon_tool.json_limits import decode_artifact_json, is_positive_timeout, load_bounded_json_file
 from recon_tool.models import SourceResult, TenantInfo
 from recon_tool.signals import signal_rule_names_from_observation
 from recon_tool.validator import strip_control_chars, validate_domain
@@ -528,10 +528,8 @@ def _validate_opportunities(capsule: Mapping[str, Any]) -> None:
 
 def _validate_observations(capsule: Mapping[str, Any]) -> None:
     facts = _require_list(capsule.get("observations"), "observations")
-    source_roles = {
-        str(_require_mapping(row, "source opportunity")["source_role"])
-        for row in _require_list(capsule.get("source_opportunities"), "source_opportunities")
-    }
+    opportunities = _opportunities_by_role(capsule)
+    observed_roles: set[str] = set()
     identifiers: list[str] = []
     for index, value in enumerate(facts):
         fact = _require_mapping(value, f"observations[{index}]")
@@ -545,12 +543,19 @@ def _validate_observations(capsule: Mapping[str, Any]) -> None:
             "key": _require_string(fact.get("key"), f"observations[{index}].key", maximum=512),
             "value": fact.get("value"),
         }
-        if body["source_role"] not in source_roles:
+        if body["source_role"] not in opportunities:
             raise ValueError(f"observations[{index}].source_role has no source opportunity")
+        observed_roles.add(body["source_role"])
         if identifier != _sha256(body):
             raise ValueError(f"observations[{index}].fact_id does not match its content")
     if identifiers != sorted(set(identifiers)):
         raise ValueError("observations must be uniquely sorted by fact_id")
+    for index, (role, opportunity) in enumerate(opportunities.items()):
+        state = opportunity["state"]
+        if state not in {"observed_value", "observed_empty"}:
+            continue
+        if opportunity["degraded_markers"] or (state == "observed_value") != (role in observed_roles):
+            raise ValueError(f"source_opportunities[{index}].state conflicts with facts or degraded markers")
 
 
 def _validate_interpretation(capsule: Mapping[str, Any]) -> None:
@@ -612,7 +617,7 @@ def validate_capsule(capsule: Mapping[str, Any]) -> None:
 def load_capsule(path: Path) -> dict[str, Any]:
     """Load one bounded regular-file capsule and verify its integrity."""
     try:
-        raw, _stat, _age = load_bounded_json_file(path, maximum_bytes=MAX_CAPSULE_BYTES)
+        raw, _stat, _age = load_bounded_json_file(path, maximum_bytes=MAX_CAPSULE_BYTES, decoder=decode_artifact_json)
     except (OSError, UnicodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
         raise ValueError(f"Could not load capsule {path}: {exc}") from exc
     if not isinstance(raw, dict):
@@ -662,7 +667,7 @@ def replay_capsule(capsule: Mapping[str, Any], *, as_of: str | None = None) -> d
     validate_capsule(capsule)
     collection = _require_mapping(capsule["collection"], "collection")
     recorded_as_of = _require_string(collection["as_of"], "collection.as_of")
-    evaluated = _utc_text(_parse_time(as_of or recorded_as_of, "as_of"))
+    evaluated = _utc_text(_parse_time(recorded_as_of if as_of is None else as_of, "as_of"))
     snapshot = _require_mapping(capsule["normalized_snapshot"], "normalized_snapshot")
     info = tenant_info_from_dict(dict(snapshot))
     rendered = format_tenant_dict(info)
@@ -715,6 +720,11 @@ def _delta_fact(fact: Mapping[str, Any], capsule: Mapping[str, Any]) -> dict[str
     }
 
 
+def _opportunity_summary(row: Mapping[str, Any] | None) -> dict[str, Any]:
+    """Compare collection scope separately from each endpoint's observation window."""
+    return {key: None if row is None else row[key] for key in ("state", "degraded_markers", "instance_count")}
+
+
 def _collection_changes(before: Mapping[str, Any], after: Mapping[str, Any]) -> list[dict[str, Any]]:
     before_collection = _require_mapping(before["collection"], "collection")
     after_collection = _require_mapping(after["collection"], "collection")
@@ -725,20 +735,10 @@ def _collection_changes(before: Mapping[str, Any], after: Mapping[str, Any]) -> 
     before_roles = _opportunities_by_role(before)
     after_roles = _opportunities_by_role(after)
     for role in sorted(set(before_roles) | set(after_roles)):
-        previous = before_roles.get(role)
-        current = after_roles.get(role)
-        previous_state = None if previous is None else previous["state"]
-        current_state = None if current is None else current["state"]
-        previous_markers = None if previous is None else previous["degraded_markers"]
-        current_markers = None if current is None else current["degraded_markers"]
-        if (previous_state, previous_markers) != (current_state, current_markers):
-            changes.append(
-                {
-                    "field": f"source_opportunity:{role}",
-                    "before": {"state": previous_state, "degraded_markers": previous_markers},
-                    "after": {"state": current_state, "degraded_markers": current_markers},
-                }
-            )
+        previous = _opportunity_summary(before_roles.get(role))
+        current = _opportunity_summary(after_roles.get(role))
+        if previous != current:
+            changes.append({"field": f"source_opportunity:{role}", "before": previous, "after": current})
     return changes
 
 
@@ -762,6 +762,7 @@ def _observation_changes(
             or current is None
             or previous["state"] not in comparable_states
             or current["state"] not in comparable_states
+            or previous["instance_count"] != current["instance_count"]
         ):
             suppressed.append(role)
             continue
@@ -821,8 +822,12 @@ def compare_capsules(
         raise ValueError("capsules must describe the same queried_domain")
     before_collection = _require_mapping(before["collection"], "collection")
     after_collection = _require_mapping(after["collection"], "collection")
-    previous_time = _utc_text(_parse_time(before_as_of or before_collection["as_of"], "before_as_of"))
-    current_time = _utc_text(_parse_time(after_as_of or after_collection["as_of"], "after_as_of"))
+    previous_time = _utc_text(
+        _parse_time(before_collection["as_of"] if before_as_of is None else before_as_of, "before_as_of")
+    )
+    current_time = _utc_text(
+        _parse_time(after_collection["as_of"] if after_as_of is None else after_as_of, "after_as_of")
+    )
     added, removed, suppressed = _observation_changes(before, after)
     collection_changes = _collection_changes(before, after)
     interpretation_changes = _interpretation_changes(before, after)

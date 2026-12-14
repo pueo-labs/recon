@@ -16,6 +16,20 @@ from typing import TypeGuard
 MAX_JSON_NESTING = 100
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for name, value in pairs:
+        if name in result:
+            raise ValueError("duplicate JSON object member name")
+        result[name] = value
+    return result
+
+
+def decode_artifact_json(text: str) -> object:
+    """Reject ambiguous member names at any depth before checking an artifact digest."""
+    return json.loads(text, object_pairs_hook=_unique_object)
+
+
 def is_positive_timeout(value: object) -> bool:
     """Accept positive JSON numbers representable as a finite float timeout."""
     return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value <= sys.float_info.max

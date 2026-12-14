@@ -54,9 +54,10 @@ evaluation holdout. The final 5,199-row prior-sample drift round is also
 complete. Its [aggregate result](../validation/2026-08-14-catalog-drift-round.md)
 reports complete measurement, no decline beyond the frozen review threshold,
 no catalog promotion, and the exact catalog-driven `subdomain_txt`
-measurement-surface change. Most legacy detections still lack a freshness
-date: 293 of 1,123 detections carry a `verified` date (26.1 percent)
-after the 2026-11-17 survey-include check.
+measurement-surface change. After the December 14, 2026 reference check,
+295 of 1,123 detections carry a `verified` date (26.3 percent).
+The date records a review of the public pattern. It says nothing about
+active use at any particular organization.
 That share is the dated floor, not a reason to stamp today's date on the
 undated backlog.
 

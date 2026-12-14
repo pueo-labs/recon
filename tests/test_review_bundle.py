@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -109,6 +110,20 @@ def _bundle(
 
 def _redigest(bundle: dict) -> None:
     bundle["content_digest"] = content_digest({key: value for key, value in bundle.items() if key != "content_digest"})
+
+
+def test_bundle_rejects_duplicate_keys_without_echoing_content(tmp_path: Path) -> None:
+    path = tmp_path / "review.json"
+    bundle = build_review_bundle(_info(), [_dns_result()], "example.com", _context(), generated_at=_GENERATED)
+    write_review_bundle(path, bundle)
+    original = path.read_text(encoding="utf-8")
+    ambiguous = original.replace("{", '{"record_type":"discarded",', 1)
+    assert json.loads(ambiguous) == json.loads(original)
+    path.write_text(ambiguous, encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate JSON") as error:
+        load_review_bundle(path)
+    assert "discarded" not in str(error.value)
+    assert "record_type" not in str(error.value)
 
 
 def test_success_bundle_is_deterministic_and_source_order_independent() -> None:

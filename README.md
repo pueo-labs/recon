@@ -17,6 +17,9 @@ MCP server from an agent.
 
 recon reports evidence-backed observations, not a complete inventory or a
 security verdict. A domain does not establish an organization's boundaries.
+Interpretation is best effort. A public declaration can outlive the service
+it refers to. Confidence describes the evidence available for a claim and
+does not measure the probability that an organization uses a service.
 
 ## See the Output
 

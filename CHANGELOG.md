@@ -26,6 +26,21 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.27.12] - 2026-12-14
+
+Capsule comparisons now report a change in the number of attempts for a
+source role and withhold additions and removals for that role. Other
+comparable roles still contribute changes. The terminal lists up to five
+withheld roles and shows both UTC evaluation times when they differ.
+
+Reject duplicate JSON member names in capsule and review bundle files before
+checking digests. Reject capsule states that contradict retained facts or
+degradation markers, and reject explicitly empty evaluation times.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.27.11] - 2026-12-14
 
 Show DMARC testing and legacy percentage adjustments beside the published

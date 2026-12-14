@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from typer.testing import CliRunner
 
-from recon_tool.capsule import CollectionContext, build_capsule, write_capsule
+from recon_tool.capsule import CollectionContext, build_capsule, content_digest, write_capsule
 from recon_tool.cli import app
 from recon_tool.exit_codes import EXIT_VALIDATION
 from recon_tool.models import ConfidenceLevel, EvidenceRecord, SourceResult, TenantInfo
@@ -44,8 +44,10 @@ def _fixture() -> tuple[TenantInfo, list[SourceResult]]:
     return info, [source]
 
 
-def _written_capsule(path: Path, *, vantage: str = "caller-local") -> None:
+def _written_capsule(path: Path, *, vantage: str = "caller-local", extra: SourceResult | None = None) -> None:
     info, results = _fixture()
+    if extra is not None:
+        results.append(extra)
     capsule = build_capsule(
         info,
         results,
@@ -290,10 +292,121 @@ def test_replay_rejects_missing_or_malformed_capsule(tmp_path: Path) -> None:
     assert "Could not load capsule" in malformed.output
 
 
-@pytest.mark.parametrize("as_of", ["tomorrow", "0001-01-01T00:00:00+01:00", "9999-12-31T23:59:59-01:00"])
+@pytest.mark.parametrize("as_of", ["", "tomorrow", "0001-01-01T00:00:00+01:00", "9999-12-31T23:59:59-01:00"])
 def test_replay_rejects_invalid_as_of(tmp_path: Path, as_of: str) -> None:
     path = tmp_path / "capsule.json"
     _written_capsule(path)
     result = runner.invoke(app, ["capsule", "replay", str(path), "--as-of", as_of])
     assert result.exit_code == EXIT_VALIDATION
     assert "as_of" in result.output
+
+
+@pytest.mark.parametrize("option", ["--before-as-of", "--after-as-of"])
+def test_compare_rejects_explicit_empty_time(tmp_path: Path, option: str) -> None:
+    path = tmp_path / "capsule.json"
+    _written_capsule(path)
+    result = runner.invoke(app, ["capsule", "compare", str(path), str(path), option, "", "--json"])
+    assert result.exit_code == EXIT_VALIDATION
+    assert result.stdout == ""
+    assert option[2:].replace("-", "_") in result.stderr
+
+
+def test_replay_rejects_ambiguous_nested_keys_before_digest_check(tmp_path: Path) -> None:
+    path = tmp_path / "capsule.json"
+    _written_capsule(path)
+    original = path.read_text(encoding="utf-8")
+    ambiguous = original.replace('"vantage":', r'"vant\u0061ge": "discarded", "vantage":', 1)
+    assert json.loads(ambiguous) == json.loads(original)
+    path.write_text(ambiguous, encoding="utf-8")
+    result = runner.invoke(app, ["capsule", "replay", str(path), "--json"])
+    assert result.exit_code == EXIT_VALIDATION
+    assert result.stdout == ""
+    assert "duplicate JSON" in result.stderr
+    assert "discarded" not in result.stderr
+
+
+@pytest.mark.parametrize("conflict", ["empty_with_facts", "value_without_facts", "degraded_with_value"])
+def test_replay_rejects_inconsistent_opportunities_even_with_matching_digest(tmp_path: Path, conflict: str) -> None:
+    path = tmp_path / "capsule.json"
+    _written_capsule(path)
+    capsule = json.loads(path.read_text(encoding="utf-8"))
+    row = capsule["source_opportunities"][0]
+    if conflict == "empty_with_facts":
+        row["state"] = "observed_empty"
+    elif conflict == "value_without_facts":
+        capsule["observations"] = []
+    else:
+        row["degraded_markers"] = ["dns:partial"]
+    del capsule["content_digest"]
+    capsule["content_digest"] = content_digest(capsule)
+    path.write_text(json.dumps(capsule), encoding="utf-8")
+    result = runner.invoke(app, ["capsule", "replay", str(path), "--json"])
+    assert result.exit_code == EXIT_VALIDATION
+    assert result.stdout == ""
+    assert "source_opportunities" in result.stderr
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("new_fact", [False, True])
+def test_compare_withholds_role_when_instance_count_changes(tmp_path: Path, reverse: bool, new_fact: bool) -> None:
+    one, two = tmp_path / "one.json", tmp_path / "two.json"
+    _written_capsule(one)
+    extra = SourceResult(source_name="dns_records", default_domain="example.com") if new_fact else _fixture()[1][0]
+    _written_capsule(two, extra=extra)
+    paths = [str(two), str(one)] if reverse else [str(one), str(two)]
+    args = ["capsule", "compare", *paths]
+    result = runner.invoke(app, [*args, "--json"])
+    assert result.exit_code == 0, result.output
+    delta = json.loads(result.stdout)
+    assert delta["has_changes"] is True
+    assert delta["collection_regime"]["changed"] is True
+    (change,) = delta["collection_regime"]["changes"]
+    assert change["field"] == "source_opportunity:dns_records"
+    assert change["before"]["instance_count"] == (2 if reverse else 1)
+    assert change["after"]["instance_count"] == (1 if reverse else 2)
+    assert delta["observation"] == {
+        "changed": False,
+        "added": [],
+        "removed": [],
+        "suppressed_source_roles": ["dns_records"],
+    }
+    human = runner.invoke(app, args)
+    assert human.exit_code == 0, human.output
+    assert "dns_records" in human.stdout
+
+
+def test_compare_displays_normalized_times_only_when_different(tmp_path: Path) -> None:
+    path = tmp_path / "capsule.json"
+    _written_capsule(path)
+    args = ["capsule", "compare", str(path), str(path), "--after-as-of"]
+    same = runner.invoke(app, [*args, "2026-08-13T13:00:03+01:00"])
+    assert "Time evaluation unchanged" in same.stdout
+    assert "2026-08" not in same.stdout
+    later = runner.invoke(app, [*args, "2026-08-14T13:00:03+01:00"])
+    assert "2026-08-13T12:00:03+00:00" in later.stdout
+    assert "2026-08-14T12:00:03+00:00" in later.stdout
+
+
+def test_compare_limits_and_escapes_withheld_roles_without_hiding_comparable_changes(tmp_path: Path) -> None:
+    before, after = tmp_path / "before.json", tmp_path / "after.json"
+    _written_capsule(before)
+    info, _ = _fixture()
+    results = [SourceResult(source_name="dns_records"), SourceResult(source_name="[bold]literal[/bold]")]
+    results.extend(SourceResult(source_name=f"extra_{i}") for i in range(6))
+    context = CollectionContext(
+        started_at=_END - timedelta(seconds=2),
+        ended_at=_END,
+        ct_enabled=False,
+        direct_probes=False,
+        timeout_seconds=30.0,
+    )
+    write_capsule(after, build_capsule(info, results, context))
+    args = ["capsule", "compare", str(before), str(after)]
+    human = runner.invoke(app, args)
+    assert human.exit_code == 0, human.output
+    assert "[bold]literal[/bold]" in human.stdout
+    assert "+2 more" in " ".join(human.stdout.split())
+    assert "extra_5" not in human.stdout
+    delta = json.loads(runner.invoke(app, [*args, "--json"]).stdout)
+    assert len(delta["observation"]["suppressed_source_roles"]) == 7
+    assert {item["source_role"] for item in delta["observation"]["removed"]} == {"dns_records"}

@@ -116,7 +116,16 @@ current process.
 to one stable regular-file descriptor. Symbolic links, mutation during read,
 excessive nesting, invalid UTF-8 or JSON, non-finite values, invalid timestamps,
 unknown fields, malformed normalized snapshots, and digest mismatches fail with
-a validation error. Replay does not call the resolver or any network source.
+a validation error. The reader checks `observed_empty` and `observed_value`
+against retained facts and degradation markers. Replay stays offline.
+
+Capsule and [review bundle](review-bundles.md) readers reject duplicate member
+names after unescaping at every object depth, before digest verification.
+This follows the member-name rule in
+[RFC 7493 section 2.3](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.3).
+Different JSON readers can keep different values for a repeated name.
+The validation error omits the name and values.
+
 Writes enforce the same 10 MiB bound before creating a temporary file, refuse
 an existing path unless `--force` is explicit, and use a same-directory
 exclusive temporary file plus atomic replacement. Interpretation digests bind
