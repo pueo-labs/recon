@@ -448,10 +448,10 @@ intervals assume iid observations even though the selected rows are dependent.
 The recorded intervals are naive-iid diagnostics with no coverage
 interpretation. Older memos keep their dated estimator labels and are not
 silently reinterpreted. (2) The uncertainty
-band uses central Beta quantiles when the implementation's shape and containment
-conditions hold, and a clamped mean-centered fallback otherwise. Its effective
-mass is hand constructed. Neither branch supplies a credible interval,
-confidence interval, identification region, or empirical coverage guarantee.
+band uses central Beta quantiles parameterized by the posterior mean and a
+hand-constructed effective mass, widened only when needed to contain the
+posterior. It supplies neither a credible interval, confidence interval,
+identification region, nor empirical coverage guarantee.
 (3) The conformal scorer was not frozen on a training cohort disjoint from its
 calibration and test rows. Its dependent re-split numbers are empirical shape
 diagnostics only; they carry no future-point guarantee and do not validate the
