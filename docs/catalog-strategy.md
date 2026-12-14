@@ -25,7 +25,7 @@ caveats. No evaluation holdout becomes a development queue.
 
 ## How the catalog grows today
 
-The catalog carries 873 entries and 1,123 detection rules across nine populated
+The catalog carries 881 entries and 1,147 detection rules across nine populated
 types: `cname_target`, `cname`, `txt`, `spf`, `dmarc_rua`, `mx`, `ns`, `caa`,
 and `subdomain_txt`. The grammar and runtime also support `srv`, but the built-in
 catalog currently has no `srv` rules. New rules come from a corpus-mining loop:
@@ -55,7 +55,7 @@ complete. Its [aggregate result](../validation/2026-08-14-catalog-drift-round.md
 reports complete measurement, no decline beyond the frozen review threshold,
 no catalog promotion, and the exact catalog-driven `subdomain_txt`
 measurement-surface change. After the December 14, 2026 reference check,
-295 of 1,123 detections carry a `verified` date (26.3 percent).
+324 of 1,147 detections carry a `verified` date (28.2 percent).
 The date records a review of the public pattern. It says nothing about
 active use at any particular organization.
 That share is the dated floor, not a reason to stamp today's date on the

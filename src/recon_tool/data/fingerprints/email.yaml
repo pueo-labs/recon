@@ -310,6 +310,15 @@ fingerprints:
       article says to publish that prefix. This observes the
       prefix. It does not prove that Proton Mail is the only mail
       provider. The placeholder value was not added as a pattern.
+  - type: spf
+    pattern: _spf.protonmail.ch
+    reference: https://proton.me/support/anti-spoofing-custom-domain
+    verified: '2026-12-14'
+    description: >-
+      SPF policy reference to Proton Mail's documented `_spf.protonmail.ch`
+      include target. Observes the published sender-policy reference only;
+      does not establish positive authorization, active mail sending,
+      DMARC alignment, or that Proton Mail is the sole mail provider.
 - name: AWS SES
   slug: aws-ses
   category: Email & Communication

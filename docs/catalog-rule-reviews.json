@@ -2072,6 +2072,482 @@
       "reviewed_on": "2026-12-14",
       "source_checked_on": "2026-12-14",
       "reason": "Zendesk recommends mail.zendesk.com for an SPF include and labels the smtp and support variants outdated. The declaration alone cannot establish delivery."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "fastmail",
+        "detection_type": "spf",
+        "pattern": "spf.messagingengine.com"
+      },
+      "before": null,
+      "after": "544bde4973a22e23763a8e376dff95514e6f57fa5b13d9d710d9199b0ad9a754",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://www.fastmail.help/hc/en-us/articles/360060591153-Manual-DNS-configuration. Adds Fastmail's documented spf.messagingengine.com include target as a parsed SPF policy reference only; does not establish active sending or sole mail provider."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "postmark",
+        "detection_type": "dmarc_rua",
+        "pattern": "postmarkapp.com"
+      },
+      "before": "ee8d65fa8a29f2b77f11ec498eea861e4e1db9bcb5099801a2994990514a29cd",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://dmarc.postmarkapp.com/. Retired broad postmarkapp.com DMARC rua suffix in favor of the documented inbound.postmarkapp.com reporting host."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "postmark",
+        "detection_type": "dmarc_rua",
+        "pattern": "inbound.postmarkapp.com"
+      },
+      "before": null,
+      "after": "ce8421490f62f926df54ea05b7ae44fcb06c51e7387d1a62abb07daa05627dc1",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://dmarc.postmarkapp.com/. Narrowed Postmark DMARC aggregate-report rua rule to the documented inbound.postmarkapp.com host and hedged description to avoid active report-delivery or transactional-sending claims."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "protonmail",
+        "detection_type": "spf",
+        "pattern": "_spf.protonmail.ch"
+      },
+      "before": null,
+      "after": "49b1c0c1f7d97173e845337feb5df135b057a98f3578acd96e9fcff5dfa2f4a5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://proton.me/support/anti-spoofing-custom-domain. Adds Proton Mail's documented _spf.protonmail.ch include target as a parsed SPF policy reference only; does not establish active sending, alignment, or sole mail provider."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "atproto",
+        "detection_type": "subdomain_txt",
+        "pattern": "_atproto:^did=did:[a-z]+:[a-zA-Z0-9._:%-]+$"
+      },
+      "before": null,
+      "after": "850c9b9a698862be274999252b06a5552890a7663993ca3423388d0541f5e2e0",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party specification checked 2026-12-14: https://atproto.com/specs/handle. Observes a published _atproto TXT record carrying a syntactically valid did=did:... value only; does not establish bidirectional handle verification, active account use, or Bluesky hosting."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "cloudflare-tunnel",
+        "detection_type": "cname",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.cfargotunnel\\.com\\.?$"
+      },
+      "before": null,
+      "after": "31283c512d432c41387e852c634a052739ee0901a2762c6f56423bd9244acae5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/dns/. Matches Cloudflare Tunnel's documented <UUID>.cfargotunnel.com CNAME target only; does not establish an active connector, origin reachability, or Zero Trust policy."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "digitalocean-dns",
+        "detection_type": "ns",
+        "pattern": "ns1.digitalocean.com"
+      },
+      "before": null,
+      "after": "37c2e2605dec127b1469d6a88e2b9606e9d2c656ec7954fe2b5559969564c217",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.digitalocean.com/products/networking/dns/getting-started/dns-registrars/. Observes authoritative NS delegation to ns1.digitalocean.com only; does not establish compute hosting or active workloads."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "digitalocean-dns",
+        "detection_type": "ns",
+        "pattern": "ns2.digitalocean.com"
+      },
+      "before": null,
+      "after": "5dc944616e67a10e0c545ba93f91ceb2ed36015b83fe5d48b606b92fa9001837",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.digitalocean.com/products/networking/dns/getting-started/dns-registrars/. Observes authoritative NS delegation to ns2.digitalocean.com only; does not establish compute hosting or active workloads."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "digitalocean-dns",
+        "detection_type": "ns",
+        "pattern": "ns3.digitalocean.com"
+      },
+      "before": null,
+      "after": "a215841ed5b0318e3f697212eb7b947aae61251c62ffeffd0b0c26d6c3dbe828",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.digitalocean.com/products/networking/dns/getting-started/dns-registrars/. Observes authoritative NS delegation to ns3.digitalocean.com only; does not establish compute hosting or active workloads."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "hetzner-dns",
+        "detection_type": "ns",
+        "pattern": "helium.ns.hetzner.de"
+      },
+      "before": null,
+      "after": "c9226c2695c4a36c92cd828011a1a716ca93f61acc87a695c802dda521bfe80f",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.hetzner.com/networking/dns/overview/. Observes authoritative NS delegation to helium.ns.hetzner.de only; does not establish compute hosting or active workloads."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "hetzner-dns",
+        "detection_type": "ns",
+        "pattern": "hydrogen.ns.hetzner.com"
+      },
+      "before": null,
+      "after": "cad3fac6a0122a5aaee0d96f2ad919313c2243eb79030004695c64ec2d386f09",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.hetzner.com/networking/dns/overview/. Observes authoritative NS delegation to hydrogen.ns.hetzner.com only; does not establish compute hosting or active workloads."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "hetzner-dns",
+        "detection_type": "ns",
+        "pattern": "ns1.first-ns.de"
+      },
+      "before": null,
+      "after": "76ed27ae491c6bc16ac1322b901bc50e971528bc6461c79c74746385bc4ef876",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.hetzner.com/networking/dns/overview/. Observes authoritative NS delegation to Hetzner's documented Robot nameserver ns1.first-ns.de only; does not establish compute hosting or active workloads."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "hetzner-dns",
+        "detection_type": "ns",
+        "pattern": "oxygen.ns.hetzner.com"
+      },
+      "before": null,
+      "after": "28e3e56f69d66ed79cba1c7a2c23dd267c80e82541e494f2c6f381bd859a5b0a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.hetzner.com/networking/dns/overview/. Observes authoritative NS delegation to oxygen.ns.hetzner.com only; does not establish compute hosting or active workloads."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "hetzner-dns",
+        "detection_type": "ns",
+        "pattern": "robotns2.second-ns.de"
+      },
+      "before": null,
+      "after": "d98ab4fd0048e241caad79d432ed5dfe6402561dc59340bf6ca4ca6732e3b1eb",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.hetzner.com/networking/dns/overview/. Observes authoritative NS delegation to Hetzner's documented Robot nameserver robotns2.second-ns.de only; does not establish compute hosting or active workloads."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "hetzner-dns",
+        "detection_type": "ns",
+        "pattern": "robotns3.second-ns.com"
+      },
+      "before": null,
+      "after": "feda3b3a61c0707098c3f0e4db5b06b7b571813305765e1a8b5b17556f9c58a7",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.hetzner.com/networking/dns/overview/. Observes authoritative NS delegation to Hetzner's documented Robot nameserver robotns3.second-ns.com only; does not establish compute hosting or active workloads."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "vercel",
+        "detection_type": "ns",
+        "pattern": "ns1.vercel-dns.com"
+      },
+      "before": null,
+      "after": "435e524472feffac0116b5a39ed9528513f93a082f3f0439a989f0fde1e6393d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://vercel.com/docs/domains/working-with-domains/add-a-domain. Observes authoritative NS delegation to ns1.vercel-dns.com only; does not establish active deployments, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "vercel",
+        "detection_type": "ns",
+        "pattern": "ns2.vercel-dns.com"
+      },
+      "before": null,
+      "after": "31f127e1461ec82e50b4958570df7a5fe6feaf4d8fc760fe6ed3e2ccbde022ac",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://vercel.com/docs/domains/working-with-domains/add-a-domain. Observes authoritative NS delegation to ns2.vercel-dns.com only; does not establish active deployments, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "cloudflare-tunnel",
+        "detection_type": "cname_target",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.cfargotunnel\\.com\\.?$"
+      },
+      "before": null,
+      "after": "d918b17c1a7a535f15dbbce62c0fcdccf03064aae251cba7be7feea06ed2b3b6",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/dns/. Matches Cloudflare Tunnel's documented <UUID>.cfargotunnel.com CNAME target on a related host only; does not establish an active connector, origin reachability, or Zero Trust policy."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "github-pages",
+        "detection_type": "cname_target",
+        "pattern": "github.io"
+      },
+      "before": "c8e7fb3968e641bb3785d5fbe8744fe361d8bca55738b571775f1183cf88d283",
+      "after": "6488a0b1092c4015db35101c033e64dad01acc7bdc36ee906cedbd703b3edb64",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site. Updated reference to exact custom-domain guide and hedged description to observe CNAME routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "verticals.yaml",
+        "slug": "google-site",
+        "detection_type": "txt",
+        "pattern": "^google-site-verification="
+      },
+      "before": "c30e722d59cd2ba579a5ed8cc579e9e94eacc57baa051497f32284f9e5534477",
+      "after": "42cec45bc3ba40e56fd058c492d405b3c42908951116692f2a4565acabc55cc7",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://knowledge.workspace.google.com/admin/domains/verify-your-domain-with-a-txt-record. Updated canonical reference URL and hedged description so the TXT prefix observes an administrative verification token only without claiming completed verification or Google product adoption."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "icloud-mail",
+        "detection_type": "spf",
+        "pattern": "icloud.com"
+      },
+      "before": null,
+      "after": "8b65b49c80c65276ddf0afa918b1f1cb7b919f88c8297e7fb91704d625519e14",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://support.apple.com/en-us/102374. Adds Apple iCloud Mail's documented include:icloud.com custom-domain SPF reference only; does not establish positive authorization, active sending, or sole mail provider."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-acm",
+        "detection_type": "caa",
+        "pattern": "amazonaws.com"
+      },
+      "before": "aacc58d2a695656f48f2c36d8e36ae4f5cfb82ecfca095ee8b30f6f83dd552a9",
+      "after": "5c2175f0a341bc3a42bdcfaaa19575dfbb1d2e6a882b062f296c4f0ae2f811ec",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation re-checked 2026-12-14: https://docs.aws.amazon.com/acm/latest/userguide/setup.html. AWS Certificate Manager continues to document amazonaws.com as an accepted CAA issuer identifier; authorization does not establish certificate issuance."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-acm",
+        "detection_type": "caa",
+        "pattern": "awstrust.com"
+      },
+      "before": "cbf46f267e99deba0cde111f625ceaebe001284c1417923048857a1fc07845c5",
+      "after": "5ea7a2ae167cd9f833d72cb3665d0cba0407213da24188896b33ff12841ff4b5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation re-checked 2026-12-14: https://docs.aws.amazon.com/acm/latest/userguide/setup.html. AWS Certificate Manager continues to document awstrust.com as an accepted CAA issuer identifier; authorization does not establish certificate issuance."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "azure-static-web-apps",
+        "detection_type": "cname",
+        "pattern": "azurestaticapps.net"
+      },
+      "before": null,
+      "after": "68ec8d292f43d3a59669b331b6732dab516516c71e7549893070a796f948c5af",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain. Adds apex/www CNAME suffix azurestaticapps.net observing DNS routing only; does not establish active site serving, TLS status, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "cloudflare",
+        "detection_type": "txt",
+        "pattern": "^cloudflare_dashboard_sso="
+      },
+      "before": "50fec776122cb58ac2a01ec19db77b688d9761bbbfc01032ce59ce28a6deb055",
+      "after": "1c8ed627a15747f9e33fc23b496f1c778023313818f8b7e56f210e03e284ab42",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation re-checked 2026-12-14: https://developers.cloudflare.com/fundamentals/manage-members/dashboard-sso/. Cloudflare Dashboard SSO continues to document the cloudflare_dashboard_sso= TXT verification prefix; token publication does not establish an active connector."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "linode-dns",
+        "detection_type": "ns",
+        "pattern": "ns1.linode.com"
+      },
+      "before": null,
+      "after": "7dab9d2bf72b84bfd0730c66d01217de6856348203177ab1ef2dd5fe6d8f699e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://techdocs.akamai.com/cloud-computing/docs/ns-records. Observes authoritative NS delegation to ns1.linode.com only; does not establish compute hosting, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "linode-dns",
+        "detection_type": "ns",
+        "pattern": "ns2.linode.com"
+      },
+      "before": null,
+      "after": "dcf87aed53cc3c540fc7d3820c4ff2a8a7ea6eff2f1a79179c037f307adce856",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://techdocs.akamai.com/cloud-computing/docs/ns-records. Observes authoritative NS delegation to ns2.linode.com only; does not establish compute hosting, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "linode-dns",
+        "detection_type": "ns",
+        "pattern": "ns3.linode.com"
+      },
+      "before": null,
+      "after": "954e6896d96b7fc88958fdf74ca9e52ab9dc34474558c85d61ab6a1f236f0ac0",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://techdocs.akamai.com/cloud-computing/docs/ns-records. Observes authoritative NS delegation to ns3.linode.com only; does not establish compute hosting, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "linode-dns",
+        "detection_type": "ns",
+        "pattern": "ns4.linode.com"
+      },
+      "before": null,
+      "after": "96e2ecfcd076e53fda37ce33e3c0aa79a6a24ef0d50ca59d70aea932da2f34b8",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://techdocs.akamai.com/cloud-computing/docs/ns-records. Observes authoritative NS delegation to ns4.linode.com only; does not establish compute hosting, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "linode-dns",
+        "detection_type": "ns",
+        "pattern": "ns5.linode.com"
+      },
+      "before": null,
+      "after": "e3ce1f910c1c793f32e2c272d8712c7214ac30c405143994a9537fd46e1aa825",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://techdocs.akamai.com/cloud-computing/docs/ns-records. Observes authoritative NS delegation to ns5.linode.com only; does not establish compute hosting, traffic, or account ownership."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "aaf",
+        "detection_type": "cname_target",
+        "pattern": "aaf.edu.au"
+      },
+      "before": "3300124b3bc0837afd60893bd13ac28ecf71eaf393117aff0a47e02b1eec9d74",
+      "after": "cb68293c0d9b1af5fb1adca9560e3749907873b896f85f32603a58b4c101b6db",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation re-checked 2026-12-14: https://support.aaf.edu.au/support/solutions/articles/19000133800-on-premise-idp-migration-to-rapid-idp. AAF Rapid IdP migration guide continues to document customer CNAME targets under aaf.edu.au."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "azure-cdn",
+        "detection_type": "cname_target",
+        "pattern": "azurefd.net"
+      },
+      "before": "a094daae4cc6235a9b84ed5158d35e907395ee6d2b8caaa9211f47a0e6d49267",
+      "after": "c6b3f78f03871949f9272b5320c1c2499c25900e3519635ed0948eb652207a48",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/how-to-add-custom-domain. Updated reference to Azure Front Door custom-domain guide and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "azure-static-web-apps",
+        "detection_type": "cname_target",
+        "pattern": "azurestaticapps.net"
+      },
+      "before": "abe30bed318e780e6aecd99b7b540f4397cdb0a8d64a6f8921ca99492f53c332",
+      "after": "118863b0e41cfc0b6b8398344567bb48c000537c9fde3db09057f61bb127e8b8",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain. Verified azurestaticapps.net CNAME target and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "render",
+        "detection_type": "cname_target",
+        "pattern": "onrender.com"
+      },
+      "before": null,
+      "after": "6e920f402942291ff1ee704995cfb5fc9df3e548bdf5ede395d2cf6b5c94899c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://render.com/docs/configure-other-dns. Adds Render's documented onrender.com subdomain CNAME target observing DNS routing on the queried related host only; does not establish active deployments or account ownership."
     }
   ]
 }

@@ -158,6 +158,22 @@ fingerprints:
       Nonempty Vercel domain-verification marker at _vercel.
       Publication does not establish completed verification,
       account ownership, DNS delegation, or active hosting.
+  - type: ns
+    pattern: ns1.vercel-dns.com
+    reference: https://vercel.com/docs/domains/working-with-domains/add-a-domain
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Vercel's documented nameserver
+      `ns1.vercel-dns.com`. Observes DNS delegation to Vercel DNS; does not
+      establish active deployments, traffic, or account ownership.
+  - type: ns
+    pattern: ns2.vercel-dns.com
+    reference: https://vercel.com/docs/domains/working-with-domains/add-a-domain
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Vercel's documented nameserver
+      `ns2.vercel-dns.com`. Observes DNS delegation to Vercel DNS; does not
+      establish active deployments, traffic, or account ownership.
 - name: Webflow
   slug: webflow
   category: DevTools & Infrastructure
@@ -341,7 +357,7 @@ fingerprints:
   - type: txt
     pattern: ^cloudflare_dashboard_sso=
     reference: https://developers.cloudflare.com/fundamentals/manage-members/dashboard-sso/
-    verified: 2026-07-17
+    verified: '2026-12-14'
     description: >-
       Cloudflare Dashboard SSO email-domain verification token.
       The record shows that an SSO connector verification was
@@ -1096,7 +1112,7 @@ fingerprints:
   - type: caa
     pattern: awstrust.com
     reference: https://docs.aws.amazon.com/acm/latest/userguide/setup.html
-    verified: 2026-07-17
+    verified: '2026-12-14'
     description: >-
       CAA record authorizing the `awstrust.com` Amazon CA
       identifier accepted by AWS Certificate Manager. It does
@@ -1104,7 +1120,7 @@ fingerprints:
   - type: caa
     pattern: amazonaws.com
     reference: https://docs.aws.amazon.com/acm/latest/userguide/setup.html
-    verified: 2026-07-17
+    verified: '2026-12-14'
     description: >-
       CAA record authorizing the `amazonaws.com` Amazon CA
       identifier accepted by AWS Certificate Manager. It does
@@ -1358,3 +1374,180 @@ fingerprints:
       infrastructure management. Claiming a domain is an account
       administrative step; it does not establish that any managed
       infrastructure is deployed or currently reporting.
+- name: Cloudflare Tunnel
+  slug: cloudflare-tunnel
+  category: Infrastructure
+  confidence: high
+  product_family: Cloudflare Zero Trust
+  parent_vendor: Cloudflare
+  detections:
+  - type: cname
+    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.cfargotunnel\.com\.?$
+    reference: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/dns/
+    verified: '2026-12-14'
+    description: >-
+      CNAME pointing to Cloudflare Tunnel's documented `<UUID>.cfargotunnel.com`
+      routing hostname. Observes a tunnel-shaped CNAME target only; does not
+      establish an active cloudflared connector, live origin reachability,
+      Zero Trust policy enforcement, or account ownership.
+- name: Hetzner DNS
+  slug: hetzner-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Hetzner
+  detections:
+  - type: ns
+    pattern: hydrogen.ns.hetzner.com
+    reference: https://docs.hetzner.com/networking/dns/overview/
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Hetzner's documented DNS Console nameserver
+      `hydrogen.ns.hetzner.com`. Observes DNS delegation to Hetzner; does not
+      establish compute hosting, traffic, or account ownership.
+  - type: ns
+    pattern: oxygen.ns.hetzner.com
+    reference: https://docs.hetzner.com/networking/dns/overview/
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Hetzner's documented DNS Console nameserver
+      `oxygen.ns.hetzner.com`. Observes DNS delegation to Hetzner; does not
+      establish compute hosting, traffic, or account ownership.
+  - type: ns
+    pattern: helium.ns.hetzner.de
+    reference: https://docs.hetzner.com/networking/dns/overview/
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Hetzner's documented DNS Console nameserver
+      `helium.ns.hetzner.de`. Observes DNS delegation to Hetzner; does not
+      establish compute hosting, traffic, or account ownership.
+  - type: ns
+    pattern: ns1.first-ns.de
+    reference: https://docs.hetzner.com/networking/dns/overview/
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Hetzner's documented Robot nameserver
+      `ns1.first-ns.de`. Observes DNS delegation to Hetzner; does not
+      establish compute hosting, traffic, or account ownership.
+  - type: ns
+    pattern: robotns2.second-ns.de
+    reference: https://docs.hetzner.com/networking/dns/overview/
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Hetzner's documented Robot nameserver
+      `robotns2.second-ns.de`. Observes DNS delegation to Hetzner; does not
+      establish compute hosting, traffic, or account ownership.
+  - type: ns
+    pattern: robotns3.second-ns.com
+    reference: https://docs.hetzner.com/networking/dns/overview/
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Hetzner's documented Robot nameserver
+      `robotns3.second-ns.com`. Observes DNS delegation to Hetzner; does not
+      establish compute hosting, traffic, or account ownership.
+- name: DigitalOcean DNS
+  slug: digitalocean-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: DigitalOcean
+  detections:
+  - type: ns
+    pattern: ns1.digitalocean.com
+    reference: https://docs.digitalocean.com/products/networking/dns/getting-started/dns-registrars/
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching DigitalOcean's documented nameserver
+      `ns1.digitalocean.com`. Observes DNS delegation to DigitalOcean; does not
+      establish droplet hosting, traffic, or account ownership.
+  - type: ns
+    pattern: ns2.digitalocean.com
+    reference: https://docs.digitalocean.com/products/networking/dns/getting-started/dns-registrars/
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching DigitalOcean's documented nameserver
+      `ns2.digitalocean.com`. Observes DNS delegation to DigitalOcean; does not
+      establish droplet hosting, traffic, or account ownership.
+  - type: ns
+    pattern: ns3.digitalocean.com
+    reference: https://docs.digitalocean.com/products/networking/dns/getting-started/dns-registrars/
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching DigitalOcean's documented nameserver
+      `ns3.digitalocean.com`. Observes DNS delegation to DigitalOcean; does not
+      establish droplet hosting, traffic, or account ownership.
+- name: AT Protocol Handle
+  slug: atproto
+  category: Identity & Security
+  confidence: high
+  detections:
+  - type: subdomain_txt
+    pattern: '_atproto:^did=did:[a-z]+:[a-zA-Z0-9._:%-]+$'
+    reference: https://atproto.com/specs/handle
+    verified: '2026-12-14'
+    description: >-
+      TXT declaration at `_atproto.<domain>` matching the AT Protocol
+      handle-to-DID format (`did=did:<method>:<id>`). Observes the DNS
+      handle record only; recon does not resolve the DID document, confirm
+      bidirectional handle verification, identify a specific Personal Data
+      Server or application (such as Bluesky), or establish active account use.
+- name: Linode DNS (Akamai)
+  slug: linode-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Akamai
+  detections:
+  - type: ns
+    pattern: ns1.linode.com
+    reference: https://techdocs.akamai.com/cloud-computing/docs/ns-records
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Akamai Linode DNS Manager's documented
+      nameserver `ns1.linode.com`. Observes DNS delegation to Linode DNS;
+      does not establish compute hosting, traffic, or account ownership.
+  - type: ns
+    pattern: ns2.linode.com
+    reference: https://techdocs.akamai.com/cloud-computing/docs/ns-records
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Akamai Linode DNS Manager's documented
+      nameserver `ns2.linode.com`. Observes DNS delegation to Linode DNS;
+      does not establish compute hosting, traffic, or account ownership.
+  - type: ns
+    pattern: ns3.linode.com
+    reference: https://techdocs.akamai.com/cloud-computing/docs/ns-records
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Akamai Linode DNS Manager's documented
+      nameserver `ns3.linode.com`. Observes DNS delegation to Linode DNS;
+      does not establish compute hosting, traffic, or account ownership.
+  - type: ns
+    pattern: ns4.linode.com
+    reference: https://techdocs.akamai.com/cloud-computing/docs/ns-records
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Akamai Linode DNS Manager's documented
+      nameserver `ns4.linode.com`. Observes DNS delegation to Linode DNS;
+      does not establish compute hosting, traffic, or account ownership.
+  - type: ns
+    pattern: ns5.linode.com
+    reference: https://techdocs.akamai.com/cloud-computing/docs/ns-records
+    verified: '2026-12-14'
+    description: >-
+      Authoritative NS host matching Akamai Linode DNS Manager's documented
+      nameserver `ns5.linode.com`. Observes DNS delegation to Linode DNS;
+      does not establish compute hosting, traffic, or account ownership.
+- name: Azure Static Web Apps
+  slug: azure-static-web-apps
+  category: Infrastructure
+  confidence: high
+  product_family: Static Web Apps
+  parent_vendor: Microsoft
+  detections:
+  - type: cname
+    pattern: azurestaticapps.net
+    reference: https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain
+    verified: '2026-12-14'
+    description: >-
+      CNAME terminating in Azure Static Web Apps' documented
+      `azurestaticapps.net` custom-domain endpoint suffix. Observes DNS
+      routing only; does not establish active site serving, TLS status,
+      or account ownership.
