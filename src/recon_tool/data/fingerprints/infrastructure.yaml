@@ -607,13 +607,13 @@ fingerprints:
   detections:
   - type: cname
     pattern: azurewebsites.net
-    reference: https://learn.microsoft.com/en-us/azure/app-service/app-service-web-tutorial-custom-domain
+    reference: https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-bindings
+    verified: '2026-12-14'
     description: >-
-      CNAME terminating in azurewebsites.net (Azure App
-      Service / Web Apps default hostname domain). Indicates
-      the domain has at least one subdomain delegating to an
-      App Service, which can host web apps, APIs, or Azure
-      Functions in the App Service plan.
+      CNAME terminating in Azure App Service's documented
+      `azurewebsites.net` default hostname suffix. Observes DNS
+      routing to that suffix only; does not establish active web
+      apps, APIs, deployments, or account ownership.
 - name: Azure Traffic Manager
   slug: azure-tm
   category: Infrastructure
@@ -716,11 +716,12 @@ fingerprints:
   - type: cname
     pattern: herokuapp.com
     reference: https://devcenter.heroku.com/articles/custom-domains
+    verified: '2026-12-14'
     description: >-
-      CNAME terminating in herokuapp.com (Heroku is a
-      Salesforce-owned application platform). Indicates the
-      domain has at least one subdomain delegating to a
-      Heroku dyno or formation.
+      CNAME terminating in Heroku's documented `herokuapp.com`
+      application hostname suffix. Observes DNS routing to that
+      suffix only; does not establish an active Heroku dyno,
+      traffic, or account ownership.
 - name: WP Engine
   slug: wpengine
   category: Infrastructure

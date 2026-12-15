@@ -419,21 +419,25 @@ fingerprints:
   - type: cname_target
     pattern: cname.descope.com
     reference: https://docs.descope.com/how-to-deploy-to-production/custom-domain
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Descope custom-domain CNAME target for hosted authentication
-      pages on US projects. Indicates the org delegates at least
-      one branded auth subdomain to Descope for customer identity
-      flows. Hosting-binding signal only; it does not identify
-      enabled auth methods or tenant policy.
+      Subdomain CNAME target matching Descope's documented US
+      regional custom-domain target `cname.descope.com`. Observes
+      DNS routing on the queried related host only; does not
+      establish active authentication traffic, enabled auth
+      methods, or tenant policy.
   - type: cname_target
     pattern: cname.euc1.descope.com
     reference: https://docs.descope.com/how-to-deploy-to-production/custom-domain
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Descope custom-domain CNAME target for hosted authentication
-      pages on EU projects. Same identity-flow binding semantics as
-      the US target, with regional Descope hosting.
+      Subdomain CNAME target matching Descope's documented EU
+      regional custom-domain target `cname.euc1.descope.com`.
+      Observes DNS routing on the queried related host only; does
+      not establish active authentication traffic, enabled auth
+      methods, or tenant policy.
 
 - name: Clerk
   slug: clerk
@@ -495,13 +499,15 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: sendgrid.net
-    reference: https://docs.sendgrid.com/ui/account-and-settings/how-to-set-up-domain-authentication
+    reference: https://www.twilio.com/docs/sendgrid/ui/account-and-settings/how-to-set-up-domain-authentication
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Subdomain CNAMEs into sendgrid.net, typically a branded
-      sending-domain or click-tracking subdomain on a SendGrid
-      (Twilio) account. Indicates the domain uses SendGrid for
-      transactional or bulk outbound email.
+      Subdomain CNAME target terminating in Twilio SendGrid's
+      documented `sendgrid.net` domain-authentication target
+      suffix. Observes DNS routing on the queried related host
+      only; does not establish active outbound mail delivery or
+      account ownership.
 
 - name: Mailchimp
   slug: mailchimp
@@ -2036,14 +2042,15 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: s3-website
-    reference: https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html
+    reference: https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteEndpoints.html
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      AWS S3 static-website-hosting endpoint CNAME (region- agnostic
-      substring match). Indicates the org runs at least one static
-      site hosted directly from an S3 bucket. Does not by itself
-      indicate the bucket policy or whether CloudFront fronts the
-      bucket.
+      Subdomain CNAME target matching AWS S3's documented
+      `s3-website` static-website endpoint family. Observes DNS
+      routing on the queried related host only; does not establish
+      an active static site, bucket policy, or CloudFront origin
+      configuration.
 
 - name: AWS EC2
   slug: aws-ec2
@@ -2294,12 +2301,14 @@ fingerprints:
   - type: cname_target
     pattern: stripecdn.com
     reference: https://docs.stripe.com/payments/checkout/custom-domains
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Subdomain CNAMEs into stripecdn.com (Stripe's hosted
-      checkout and dashboard CDN). Indicates the domain
-      proxies Stripe checkout, customer portal, or related
-      assets under a branded subdomain.
+      Subdomain CNAME target terminating in Stripe's documented
+      `stripecdn.com` custom-domain target suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      active checkout traffic, payment processing, or account
+      ownership.
 
 - name: Apigee
   slug: apigee
@@ -2447,20 +2456,24 @@ fingerprints:
   - type: cname_target
     pattern: herokudns.com
     reference: https://devcenter.heroku.com/articles/custom-domains
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Subdomain CNAMEs into herokudns.com (Heroku's
-      custom-domain CNAME endpoint, used for SSL-enabled
-      apps). Indicates the domain delegates an app subdomain
-      to a Heroku dyno or formation.
+      Subdomain CNAME target terminating in Heroku's documented
+      `herokudns.com` custom-domain DNS target suffix. Observes
+      DNS routing on the queried related host only; does not
+      establish an active Heroku app, TLS state, or account
+      ownership.
   - type: cname_target
     pattern: herokuapp.com
     reference: https://devcenter.heroku.com/articles/custom-domains
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Subdomain CNAMEs into herokuapp.com (Heroku's
-      default-app hostname domain). Indicates the domain
-      delegates to a Heroku-hosted application.
+      Subdomain CNAME target terminating in Heroku's documented
+      `herokuapp.com` application hostname suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      an active Heroku app, traffic, or account ownership.
 
 - name: GitHub Pages
   slug: github-pages
@@ -2515,12 +2528,15 @@ fingerprints:
       domain verification, or active hosting.
   - type: cname_target
     pattern: vercel.app
-    reference: https://vercel.com/docs/projects/domains
+    reference: https://vercel.com/docs/domains/working-with-domains/add-a-domain
+    verified: '2026-12-14'
     tier: application
     description: >-
-      CNAME routing to a Vercel application hostname. Does not
-      establish authoritative DNS delegation, completed domain
-      verification, or active hosting.
+      Subdomain CNAME target terminating in Vercel's documented
+      `vercel.app` deployment hostname suffix. Observes DNS routing
+      on the queried related host only; does not establish
+      authoritative DNS delegation, completed domain verification,
+      or active hosting.
   - type: cname_target
     pattern: vercel-dns-017.com
     reference: https://vercel.com/docs/domains/working-with-domains/add-a-domain
@@ -2634,12 +2650,14 @@ fingerprints:
   - type: cname_target
     pattern: cloudfront.net
     reference: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into cloudfront.net (AWS CloudFront
-      CDN distribution). Indicates the domain proxies
-      traffic through a CloudFront distribution, commonly
-      in front of S3, API Gateway, or ELB origins.
+      Subdomain CNAME target terminating in AWS CloudFront's
+      documented `cloudfront.net` distribution hostname suffix.
+      Observes DNS routing on the queried related host only; does
+      not establish active CDN traffic, origin architecture, or
+      account ownership.
 
 - name: AWS Elastic Load Balancer
   slug: aws-elb
@@ -2648,13 +2666,15 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: elb.amazonaws.com
-    reference: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html
+    reference: https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/using-domain-names-with-elb.html
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into elb.amazonaws.com (AWS Classic
-      Load Balancer or unscoped regional ELB endpoint).
-      Indicates the domain delegates to an AWS load
-      balancer fronting EC2, ECS, or EKS workloads.
+      Subdomain CNAME target terminating in AWS Elastic Load
+      Balancing's documented `elb.amazonaws.com` hostname suffix.
+      Observes DNS routing on the queried related host only; does
+      not establish active load-balanced workloads, backing compute
+      type, or account ownership.
 
 - name: AWS Global Accelerator
   slug: aws-global-accelerator
@@ -2680,12 +2700,14 @@ fingerprints:
   - type: cname_target
     pattern: awsapprunner.com
     reference: https://docs.aws.amazon.com/apprunner/latest/dg/manage-custom-domains.html
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into awsapprunner.com (AWS App Runner
-      managed-container endpoint). Indicates the domain
-      delegates to an App Runner service, AWS's managed
-      container-deployment offering.
+      Subdomain CNAME target terminating in AWS App Runner's
+      documented `awsapprunner.com` service hostname suffix.
+      Observes DNS routing on the queried related host only; does
+      not establish active container workloads or account
+      ownership.
 
 - name: AWS Elastic Beanstalk
   slug: aws-eb
@@ -2695,12 +2717,14 @@ fingerprints:
   - type: cname_target
     pattern: elasticbeanstalk.com
     reference: https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/customdomains.html
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into elasticbeanstalk.com (AWS
-      Elastic Beanstalk PaaS endpoint). Indicates the domain
-      delegates to a Beanstalk environment, typically a
-      multi-tier application managed by Beanstalk.
+      Subdomain CNAME target terminating in AWS Elastic Beanstalk's
+      documented `elasticbeanstalk.com` environment hostname
+      suffix. Observes DNS routing on the queried related host
+      only; does not establish active application workloads or
+      account ownership.
 
 - name: Akamai
   slug: akamai
@@ -2817,12 +2841,13 @@ fingerprints:
   - type: cname_target
     pattern: azureedge.net
     reference: https://learn.microsoft.com/en-us/azure/cdn/cdn-map-content-to-custom-domain
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into azureedge.net (Azure CDN edge,
-      across Standard from Microsoft and the deprecating
-      Akamai and Verizon partner tiers). Indicates the
-      domain delegates to an Azure CDN profile.
+      Subdomain CNAME target terminating in Azure CDN's documented
+      `azureedge.net` endpoint hostname suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      active CDN traffic, partner tier, or account ownership.
   - type: cname_target
     pattern: azurefd.net
     reference: https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/how-to-add-custom-domain
@@ -2841,13 +2866,15 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: trafficmanager.net
-    reference: https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-overview
+    reference: https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-point-internet-domain
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into trafficmanager.net (Azure
-      Traffic Manager DNS-based traffic routing). Indicates
-      the domain uses Traffic Manager for DNS-level failover
-      or geographic routing.
+      Subdomain CNAME target terminating in Azure Traffic Manager's
+      documented `trafficmanager.net` profile hostname suffix.
+      Observes DNS routing on the queried related host only; does
+      not establish active failover routing, geographic policy, or
+      account ownership.
 
 - name: Google Workspace
   slug: google-workspace
@@ -3534,9 +3561,15 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: c.storage.googleapis.com
+    reference: https://docs.cloud.google.com/storage/docs/request-endpoints
+    verified: '2026-12-14'
     tier: infrastructure
-    description: GCS custom-domain CNAME target for buckets serving static content under a CNAME-mapped subdomain; documented as the canonical target for the legacy ``c.storage.googleapis.com`` mapping.
-    reference: https://cloud.google.com/storage/docs/hosting-static-website
+    description: >-
+      Subdomain CNAME target matching Google Cloud Storage's
+      documented `c.storage.googleapis.com` custom-domain CNAME
+      target. Observes DNS routing on the queried related host
+      only; does not establish active static serving, bucket
+      visibility, or account ownership.
 
 # ── AWS — customer-facing service endpoints not yet catalogued ─────────────
 
@@ -3590,14 +3623,26 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: blob.core.windows.net
+    reference: https://learn.microsoft.com/en-us/azure/storage/blobs/storage-custom-domain-name
+    verified: '2026-12-14'
     tier: infrastructure
-    description: Azure Blob Storage endpoint; custom-domain-mapped containers CNAME to ``<account>.blob.core.windows.net``.
-    reference: https://learn.microsoft.com/azure/storage/blobs/storage-custom-domain-name
+    description: >-
+      Subdomain CNAME target terminating in Azure Blob Storage's
+      documented `blob.core.windows.net` endpoint suffix. Observes
+      DNS routing on the queried related host only; does not
+      establish public blob access, active serving, or account
+      ownership.
   - type: cname_target
     pattern: web.core.windows.net
+    reference: https://learn.microsoft.com/en-us/azure/storage/blobs/storage-custom-domain-name
+    verified: '2026-12-14'
     tier: infrastructure
-    description: Azure Storage static-website endpoint; the ``$web`` container is served from ``<account>.z<region>.web.core.windows.net``.
-    reference: https://learn.microsoft.com/azure/storage/blobs/storage-blob-static-website
+    description: >-
+      Subdomain CNAME target terminating in Azure Storage's
+      documented `web.core.windows.net` static-website endpoint
+      suffix. Observes DNS routing on the queried related host
+      only; does not establish active static serving, container
+      contents, or account ownership.
 
 - name: Azure Static Web Apps
   slug: azure-static-web-apps
@@ -3652,9 +3697,15 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: azurewebsites.net
+    reference: https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-bindings
+    verified: '2026-12-14'
     tier: infrastructure
-    description: Azure App Service customer-facing endpoint; web apps with custom domains CNAME to ``<app>.azurewebsites.net`` before App Service serves the response.
-    reference: https://learn.microsoft.com/azure/app-service/app-service-web-tutorial-custom-domain
+    description: >-
+      Subdomain CNAME target terminating in Azure App Service's
+      documented `azurewebsites.net` default hostname suffix.
+      Observes DNS routing on the queried related host only; does
+      not establish active web apps, deployments, or account
+      ownership.
 
 # ── Oracle Cloud Infrastructure (OCI) ──────────────────────────────────────
 
@@ -5457,11 +5508,13 @@ fingerprints:
   - type: cname_target
     pattern: supabase.co
     reference: https://supabase.com/docs/guides/platform/custom-domains
+    verified: '2026-12-14'
     description: >-
-      Supabase custom-domain CNAME target (`*.supabase.co`).
-      Indicates a branded subdomain routes to a Supabase project
-      for API, Auth, Storage, or Edge Functions traffic. It does
-      not indicate database contents or project plan.
+      Subdomain CNAME target terminating in Supabase's documented
+      `supabase.co` project hostname suffix. Observes DNS routing
+      on the queried related host only; does not establish active
+      API traffic, database contents, project plan, or account
+      ownership.
 - name: K15t (Scroll Viewport)
   slug: k15t-scroll-viewport
   category: Collaboration
