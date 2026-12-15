@@ -658,16 +658,13 @@ fingerprints:
       not prove that every name under the suffix is a Fastly
       service. The example hostnames were not added.
   - type: cname
-    pattern: fastly\.net$|fastlylb\.net$
+    pattern: (?:^|\.)(?:fastly|fastlylb)\.net\.?$
     reference: https://www.fastly.com/documentation/guides/getting-started/domains/working-with-domains/working-with-cname-records-and-your-dns-provider/
-    verified: '2026-11-16'
+    verified: '2026-12-15'
     description: >-
-      CNAME ending in fastly.net or fastlylb.net. The DNS
-      provider page prints CNAME record values ending in
-      fastly.net. This observes that ending. It does not
-      prove that every matching name is a Fastly service.
-      The page does not print fastlylb.net. The example
-      hostnames were not added.
+      CNAME terminating on DNS label boundaries at `fastly.net` or
+      `fastlylb.net`. Observes DNS routing toward Fastly's edge suffixes only;
+      does not establish active CDN serving, TLS status, or account ownership.
 - name: Shopify
   slug: shopify
   category: Infrastructure
@@ -790,16 +787,14 @@ fingerprints:
       that the load balancer is the only routing target. The
       example name was not added.
   - type: cname
-    pattern: .elb.
-    reference: https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/using-domain-names-with-elb.html
-    verified: '2026-11-16'
+    pattern: \.elb\.[a-z0-9-]+\.amazonaws\.com(?:\.cn)?\.?$
+    reference: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html
+    verified: '2026-12-15'
     description: >-
-      CNAME containing `.elb.`. The Classic Load Balancer
-      domain name page prints a DNS name containing that
-      infix and says to create a CNAME to the load balancer.
-      This observes that infix. It does not prove that every
-      hostname containing the infix is an AWS load balancer.
-      The example name was not added.
+      CNAME terminating in AWS Elastic Load Balancing's regional
+      `<name>.elb.<region>.amazonaws.com` (or `.amazonaws.com.cn`) hostname
+      format. Observes DNS routing only; does not establish active load
+      balancing, backend availability, or AWS account ownership.
 - name: AWS S3
   slug: aws-s3
   category: Infrastructure
@@ -816,26 +811,23 @@ fingerprints:
       does not prove that static website hosting is enabled.
       The example bucket was not added.
   - type: cname
-    pattern: .s3-website-
+    pattern: \.s3-website-[a-z0-9-]+\.amazonaws\.com(?:\.cn)?\.?$
     reference: https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteEndpoints.html
-    verified: '2026-11-16'
+    verified: '2026-12-15'
     description: >-
-      CNAME containing `.s3-website-`. The website endpoints
-      page prints the dash regional form with a name before
-      that infix. This observes that infix. It does not prove
-      that every name containing the infix is a website
-      endpoint. The example bucket and region placeholder
-      were not added.
+      CNAME terminating in AWS S3's documented dash-format static website
+      endpoint (`*.s3-website-<region>.amazonaws.com` or `.amazonaws.com.cn`).
+      Observes DNS routing only; does not establish active website hosting,
+      bucket content, or AWS account ownership.
   - type: cname
-    pattern: .s3-website.
+    pattern: \.s3-website\.[a-z0-9-]+\.amazonaws\.com(?:\.cn)?\.?$
     reference: https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteEndpoints.html
-    verified: '2026-11-16'
+    verified: '2026-12-15'
     description: >-
-      CNAME containing `.s3-website.`. The website endpoints
-      page prints a host containing that infix and says to
-      add a DNS CNAME to that form. This observes that infix.
-      It does not prove that every name containing the infix
-      is a website endpoint. The example bucket was not added.
+      CNAME terminating in AWS S3's documented dot-format static website
+      endpoint (`*.s3-website.<region>.amazonaws.com` or `.amazonaws.com.cn`).
+      Observes DNS routing only; does not establish active website hosting,
+      bucket content, or AWS account ownership.
 - name: AWS Elastic Beanstalk
   slug: aws-eb
   category: Infrastructure
@@ -859,21 +851,20 @@ fingerprints:
   detections:
   - type: cname
     pattern: appspot.com
-    reference: https://cloud.google.com/appengine/docs/standard/mapping-custom-domains
+    reference: https://docs.cloud.google.com/appengine/docs/standard/how-requests-are-routed
+    verified: '2026-12-15'
     description: >-
-      CNAME terminating in appspot.com (Google App Engine's
-      default hostname domain). Indicates the domain
-      delegates to an App Engine service.
+      CNAME terminating in Google App Engine's documented `appspot.com`
+      default hostname suffix. Observes DNS routing only; does not establish
+      active App Engine serving, deployment status, or GCP project ownership.
   - type: cname
     pattern: run.app
-    reference: https://cloud.google.com/run/docs/mapping-custom-domains
+    reference: https://docs.cloud.google.com/run/docs/mapping-custom-domains
+    verified: '2026-12-15'
     description: >-
-      CNAME terminating in run.app (Google Cloud Run's
-      default hostname domain). Indicates the domain
-      delegates to a Cloud Run container service. Cloud Run
-      is GCP's serverless container platform; presence of
-      this CNAME suggests modern GCP usage patterns rather
-      than legacy App Engine.
+      CNAME terminating in Google Cloud Run's documented `run.app` service
+      hostname suffix. Observes DNS routing only; does not establish active
+      Cloud Run serving, container workloads, or GCP project ownership.
 - name: Azure Front Door
   slug: azure-fd
   category: Infrastructure
@@ -1341,14 +1332,14 @@ fingerprints:
       registered with a Splunk organization, typically for
       SSO federation.
   - type: cname
-    pattern: signalfx\.com$
-    reference: https://docs.splunk.com/observability/en/
+    pattern: signalfx.com
+    reference: https://github.com/signalfx/splunk-otel-collector/blob/main/README.md
+    verified: '2026-12-15'
     description: >-
-      CNAME terminating in signalfx.com (SignalFx was the
-      observability product Splunk acquired in 2019, now
-      sold as Splunk Observability Cloud; the signalfx.com
-      domain persists for legacy ingestion endpoints).
-      Indicates the domain uses Splunk Observability.
+      CNAME terminating on DNS label boundaries at `signalfx.com`, Splunk
+      Observability Cloud's legacy SignalFx endpoint suffix. Observes DNS
+      routing only; does not establish active telemetry ingestion, product
+      tier, or account ownership.
 - name: Infoblox
   slug: infoblox
   category: Infrastructure

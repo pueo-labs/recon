@@ -25,7 +25,7 @@ caveats. No evaluation holdout becomes a development queue.
 
 ## How the catalog grows today
 
-The catalog carries 884 entries and 1,156 detection rules across nine populated
+The catalog carries 890 entries and 1,162 detection rules across nine populated
 types: `cname_target`, `cname`, `txt`, `spf`, `dmarc_rua`, `mx`, `ns`, `caa`,
 and `subdomain_txt`. The grammar and runtime also support `srv`, but the built-in
 catalog currently has no `srv` rules. New rules come from a corpus-mining loop:
@@ -55,7 +55,7 @@ complete. Its [aggregate result](../validation/2026-08-14-catalog-drift-round.md
 reports complete measurement, no decline beyond the frozen review threshold,
 no catalog promotion, and the exact catalog-driven `subdomain_txt`
 measurement-surface change. After the December 15, 2026 reference checks,
-400 of 1,156 detections carry a `verified` date (34.6 percent).
+409 of 1,162 detections carry a `verified` date (35.2 percent).
 The date records a review of the public pattern. It says nothing about
 active use at any particular organization.
 That share is the dated floor, not a reason to stamp today's date on the
@@ -239,8 +239,8 @@ and the [documented CNAME round](../validation/2026-09-05-documented-cname-revie
 and 166 dated detections of 1,113 (14.9 percent) on 2026-09-08 after
 adding documented Tailscale, PostHog, and Resend rules
 ([review](../validation/2026-09-08-documented-fingerprint-review.md)).
-As of 2026-12-15, the catalog holds 400 dated detections of 1,156 (34.6 percent)
-across 884 entries and 706 unique slugs after the October through December
+As of 2026-12-15, the catalog holds 409 dated detections of 1,162 (35.2 percent)
+across 890 entries and 711 unique slugs after the October through December
 first-party documentation passes and December 14-15 verified catalog rounds.
 An explicit `--effective-catalog` audit includes local additions and is not a
 canonical baseline. The diff-aware `scripts/check_fingerprint_freshness.py`
@@ -474,8 +474,8 @@ already holds at the end of a normal lookup.
 | Certificate transparency | Disabled in the 2026-07-17 round | Chain discovery ran on the common-subdomain probe alone. CT is where the existing `cname_target` rules came from. |
 
 These are ranked deliberately. The first three add an evidence path to slugs
-that already exist, which is worth more than a new vendor: 580 of 706 slugs
-(82.2 percent) define exactly one detection type as of 2026-12-15 (compared
+that already exist, which is worth more than a new vendor: 585 of 711 slugs
+(82.3 percent) define exactly one detection type as of 2026-12-15 (compared
 with 569 of 679 in [the 2026-07-25 base-rate memo](../validation/2026-07-25-pattern-base-rates.md)),
 so no amount of new single-path vendors improves the share of claims that can
 be corroborated.
