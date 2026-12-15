@@ -65,6 +65,7 @@ docs/accuracy.md
 !/validation/policy_sensitivity.py
 !/validation/identity_sensitivity.py
 !/validation/cross_channel_sensitivity.py
+!/validation/full_network_sensitivity.py
 !/validation/bounded_catalog_collection.py
 !/validation/catalog_freshness.py
 !/validation/catalog_maintenance.py

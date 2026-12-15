@@ -199,13 +199,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: verygoodproxy.com
-    reference: https://www.verygoodsecurity.com
+    reference: https://docs.verygoodsecurity.com/vault/http-proxy/inbound-connection/custom-hostnames
+    verified: '2026-12-15'
     tier: application
     description: >-
-      Custom subdomain CNAMEd to a Very Good Security (VGS) proxy
-      route. Suggests the org routes traffic through VGS for
-      tokenization / data redaction (PCI / PII). Hosting-binding
-      signal only, not a data-volume signal.
+      Subdomain CNAME terminating in Very Good Security's documented
+      `verygoodproxy.com` inbound proxy suffix (`*.live.verygoodproxy.com` or
+      `*.sandbox.verygoodproxy.com`). Observes DNS routing only; does not
+      establish active traffic, data classification, or account ownership.
 
 - name: SecurityPal
   slug: securitypal
@@ -487,13 +488,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: mailgun.org
-    reference: https://documentation.mailgun.com/en/latest/quickstart-sending.html
+    reference: https://help.mailgun.com/hc/en-us/articles/360011566033-HTTPS-Tracking-Links
+    verified: '2026-12-15'
     tier: application
     description: >-
-      Subdomain CNAMEs into mailgun.org, typically a branded
-      sending-domain or tracking subdomain on a Mailgun account.
-      Indicates the domain uses Mailgun for transactional or
-      bulk outbound email.
+      Subdomain CNAME terminating in Mailgun's documented `mailgun.org`
+      tracking-link host suffix (`mailgun.org` or `eu.mailgun.org`). Observes
+      DNS routing only; does not establish active email sending, delivery
+      volume, or account ownership.
 
 - name: SendGrid
   slug: sendgrid
@@ -519,15 +521,15 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: mandrillapp.com
-    reference: https://mailchimp.com/help/set-up-email-domain-authentication/
+    reference: https://mailchimp.com/developer/transactional/docs/authentication-delivery/
+    verified: '2026-12-15'
     tier: application
     description: >-
-      CNAME into mandrillapp.com, Mailchimp Transactional (the
-      rebranded Mandrill service). Indicates the org sends
-      transactional mail through Mandrill rather than (or alongside)
-      Mailchimp's marketing-mail surface. Does not indicate
-      marketing-list volume; the two product paths are billed
-      separately.
+      Subdomain CNAME terminating in Mailchimp Transactional's (Mandrill)
+      documented `mandrillapp.com` authentication host suffix
+      (`dkim1.mandrillapp.com`, `dkim2.mandrillapp.com`). Observes DNS routing
+      only; does not establish active mail delivery, plan tier, or account
+      ownership.
 
 - name: Postmark
   slug: postmark
@@ -912,14 +914,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: statuspage.betteruptime.com
-    reference: https://betterstack.com/docs/uptime/custom-domains/
+    reference: https://betterstack.com/docs/uptime/api/create-a-new-status-page/
+    verified: '2026-12-15'
     tier: application
     description: >-
-      Better Stack (formerly Better Uptime) hosted status-page
-      endpoint CNAME. Indicates the org publishes a public status
-      page through Better Stack. Does not prove the org's
-      incident-response process runs through Better Stack; the
-      status page can be a passive presence.
+      Subdomain CNAME terminating in Better Stack's documented
+      `statuspage.betteruptime.com` custom-domain status-page target. Observes
+      DNS routing only; does not establish active incident workflows, alerting
+      coverage, or account ownership.
 
 - name: Queue-it
   slug: queue-it
@@ -929,13 +931,13 @@ fingerprints:
   - type: cname_target
     pattern: queue-it.net
     reference: https://queue-it.com/cookie-statement-user/
+    verified: '2026-12-15'
     tier: application
     description: >-
-      Waiting-room CNAME target under Queue-it's queue-it.net
-      service domain. Indicates the subdomain routes end users
-      through Queue-it's virtual waiting-room flow. Hosting-binding
-      signal only; it does not identify protected paths, queue
-      configuration, or event volume.
+      Subdomain CNAME terminating in Queue-it's documented `queue-it.net`
+      waiting-room service domain. Observes DNS routing only; does not
+      establish protected paths, active queue configuration, event volume, or
+      account ownership.
 
 - name: Unbounce
   slug: unbounce
@@ -986,12 +988,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: wpenginepowered.com
-    reference: https://wpengine.com/support/add-domain/
+    reference: https://wpengine.com/support/advanced-network/
+    verified: '2026-12-15'
     tier: application
     description: >-
-      Subdomain CNAMEs into wpenginepowered.com (WP Engine's
-      hosted-WordPress endpoint domain). Indicates the domain
-      hosts a WordPress site on WP Engine infrastructure.
+      Subdomain CNAME terminating in WP Engine's documented
+      `wpenginepowered.com` Advanced Network target (`wp.wpenginepowered.com`).
+      Observes DNS routing only; does not establish active site serving, plan
+      tier, or account ownership.
 
 - name: Netlify
   slug: netlify
@@ -1014,14 +1018,13 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: b-cdn.net
-    reference: https://docs.bunny.net/
+    reference: https://bunny.net/docs/cdn/custom-hostname
+    verified: '2026-12-15'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into b-cdn.net (Bunny CDN's edge
-      endpoint, sometimes called bunny.net). Indicates the
-      domain delegates to Bunny CDN, a cost-focused CDN
-      popular in cost-sensitive media and download
-      workloads.
+      Subdomain CNAME terminating in Bunny CDN's documented `b-cdn.net` Pull
+      Zone custom-hostname target. Observes DNS routing only; does not
+      establish active traffic, origin architecture, or account ownership.
 
 - name: WordPress VIP
   slug: wordpress-vip
@@ -1195,14 +1198,13 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: readmessl.com
-    reference: https://docs.readme.com/main/docs/custom-domain
+    reference: https://docs.readme.com/main/docs/setting-up-custom-domain
+    verified: '2026-12-15'
     tier: application
     description: >-
-      ReadMe documentation-hub custom-domain CNAME. Indicates the
-      org publishes developer docs through ReadMe on a branded
-      subdomain. Does not by itself indicate API audience size;
-      ReadMe serves both internal and public doc surfaces on the
-      same chain.
+      Subdomain CNAME terminating in ReadMe's documented `readmessl.com`
+      custom-domain target. Observes DNS routing only; does not establish
+      active documentation publishing, audience scope, or account ownership.
 
 - name: WP Engine
   slug: wpengine
@@ -2622,12 +2624,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: fastly.net
-    reference: https://docs.fastly.com/en/guides/working-with-domains
+    reference: https://www.fastly.com/documentation/guides/getting-started/domains/securing-domains/tls-quick-start/
+    verified: '2026-12-15'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into fastly.net (Fastly CDN edge).
-      Indicates the domain proxies traffic through Fastly's
-      edge for CDN, image optimization, or Compute@Edge.
+      Subdomain CNAME terminating in Fastly's documented `fastly.net` edge
+      host suffix (`*.sni.global.fastly.net`). Observes DNS routing only; does
+      not establish active traffic, caching or Compute configuration, or
+      account ownership.
   - type: cname_target
     pattern: fastlylb.net
     reference: https://docs.fastly.com/en/guides/working-with-domains
@@ -2695,14 +2699,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: awsglobalaccelerator.com
-    reference: https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html
+    reference: https://docs.aws.amazon.com/global-accelerator/latest/api/API_Accelerator.html
+    verified: '2026-12-15'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into awsglobalaccelerator.com (AWS
-      Global Accelerator network-layer endpoint). Indicates
-      the domain uses Global Accelerator for cross-region
-      traffic routing, often in front of multi-region AWS
-      deployments.
+      Subdomain CNAME terminating in AWS Global Accelerator's documented
+      `awsglobalaccelerator.com` default accelerator DNS suffix. Observes DNS
+      routing only; does not establish active Anycast traffic, backend
+      regions, or AWS account ownership.
 
 - name: AWS App Runner
   slug: aws-app-runner
@@ -3107,12 +3111,12 @@ fingerprints:
   - type: cname_target
     pattern: sites.framer.app
     tier: application
+    verified: '2026-12-15'
     description: >-
-      Framer no-code website-builder CNAME (custom domains CNAME to
-      `sites.framer.app`). Indicates the org runs a Framer-hosted
-      site on a branded domain. Does not by itself indicate plan
-      tier; Framer's free and paid tiers share the chain.
-    reference: https://www.framer.com/support/using-framer/custom-domain/
+      Subdomain CNAME terminating in Framer's documented `sites.framer.app`
+      custom-domain target. Observes DNS routing only; does not establish
+      active site serving, plan tier, or account ownership.
+    reference: https://www.framer.com/help/articles/how-to-connect-a-custom-domain/
 
 - name: Gandi Web Redirect
   slug: gandi-webredir
@@ -3517,13 +3521,23 @@ fingerprints:
   - type: cname_target
     pattern: firebaseapp.com
     tier: infrastructure
-    description: Firebase Hosting legacy custom-domain target; subdomains CNAME to ``*.firebaseapp.com`` before the platform serves the SPA / static site.
-    reference: https://firebase.google.com/docs/hosting/custom-domain
+    verified: '2026-12-15'
+    description: >-
+      Subdomain CNAME terminating in Firebase Hosting's documented
+      `firebaseapp.com` default project domain suffix. Observes DNS routing
+      only; does not establish active content serving, Firebase services, or
+      account ownership.
+    reference: https://firebase.google.com/docs/hosting
   - type: cname_target
     pattern: web.app
     tier: infrastructure
-    description: Firebase Hosting modern custom-domain target; subdomains CNAME to ``*.web.app`` for Firebase-hosted apps provisioned after 2018.
-    reference: https://firebase.google.com/docs/hosting/custom-domain
+    verified: '2026-12-15'
+    description: >-
+      Subdomain CNAME terminating in Firebase Hosting's documented `web.app`
+      default project domain suffix. Observes DNS routing only; does not
+      establish active content serving, Firebase services, or account
+      ownership.
+    reference: https://firebase.google.com/docs/hosting
 
 - name: Google Cloud Functions
   slug: gcp-cloud-functions
@@ -3610,8 +3624,13 @@ fingerprints:
   - type: cname_target
     pattern: amplifyapp.com
     tier: infrastructure
-    description: AWS Amplify Hosting custom-domain target; frontend / SPA / SSR sites CNAME to ``<branch>.<app-id>.amplifyapp.com``.
-    reference: https://docs.aws.amazon.com/amplify/latest/userguide/custom-domains.html
+    verified: '2026-12-15'
+    description: >-
+      Subdomain CNAME terminating in AWS Amplify Hosting's documented
+      `amplifyapp.com` default domain suffix. Observes DNS routing only; does
+      not establish active application serving, deployment status, or AWS
+      account ownership.
+    reference: https://docs.aws.amazon.com/amplify/hosting/userguide/getting-started-next.html
 
 - name: Amazon Cognito
   slug: aws-cognito
@@ -3992,13 +4011,13 @@ fingerprints:
   - type: cname_target
     pattern: goskope.com
     tier: infrastructure
+    verified: '2026-12-15'
     description: >-
-      Netskope alternate customer-facing endpoint CNAME for the
-      proxy-mode SWG / SSE surface (a sibling zone to
-      `netskope.com`). Indicates the org runs Netskope for
-      secure-web-gateway or CASB workloads. Does not by itself
-      distinguish the active product line.
-    reference: https://docs.netskope.com/
+      Subdomain CNAME terminating in Netskope's documented `goskope.com`
+      tenant proxy suffix (`ebproxy-<tenant>.goskope.com`). Observes DNS
+      routing only; does not establish active SWG or SSE enforcement, product
+      line, or account ownership.
+    reference: https://docs.netskope.com/en
 
 - name: Cato Networks
   slug: cato-networks
@@ -4107,14 +4126,13 @@ fingerprints:
   - type: cname_target
     pattern: omtrdc.net
     tier: application
+    verified: '2026-12-15'
     description: >-
-      Adobe Analytics first-party tracking endpoint
-      (``<companyId>.sc.omtrdc.net``). Indicates the org has
-      configured first-party data collection through Adobe
-      Analytics. Does not distinguish Adobe Analytics from
-      Customer Journey Analytics; both products surface through
-      the same CNAME family.
-    reference: https://experienceleague.adobe.com/docs/analytics/implementation/vars/config-vars/trackingserver.html
+      Subdomain CNAME terminating in Adobe Analytics' documented `omtrdc.net`
+      tracking-server suffix (`*.sc.omtrdc.net`). Observes DNS routing only;
+      does not establish active data collection, product tier, or account
+      ownership.
+    reference: https://experienceleague.adobe.com/en/docs/target/using/integrate/a4t/analytics-tracking-server
 
 - name: Adobe Analytics (legacy)
   slug: adobe-analytics-legacy
@@ -4998,12 +5016,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: helpscoutdocs.com
-    reference: https://docs.helpscout.com/
+    reference: https://docs.helpscout.com/article/42-use-your-own-custom-domain-with-docs
+    verified: '2026-12-15'
     tier: application
     description: >-
-      Custom subdomain CNAMEd to a Help Scout Docs knowledge base
-      (`*.helpscoutdocs.com`). Indicates the org runs a Help Scout hosted
-      help center on a branded domain. Hosting-binding signal only.
+      Subdomain CNAME terminating in Help Scout Docs' documented
+      `helpscoutdocs.com` custom-domain target. Observes DNS routing only;
+      does not establish active help-center traffic, plan tier, or account
+      ownership.
 - name: Oracle Service Cloud
   slug: oracle-service-cloud
   category: Productivity & Collaboration
@@ -5502,9 +5522,23 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: readthedocs.io
+    reference: https://docs.readthedocs.com/platform/stable/guides/custom-domains.html
+    verified: '2026-12-15'
+    tier: application
     description: >-
-      Read the Docs documentation-hosting CNAME target
-      (`readthedocs.io`).
+      Subdomain CNAME terminating in Read the Docs Community's documented
+      `readthedocs.io` custom-domain target. Observes DNS routing only; does
+      not establish active documentation serving or account ownership.
+  - type: cname_target
+    pattern: domains.readthedocs.com
+    reference: https://docs.readthedocs.com/platform/stable/guides/custom-domains.html
+    verified: '2026-12-15'
+    tier: application
+    description: >-
+      Subdomain CNAME terminating in Read the Docs Business's documented
+      `domains.readthedocs.com` custom-domain target suffix. Observes DNS
+      routing only; does not establish active documentation serving, plan
+      tier, or account ownership.
 - name: Foleon
   slug: foleon
   category: Marketing

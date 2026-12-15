@@ -80,7 +80,10 @@ hand-set source priors and positive weights, with no fitted negative likelihood.
 Each exact `(slug, source_type, raw_value)` contributes once, including when
 different rule names match it. Repeated copies cannot raise the score. Distinct
 values still add weight without a general dependency correction; their
-independence is not established. This is level 2, not an externally calibrated
+independence is not established. The exact saturation curves and cross-source
+score ties across all 14 source types are audited in
+[evidence-sensitivity.md](evidence-sensitivity.md#per-slug-additive-beta-saturation-and-cross-source-equivalences).
+This is level 2, not an externally calibrated
 posterior probability. Retained provenance occurrences are not removed.
 
 ### Bayesian-network posterior
@@ -121,7 +124,11 @@ The current perturbation harness shows selected model-internal containment under
 its elicitation scenarios. That is a useful regression property, not empirical
 coverage. The [36-case policy audit](evidence-sensitivity.md) separately
 checks all channel masks and exhibits both parameter changes outside the
-displayed band and sensitivity to dependence at fixed marginals.
+displayed band and sensitivity to dependence at fixed marginals, while the
+[full nine-node audit](evidence-sensitivity.md#full-nine-node-credal-bounds-prior-sensitivity-and-per-slug-saturation)
+verifies +/-20 percent credal containment on the remaining four nodes and
+publishes exact `0.50` prior-override crossover thresholds for all six root
+nodes.
 
 ### `sparse`
 

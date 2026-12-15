@@ -876,20 +876,19 @@ fingerprints:
       cryptographic keys). Indicates the domain is registered
       with a Beyond Identity tenant.
   - type: cname
-    pattern: authenticator\.beyondidentity\.com
+    pattern: authenticator.beyondidentity.com
     # weight 0.5: single platform-authenticator CNAME. Beyond Identity
     # rollouts often touch one subdomain for the authenticator endpoint
     # while the bulk of identity flow goes through the primary IdP.
     # Downweighted because the CNAME alone is consistent with both
     # full Beyond Identity adoption and an isolated pilot.
     weight: 0.5
+    verified: '2026-12-15'
     description: >-
-      CNAME pointing into authenticator.beyondidentity.com,
-      Beyond Identity's platform-authenticator endpoint.
-      Indicates the domain delegates a passwordless-MFA
-      authenticator subdomain to Beyond Identity. Confidence
-      is medium because the CNAME may be present for
-      pilot or partial rollouts.
+      CNAME terminating in Beyond Identity's documented
+      `authenticator.beyondidentity.com` platform-authenticator host suffix.
+      Observes DNS routing only; does not establish active passwordless MFA
+      enrollment, rollout scope, or account ownership.
     reference: https://docs.beyondidentity.com/docs/resources/proxy-end-user
 - name: VMware Workspace ONE
   slug: workspace-one

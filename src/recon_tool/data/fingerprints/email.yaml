@@ -766,3 +766,33 @@ fingerprints:
     description: Declared SPF policy reference to Forward Email's documented SPF domain, matched on parsed
       reachable include or redirect targets using DNS-label suffixes. Does not establish full sender authorization,
       primary sender, message activity, delivery or an active account.
+- name: Migadu
+  slug: migadu
+  category: Email & Communication
+  confidence: high
+  parent_vendor: Migadu
+  detections:
+  - type: mx
+    pattern: aspmx1.migadu.com
+    reference: https://www.migadu.com/api/
+    verified: '2026-12-15'
+    description: >-
+      Inbound MX record terminating in Migadu's documented primary mail host
+      `aspmx1.migadu.com`. Observes inbound SMTP routing toward Migadu; does
+      not establish active mailboxes, message volume, or account ownership.
+  - type: mx
+    pattern: aspmx2.migadu.com
+    reference: https://www.migadu.com/api/
+    verified: '2026-12-15'
+    description: >-
+      Inbound MX record terminating in Migadu's documented secondary mail host
+      `aspmx2.migadu.com`. Observes inbound SMTP routing toward Migadu; does
+      not establish active mailboxes, message volume, or account ownership.
+  - type: spf
+    pattern: spf.migadu.com
+    reference: https://www.migadu.com/api/
+    verified: '2026-12-15'
+    description: >-
+      SPF include referencing Migadu's documented `spf.migadu.com` sending
+      policy. Observes declared sender policy only; does not establish active
+      outbound delivery, primary mail hosting, or account ownership.
