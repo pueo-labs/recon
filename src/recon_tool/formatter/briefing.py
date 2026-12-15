@@ -307,7 +307,12 @@ def _fill_related_cut(
             return
 
 
-def briefing_insights(info: TenantInfo, confidence_mode: str) -> tuple[str | None, list[str]]:
+def briefing_insights(
+    info: TenantInfo,
+    confidence_mode: str,
+    *,
+    collapse_same_indicators: bool = True,
+) -> tuple[str | None, list[str]]:
     """Return ``(email_security_line, ordered_rest)`` for the default view.
 
     Curation, strict-mode hedging, and ordering in one place: the email-security
@@ -318,7 +323,7 @@ def briefing_insights(info: TenantInfo, confidence_mode: str) -> tuple[str | Non
     from recon_tool.formatter.insight_curation import curate_insights
     from recon_tool.strict_mode import apply_strict_mode, should_apply_strict
 
-    curated = curate_insights(info.insights)
+    curated = curate_insights(info.insights, collapse_same_indicators=collapse_same_indicators)
     if should_apply_strict(info, confidence_mode):
         curated = list(apply_strict_mode(tuple(curated)))
 

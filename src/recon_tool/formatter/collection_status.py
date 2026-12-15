@@ -46,7 +46,7 @@ _SOFT_MISS_MARKERS = (
 
 def source_display_state(result: SourceResult) -> SourceDisplayState:
     """Use one match, clean non-match, or unavailable state in source views."""
-    if result.source_unavailable:
+    if result.source_unavailable or (result.source_name == "user_realm" and result.partial_failure):
         return "unavailable"
     if is_confidence_contributor(result):
         return "match"

@@ -13,8 +13,102 @@ underscore names; ``panel.py`` calls it directly.
 
 from __future__ import annotations
 
+from recon_tool.signals import Signal, load_signals, signal_rule_names_from_observation
 
-def curate_insights(insights: tuple[str, ...]) -> list[str]:
+
+def _signal_specificity(rule_names: tuple[str, ...], signals_by_name: dict[str, Signal]) -> tuple[int, int] | None:
+    """Return ``(-min_matches, candidate_count)`` for pure slug-set signals, else None.
+
+    Signals with metadata conditions (for example DMARC enforcement, SPF
+    include count, or email-security score thresholds) assert a distinct fact
+    beyond the matched indicator list and are never collapsed into pure
+    slug-set observations.
+    """
+    pure_signals = [
+        signal for name in rule_names if (signal := signals_by_name.get(name)) is not None and not signal.metadata
+    ]
+    if not pure_signals:
+        return None
+    return min((-signal.min_matches, len(signal.candidates)) for signal in pure_signals)
+
+
+def _pure_signal_indicator_key(
+    line: str,
+    signals_by_name: dict[str, Signal],
+) -> tuple[frozenset[str], tuple[int, int]] | None:
+    """Return ``(indicators, specificity)`` for a pure slug-set signal observation."""
+    _prefix, separator, details = line.partition(": ")
+    if not separator or not details.strip():
+        return None
+    rule_names = signal_rule_names_from_observation(line)
+    specificity = _signal_specificity(rule_names, signals_by_name) if rule_names else None
+    if specificity is None:
+        return None
+    indicators = frozenset(part.strip().casefold() for part in details.split(",") if part.strip())
+    return (indicators, specificity) if indicators else None
+
+
+def _collapse_identical_signal_indicators(curated: list[str]) -> list[str]:
+    """Collapse co-firing pure-slug signals that name the exact same indicator set.
+
+    Multiple declarative rules can fire on the same matched indicators (for
+    example ``AI Adoption``, ``Agentic AI Infrastructure``, and ``AI Platform
+    Diversity`` on ``OpenAI, Anthropic``). On the capped default surfaces, keep
+    only the most specific rule's wording at the earliest position of its group
+    so capped insight slots carry distinct observations. Full, JSON, and
+    explain surfaces retain every rule identifier unchanged.
+    """
+    signals_by_name = {signal.name: signal for signal in load_signals()}
+    groups: dict[frozenset[str], list[tuple[int, tuple[int, int]]]] = {}
+    for index, line in enumerate(curated):
+        parsed = _pure_signal_indicator_key(line, signals_by_name)
+        if parsed is not None:
+            indicators, specificity = parsed
+            groups.setdefault(indicators, []).append((index, specificity))
+
+    drop_indices: set[int] = set()
+    replacements: dict[int, str] = {}
+    for entries in groups.values():
+        if len(entries) < 2:
+            continue
+        first_index = entries[0][0]
+        winner_index = min(entries, key=lambda item: (item[1][0], item[1][1], item[0]))[0]
+        replacements[first_index] = curated[winner_index]
+        drop_indices.update(index for index, _specificity in entries if index != first_index)
+
+    if not drop_indices:
+        return curated
+    return [replacements.get(index, line) for index, line in enumerate(curated) if index not in drop_indices]
+
+
+def _collapse_dual_provider_family(curated: list[str]) -> list[str]:
+    """Keep at most one wording when dual Microsoft/Google provider lines overlap."""
+    dual_family_prefixes = (
+        "Dual Email Provider:",
+        "Dual Email Delivery Path:",
+        "Secondary Email Provider Observed:",
+    )
+    has_canonical_dual = any(
+        line.startswith("Dual provider:") or "Google + Microsoft coexistence" in line for line in curated
+    )
+    if has_canonical_dual:
+        return [line for line in curated if not any(line.startswith(pfx) for pfx in dual_family_prefixes)]
+    family_lines = [line for line in curated if any(line.startswith(pfx) for pfx in dual_family_prefixes)]
+    if len(family_lines) < 2:
+        return curated
+    pref_order = (
+        "Dual Email Delivery Path:",
+        "Dual Email Provider:",
+        "Secondary Email Provider Observed:",
+    )
+    chosen = next(
+        (line for pfx in pref_order for line in family_lines if line.startswith(pfx)),
+        None,
+    )
+    return [line for line in curated if line not in family_lines or line == chosen]
+
+
+def curate_insights(insights: tuple[str, ...], *, collapse_same_indicators: bool = True) -> list[str]:
     """Filter and deduplicate insights for the default panel.
 
     Two kinds of cleanup:
@@ -101,49 +195,7 @@ def curate_insights(insights: tuple[str, ...]) -> list[str]:
         curated.append(line)
 
     # ── Collapse overlapping signal families ──────────────────────────
-
-    # Dual-provider family: four overlapping signals all describing
-    # "both Microsoft 365 and Google Workspace detected". We keep the
-    # most informative wording ("Dual provider: Google + Microsoft
-    # coexistence") and drop the rest.
-    dual_family_prefixes = (
-        "Dual Email Provider:",
-        "Dual Email Delivery Path:",
-        "Secondary Email Provider Observed:",
-    )
-    has_canonical_dual = any(
-        line.startswith("Dual provider:") or "Google + Microsoft coexistence" in line for line in curated
-    )
-    if has_canonical_dual:
-        curated = [line for line in curated if not any(line.startswith(pfx) for pfx in dual_family_prefixes)]
-    else:
-        # No canonical line - keep at most one of the family as a
-        # promoted representative. "Dual Email Delivery Path" is the
-        # most information-dense wording of the three, so prefer it.
-        family_lines = [line for line in curated if any(line.startswith(pfx) for pfx in dual_family_prefixes)]
-        if len(family_lines) >= 2:
-            # Preference order for promotion
-            pref_order = (
-                "Dual Email Delivery Path:",
-                "Dual Email Provider:",
-                "Secondary Email Provider Observed:",
-            )
-            chosen: str | None = None
-            for pfx in pref_order:
-                for line in family_lines:
-                    if line.startswith(pfx):
-                        chosen = line
-                        break
-                if chosen:
-                    break
-            curated = [line for line in curated if line not in family_lines or line == chosen]
-
-    # "Dual Email Provider" signal family overlap with the older
-    # "Dual provider: Google + Microsoft coexistence" insight line:
-    # when BOTH the canonical insight and the newer "Dual Email
-    # Provider" signal fire, keep only the canonical (human-readable)
-    # one. Already handled above via has_canonical_dual; this comment
-    # just documents the precedence for future maintainers.
+    curated = _collapse_dual_provider_family(curated)
 
     # ── Email security aux-note dedup ──────────────────────────────
     # The score line ("Email security: <inventory>") already
@@ -172,12 +224,15 @@ def curate_insights(insights: tuple[str, ...]) -> list[str]:
     # the same fact appears in the panel. Drop it - the Auth line
     # already says "Managed (Google Workspace)" and the Services
     # block carries the slug detection.
-    return [
+    result = [
         line
         for line in curated
         if line != "Google Workspace: Managed identity (Google-native)"
         and not line.startswith("Google Workspace: Managed identity")
     ]
+    if collapse_same_indicators:
+        return _collapse_identical_signal_indicators(result)
+    return result
 
     # Note on the "Cloud-managed identity indicators" insight: the
     # dedup for dual-provider targets happens upstream in
