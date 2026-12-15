@@ -480,6 +480,53 @@ class _RetryTransport(httpx.AsyncBaseTransport):
         await self._wrapped.aclose()
 
 
+class _BorrowedTransport(httpx.AsyncBaseTransport):
+    """Non-owning view over a shared _SSRFSafeTransport.
+
+    Forwards requests to an active shared connection pool while letting each
+    ``http_client()`` call retain an independent ``httpx.AsyncClient`` (isolated
+    cookie jar, request-specific timeout, and retry policy) without closing the
+    underlying pool when that individual client exits.
+    """
+
+    def __init__(self, wrapped: httpx.AsyncBaseTransport) -> None:
+        super().__init__()
+        self._wrapped = wrapped
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        return await self._wrapped.handle_async_request(request)
+
+    async def aclose(self) -> None:
+        return None
+
+
+_SHARED_TRANSPORT: ContextVar[_SSRFSafeTransport | None] = ContextVar("recon_shared_http_transport", default=None)
+
+
+@asynccontextmanager
+async def shared_http_transport() -> AsyncGenerator[_SSRFSafeTransport]:
+    """Reuse one SSRF-safe connection pool across concurrent lookups.
+
+    Nested calls borrow the already-active transport so inner lookups (such as
+    ``resolve_tenant`` inside ``recon batch``) share the outer pool without
+    closing it early. Every request still executes per-request SSRF and
+    DNS-rebinding validation, response-size capping, and decompression-bomb
+    refusal, while each ``http_client()`` retains its own ``httpx.AsyncClient``
+    (isolated cookies, timeout, and retry policy).
+    """
+    existing = _SHARED_TRANSPORT.get()
+    if existing is not None:
+        yield existing
+        return
+    transport = _SSRFSafeTransport()
+    token = _SHARED_TRANSPORT.set(transport)
+    try:
+        yield transport
+    finally:
+        _SHARED_TRANSPORT.reset(token)
+        await asyncio.shield(asyncio.gather(transport.aclose(), return_exceptions=True))
+
+
 def _user_agent() -> str:
     """Build User-Agent string with the actual package version."""
     from recon_tool import __version__
@@ -493,22 +540,28 @@ async def http_client(
     timeout: float = DEFAULT_TIMEOUT,
     retry_transient: bool = True,
 ) -> AsyncGenerator[httpx.AsyncClient]:
-    """Yield an httpx.AsyncClient — reuses the provided one or creates a new one.
+    """Yield an httpx.AsyncClient - reuses the provided one or creates a new one.
 
     If a client is provided, it is yielded as-is (caller owns lifecycle).
-    If no client is provided, a new one is created with SSRF-safe defaults and closed on exit.
+    If no client is provided, a new one is created with SSRF-safe defaults and
+    closed on exit; when called inside ``shared_http_transport()``, it borrows
+    the active shared connection pool so TLS sessions and keepalive sockets are
+    reused without sharing cookies, timeouts, or retry policy across callers.
 
     When ``retry_transient`` is False, the _RetryTransport wrapper is skipped.
-    Use this for callers whose own application code handles 429 / 503 — the
+    Use this for callers whose own application code handles 429 / 503 - the
     CT providers (CertSpotter) are the primary example: they break the
     pagination loop on 429 and return partial data, so the transport-level
-    retry (3 × 30s backoff = 90s) only adds pure latency and burns the
+    retry (3 x 30s backoff = 90s) only adds pure latency and burns the
     aggregate resolve budget on rate-limited targets.
     """
     if provided is not None:
         yield provided
     else:
-        base_transport: httpx.AsyncBaseTransport = _SSRFSafeTransport()
+        shared = _SHARED_TRANSPORT.get()
+        base_transport: httpx.AsyncBaseTransport = (
+            _BorrowedTransport(shared) if shared is not None else _SSRFSafeTransport()
+        )
         transport: httpx.AsyncBaseTransport = (
             _RetryTransport(wrapped=base_transport) if retry_transient else base_transport
         )
