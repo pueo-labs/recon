@@ -127,11 +127,11 @@ def _md_services_split(info: TenantInfo, *, detailed: bool, full: bool) -> list[
     under each logo. The default report omits empty lanes, drops unattributed
     matches, and closes with one italic pointer at the detailed surfaces.
     """
+    from recon_tool.catalog_views import get_catalog_views
+    from recon_tool.fingerprints import load_fingerprints
     from recon_tool.formatter.connection_map import (
         entry_role,
-        name_to_slug,
         slug_for_name,
-        summaries_by_slug,
         summary_for_role,
     )
 
@@ -140,8 +140,7 @@ def _md_services_split(info: TenantInfo, *, detailed: bool, full: bool) -> list[
     dropped_count = 0
     if not detailed:
         categorized, compacted_count, dropped_count = compact_categorized_services(categorized)
-    summaries = summaries_by_slug() if full else {}
-    lookup = name_to_slug() if full else {}
+    views = get_catalog_views(load_fingerprints()) if full else None
     lines: list[str] = []
     for label in SERVICE_CATEGORIES_ORDER:
         entries = categorized.get(label, [])
@@ -155,10 +154,15 @@ def _md_services_split(info: TenantInfo, *, detailed: bool, full: bool) -> list[
             continue
         for service in entries:
             lines.append(f"- {markdown_escape(service)}")
-            if full:
+            if views is not None:
                 name, _role = entry_role(service)
-                slug = slug_for_name(name, lookup)
-                summary = summary_for_role(slug, _role, summaries)
+                slug = slug_for_name(name, views.display_name_to_slug)
+                summary = summary_for_role(
+                    slug,
+                    _role,
+                    views.summaries_by_slug,
+                    by_type_catalog=views.summary_by_slug_and_type,
+                )
                 if summary:
                     lines.append(f"  - {markdown_escape(summary)}")
         lines.append("")

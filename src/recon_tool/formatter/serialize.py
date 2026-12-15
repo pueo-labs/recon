@@ -15,7 +15,9 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from recon_tool.catalog_views import get_catalog_views
 from recon_tool.email_security import compute_email_security_score
+from recon_tool.fingerprints import load_fingerprints
 from recon_tool.formatter.briefing import BriefingView
 from recon_tool.formatter.caveats import (
     DISPLAY_NAME_QUALIFIER,
@@ -23,7 +25,7 @@ from recon_tool.formatter.caveats import (
     is_reserved_name,
     reserved_name_statement,
 )
-from recon_tool.formatter.classify import provider_line, slug_to_relationship_metadata
+from recon_tool.formatter.classify import provider_line
 from recon_tool.formatter.collection_status import (
     cache_reuse_note,
     collection_note_parts,
@@ -110,7 +112,7 @@ def format_tenant_dict(info: TenantInfo, *, include_unclassified: bool = False) 
     primary_email_provider, email_gateway, likely_primary_email_provider = compute_email_topology(
         collection_observable_evidence(info)
     )
-    provider = provider_line(info)
+    provider = provider_line(info, _observable=True)
     d: dict[str, Any] = {
         "tenant_id": info.tenant_id,
         "display_name": info.display_name,
@@ -332,7 +334,7 @@ def format_tenant_dict(info: TenantInfo, *, include_unclassified: bool = False) 
     # the ecosystem hypergraph and downstream display logic - never
     # an ownership claim, just descriptive hints from the fingerprint
     # YAML.
-    metadata_lookup = slug_to_relationship_metadata()
+    metadata_lookup = get_catalog_views(load_fingerprints()).slug_to_relationship_metadata
     detected_slug_set = set(info.slugs)
     fingerprint_metadata: dict[str, dict[str, str | None]] = {}
     for slug in sorted(detected_slug_set):
@@ -342,9 +344,9 @@ def format_tenant_dict(info: TenantInfo, *, include_unclassified: bool = False) 
         # Skip entries where every field is None.
         if all(v is None for v in meta.values()):
             continue
-        fingerprint_metadata[slug] = meta
+        fingerprint_metadata[slug] = dict(meta)
     d["fingerprint_metadata"] = fingerprint_metadata
-    d["connection_map"] = build_connection_map(info)
+    d["connection_map"] = build_connection_map(info, _observable=True)
     # External surface attributions - per-subdomain SaaS attribution
     # from CNAME chain classification. Always emitted (empty list when none).
     d["surface_attributions"] = [

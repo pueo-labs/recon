@@ -54,7 +54,7 @@ IDENTITY_ENDPOINT_RULES = frozenset(
 TENANT_CLASS_NODES = frozenset({"m365_tenant", "google_workspace_tenant"})
 
 
-def identity_role_vendors(info: TenantInfo) -> tuple[str, ...]:
+def identity_role_vendors(info: TenantInfo, *, _observable: bool = False) -> tuple[str, ...]:
     """Return display names for vendors observed at an identity endpoint.
 
     ADR-0015. Ordered by first observation so the rendering is deterministic,
@@ -65,13 +65,16 @@ def identity_role_vendors(info: TenantInfo) -> tuple[str, ...]:
     absence absent: a missing identity role must not render as a bare or empty
     row.
     """
+    from collections.abc import Mapping
+
+    from recon_tool.catalog_views import get_catalog_views
     from recon_tool.collection_view import collection_observable_evidence, collection_observable_info
     from recon_tool.fingerprints import load_fingerprints
     from recon_tool.formatter.classify_tables import SLUG_DISPLAY_OVERRIDES
 
-    observable = collection_observable_info(info)
+    observable = info if _observable else collection_observable_info(info)
     try:
-        slug_to_name = {fp.slug: fp.name for fp in load_fingerprints()}
+        slug_to_name: Mapping[str, str] = get_catalog_views(load_fingerprints()).slug_to_name
     except Exception:  # pragma: no cover - catalog load already guarded elsewhere
         slug_to_name = {}
 
