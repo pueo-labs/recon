@@ -81,6 +81,7 @@ CATEGORY_BY_SLUG: dict[str, str] = {
     "resend": "Email",
     "improvmx": "Email",
     "forward-email": "Email",
+    "migadu": "Email",
     "sparkpost": "Email",
     "brevo": "Email",
     "mailchimp": "Email",
@@ -299,6 +300,8 @@ CATEGORY_BY_SLUG: dict[str, str] = {
     "digitalocean-dns": "Cloud",
     "hetzner-dns": "Cloud",
     "linode-dns": "Cloud",
+    "vultr-dns": "Cloud",
+    "bunny-dns": "Cloud",
     "github-pages": "Cloud",
     "heroku": "Cloud",
     "webflow": "Cloud",
@@ -658,6 +661,8 @@ CLOUD_SLUG_QUALIFIERS: dict[str, str] = {
     "digitalocean-dns": "DNS",
     "hetzner-dns": "DNS",
     "linode-dns": "DNS",
+    "vultr-dns": "DNS",
+    "bunny-dns": "DNS",
     # CDN
     "aws-cloudfront": "CDN",
     "azure-cdn": "CDN",
@@ -720,6 +725,8 @@ SLUG_DISPLAY_OVERRIDES: dict[str, str] = {
     "hetzner-dns": "Hetzner",
     "ovh": "OVH",
     "vultr": "Vultr",
+    "vultr-dns": "Vultr",
+    "bunny-dns": "Bunny",
     # Identity-hub slugs emitted by
     # dns._detect_idp_hub. These don't have fingerprint entries
     # so the raw slug would leak into the Identity row without
@@ -803,6 +810,7 @@ CLOUD_VENDOR_BY_SLUG: dict[str, str] = {
     "claranet": "Claranet",
     "cdn77": "CDN77",
     "bunnycdn": "BunnyCDN",
+    "bunny-dns": "BunnyCDN",
     "vercel": "Vercel",
     "netlify": "Netlify",
     "flyio": "Fly.io",
@@ -817,6 +825,7 @@ CLOUD_VENDOR_BY_SLUG: dict[str, str] = {
     "hetzner-dns": "Hetzner",
     "ovh": "OVH",
     "vultr": "Vultr",
+    "vultr-dns": "Vultr",
     "oracle-cloud": "Oracle Cloud",
     "ibm-cloud": "IBM Cloud",
     "heroku": "Heroku",

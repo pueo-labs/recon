@@ -246,6 +246,15 @@ fingerprints:
       SSO federation or for verifying a sending domain for
       Twilio SendGrid or Twilio Conversations. Does not
       identify which Twilio product is in use.
+  - type: subdomain_txt
+    pattern: _twilio:^twilio-domain-verification=[0-9a-f]{32}$
+    reference: https://www.twilio.com/docs/iam/organizations/domains
+    verified: '2026-12-15'
+    description: >-
+      TXT record at `_twilio.<domain>` matching Twilio Organizations'
+      documented `twilio-domain-verification=<32-hex>` marker. Observes the
+      published verification marker only; does not establish completed domain
+      verification, active SSO federation, or which Twilio product is used.
 - name: Citrix
   slug: citrix
   category: DevTools & Infrastructure
@@ -546,13 +555,13 @@ fingerprints:
   detections:
   - type: ns
     pattern: nsone.net
-    reference: https://www.ns1.com/products/managed-dns/
+    reference: https://www.ibm.com/docs/en/ns1-connect?topic=nameservers-nameserver-assignments
+    verified: '2026-12-15'
     description: >-
-      NS records terminating in nsone.net (NS1 is a managed-
-      DNS provider acquired by IBM in 2024). Indicates the
-      domain uses NS1 as authoritative DNS, often selected
-      for advanced traffic-steering and observability
-      features.
+      Authoritative NS host terminating in IBM NS1 Connect's documented
+      `nsone.net` managed-DNS zone (`dns[1-4].p[01-10].nsone.net`). Observes
+      DNS zone delegation to NS1 Connect; does not establish traffic-steering
+      configuration, plan tier, or account ownership.
 - name: GoDaddy
   slug: godaddy
   category: Infrastructure
@@ -1553,3 +1562,47 @@ fingerprints:
       `azurestaticapps.net` custom-domain endpoint suffix. Observes DNS
       routing only; does not establish active site serving, TLS status,
       or account ownership.
+- name: Vultr DNS
+  slug: vultr-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Vultr
+  detections:
+  - type: ns
+    pattern: ns1.vultr.com
+    reference: https://docs.vultr.com/products/network/dns/provisioning
+    verified: '2026-12-15'
+    description: >-
+      Authoritative NS host matching Vultr DNS's documented primary
+      nameserver `ns1.vultr.com`. Observes DNS delegation to Vultr DNS; does
+      not establish compute hosting, traffic, or account ownership.
+  - type: ns
+    pattern: ns2.vultr.com
+    reference: https://docs.vultr.com/products/network/dns/provisioning
+    verified: '2026-12-15'
+    description: >-
+      Authoritative NS host matching Vultr DNS's documented secondary
+      nameserver `ns2.vultr.com`. Observes DNS delegation to Vultr DNS; does
+      not establish compute hosting, traffic, or account ownership.
+- name: Bunny DNS
+  slug: bunny-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Bunny
+  detections:
+  - type: ns
+    pattern: kiki.bunny.net
+    reference: https://bunny.net/docs/dns/nameservers
+    verified: '2026-12-15'
+    description: >-
+      Authoritative NS host matching Bunny DNS's documented nameserver
+      `kiki.bunny.net`. Observes DNS delegation to Bunny DNS; does not
+      establish CDN delivery, storage hosting, or account ownership.
+  - type: ns
+    pattern: coco.bunny.net
+    reference: https://bunny.net/docs/dns/nameservers
+    verified: '2026-12-15'
+    description: >-
+      Authoritative NS host matching Bunny DNS's documented nameserver
+      `coco.bunny.net`. Observes DNS delegation to Bunny DNS; does not
+      establish CDN delivery, storage hosting, or account ownership.
