@@ -96,6 +96,7 @@ _SUBCOMMANDS = frozenset(
         "mcp",
         "cache",
         "capsule",
+        "ct-queue",
         "delta",
         "discover",
         "fingerprints",

@@ -11,6 +11,7 @@ This is a derived maintainer and agent-author reference, not a stable runtime AP
 - [`recon batch`](#recon-batch)
 - [`recon cache`](#recon-cache)
 - [`recon capsule`](#recon-capsule)
+- [`recon ct-queue`](#recon-ct-queue)
 - [`recon delta`](#recon-delta)
 - [`recon discover`](#recon-discover)
 - [`recon doctor`](#recon-doctor)
@@ -25,6 +26,10 @@ This is a derived maintainer and agent-author reference, not a stable runtime AP
 - [`recon capsule capture`](#recon-capsule-capture)
 - [`recon capsule compare`](#recon-capsule-compare)
 - [`recon capsule replay`](#recon-capsule-replay)
+- [`recon ct-queue add`](#recon-ct-queue-add)
+- [`recon ct-queue clear`](#recon-ct-queue-clear)
+- [`recon ct-queue run`](#recon-ct-queue-run)
+- [`recon ct-queue status`](#recon-ct-queue-status)
 - [`recon fingerprints check`](#recon-fingerprints-check)
 - [`recon fingerprints list`](#recon-fingerprints-list)
 - [`recon fingerprints new`](#recon-fingerprints-new)
@@ -42,7 +47,7 @@ This is a derived maintainer and agent-author reference, not a stable runtime AP
 
 Kind: group
 Summary: Passive domain intelligence from public sources. Start with recon DOMAIN; run recon with no arguments for examples.
-Children: `batch`, `cache`, `capsule`, `delta`, `discover`, `doctor`, `fingerprints`, `lookup`, `mcp`, `review`, `signals`, `update`
+Children: `batch`, `cache`, `capsule`, `ct-queue`, `delta`, `discover`, `doctor`, `fingerprints`, `lookup`, `mcp`, `review`, `signals`, `update`
 
 | Name | Kind | Tokens | Required | Type | Default | Choices |
 |---|---|---|---|---|---|---|
@@ -90,6 +95,15 @@ No parameters.
 Kind: group
 Summary: Capture, replay, and compare caller-owned observation capsules.
 Children: `capture`, `compare`, `replay`
+
+No parameters.
+
+<a id="recon-ct-queue"></a>
+## `recon ct-queue`
+
+Kind: group
+Summary: Manage opt-in resumable CertSpotter CT fallback batch queues.
+Children: `add`, `clear`, `run`, `status`
 
 No parameters.
 
@@ -290,6 +304,55 @@ Summary: Verify and replay a capsule through the current stable renderer.
 |---|---|---|---|---|---|---|
 | `path` | argument | `path` | yes | path |  |  |
 | `as_of` | option | `--as-of` | no | text |  |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-ct-queue-add"></a>
+## `recon ct-queue add`
+
+Kind: command
+Summary: Admit operator-supplied domains into an opt-in local CertSpotter fallback queue.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `domains_file` | argument | `domains_file` | yes | path |  |  |
+| `queue` | option | `--queue`, `-q` | no | text | default |  |
+| `max_per_day` | option | `--max-per-day` | no | integer | 10 |  |
+| `max_per_hour` | option | `--max-per-hour` | no | integer | 4 |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-ct-queue-clear"></a>
+## `recon ct-queue clear`
+
+Kind: command
+Summary: Delete one local CT fallback queue file.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `queue` | option | `--queue`, `-q` | no | text | default |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-ct-queue-run"></a>
+## `recon ct-queue run`
+
+Kind: command
+Summary: Process eligible entries in a local CT fallback queue without daemon retries.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `queue` | option | `--queue`, `-q` | no | text | default |  |
+| `max_requests` | option | `--max-requests` | no | integer |  |  |
+| `quiet` | option | `--quiet` | no | boolean | false |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-ct-queue-status"></a>
+## `recon ct-queue status`
+
+Kind: command
+Summary: Show durable progress, deferred windows, and provenance without network calls.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `queue` | option | `--queue`, `-q` | no | text | default |  |
 | `json_output` | option | `--json` | no | boolean | false |  |
 
 <a id="recon-fingerprints-check"></a>

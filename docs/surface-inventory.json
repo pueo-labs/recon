@@ -335,6 +335,7 @@
           "batch",
           "cache",
           "capsule",
+          "ct-queue",
           "delta",
           "discover",
           "doctor",
@@ -1685,6 +1686,221 @@
         ],
         "summary": "Separate observation, collection, time, and interpretation changes.",
         "usage": "recon capsule compare"
+      },
+      {
+        "children": [
+          "add",
+          "clear",
+          "run",
+          "status"
+        ],
+        "kind": "group",
+        "parameters": [],
+        "path": [
+          "ct-queue"
+        ],
+        "summary": "Manage opt-in resumable CertSpotter CT fallback batch queues.",
+        "usage": "recon ct-queue"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "kind": "argument",
+            "name": "domains_file",
+            "required": true,
+            "tokens": [
+              "domains_file"
+            ],
+            "type": "path"
+          },
+          {
+            "default": "default",
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "queue",
+            "required": false,
+            "tokens": [
+              "--queue",
+              "-q"
+            ],
+            "type": "text"
+          },
+          {
+            "default": 10,
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "max_per_day",
+            "required": false,
+            "tokens": [
+              "--max-per-day"
+            ],
+            "type": "integer"
+          },
+          {
+            "default": 4,
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "max_per_hour",
+            "required": false,
+            "tokens": [
+              "--max-per-hour"
+            ],
+            "type": "integer"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "ct-queue",
+          "add"
+        ],
+        "summary": "Admit operator-supplied domains into an opt-in local CertSpotter fallback queue.",
+        "usage": "recon ct-queue add"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "default": "default",
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "queue",
+            "required": false,
+            "tokens": [
+              "--queue",
+              "-q"
+            ],
+            "type": "text"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "max_requests",
+            "required": false,
+            "tokens": [
+              "--max-requests"
+            ],
+            "type": "integer"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "quiet",
+            "required": false,
+            "tokens": [
+              "--quiet"
+            ],
+            "type": "boolean"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "ct-queue",
+          "run"
+        ],
+        "summary": "Process eligible entries in a local CT fallback queue without daemon retries.",
+        "usage": "recon ct-queue run"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "default": "default",
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "queue",
+            "required": false,
+            "tokens": [
+              "--queue",
+              "-q"
+            ],
+            "type": "text"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "ct-queue",
+          "status"
+        ],
+        "summary": "Show durable progress, deferred windows, and provenance without network calls.",
+        "usage": "recon ct-queue status"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "default": "default",
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "queue",
+            "required": false,
+            "tokens": [
+              "--queue",
+              "-q"
+            ],
+            "type": "text"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "ct-queue",
+          "clear"
+        ],
+        "summary": "Delete one local CT fallback queue file.",
+        "usage": "recon ct-queue clear"
       },
       {
         "children": [

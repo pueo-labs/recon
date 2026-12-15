@@ -200,9 +200,13 @@ Times recon has been wrong in empirically verified ways:
   exposure to flaky providers, but a single CT query can surface certs from
   years ago.
 - **CertSpotter rate limits.** When crt.sh is down, CertSpotter is the
-  fallback, but it rate-limits aggressively on larger domains. recon handles
-  429 responses by returning partial data (documented in degraded-sources
-  note) rather than crashing.
+  fallback, but SSLMate publishes no guaranteed free allowance for
+  unauthenticated requests (which are limited to personal or evaluation use)
+  and throttles aggressively on larger domains. Single lookups handle HTTP 429
+  responses by returning partial data (recorded in degraded-sources notes)
+  rather than crashing or retrying in the background. For operator-admitted
+  batch recovery when crt.sh is unavailable, use the opt-in resumable queue
+  (`recon ct-queue`).
 - **CT search is not complete inventory.** Public CT search APIs are indexed
   views over append-only logs and can be rate-limited, stale, partial, or
   missing an entry that another monitor sees. Treat CT evidence as passive
