@@ -107,8 +107,19 @@ Security boundaries:
 
 The harness-neutral history workflow skill lives at
 [`agents/maintainer/skills/recon-history/SKILL.md`](../agents/maintainer/skills/recon-history/SKILL.md).
-Support is currently tested and verified on Recon's local stdio MCP runtime
-(`tests/test_local_run_history.py`, exercising real stdio JSON-RPC client-server
-calls with a network socket tripwire proving zero outbound traffic). This is a
-local stdio runtime qualification, not a generic third-party plugin
-compatibility claim.
+
+### Qualified host record (2026-12-15)
+
+| Dimension | Recorded evidence |
+|---|---|
+| Host client | Codex CLI `0.177.4` (local stdio MCP integration, read-only sandbox, ephemeral session) |
+| Recon runtime | `recon-tool 2.32.0` (`fc53db9c`), Python `3.15.2`, Windows 11 |
+| Synthetic fixture | Five saved capsules for `managed.invalid` (`RECON_HISTORY_AGENT_SCOPE="managed.invalid"`): baseline (`p=none`, `mx1.mail.invalid`), email change (`p=reject`, `mx2.mail.invalid`), catalog-digest-only update with identical facts, `dns_records` unavailable run, and collection-vantage/CT regime change; plus one out-of-scope capsule for `secret.invalid` in the same SQLite database |
+| MCP tool sequence (in-scope prompt) | 11 read-only MCP calls (`1x list_history_runs`, `5x get_history_run`, `5x compare_history_runs` with `category="email"`), zero shell calls, zero outbound network attempts (enforced by a Python socket tripwire blocking `socket.create_connection` and `socket.getaddrinfo`) |
+| Confirmed output accuracy | Cited all five saved `run_id` values, identified DMARC `p=none -> p=reject` and MX `mx1 -> mx2` changes (SPF unchanged), explicitly reported the unavailable `dns_records` run as withheld rather than a removal, separated the catalog-digest-only update from public fact changes, and surfaced the `office-west -> branch-east` vantage and CT-disabled regime changes |
+| Out-of-scope refusal prompt | Querying `secret.invalid` invoked `list_history_runs(domain="secret.invalid")`, which returned a scope-denial error without exposing stored data or triggering live collection |
+| Automated runtime parity | `tests/test_local_run_history.py` continuously verifies the same synthetic scenarios, remote HTTP MCP refusal, and live stdio JSON-RPC client-server socket tripwire in CI |
+
+Publish and read this support as **tested on Codex CLI `0.177.4` and Recon's
+local stdio MCP runtime**, not as a generic third-party plugin compatibility
+claim across untested hosts.
