@@ -49,9 +49,11 @@ catalog rounds](docs/catalog-maintenance.md#december-15-reference-rechecks-and-e
 (884 entries, 1,156 detections, 400 dated / 34.6 percent), [offline artifact
 checks](docs/observation-capsules.md#compare), pure-Python prefix-indexed TXT
 matching, summary-mode render skipping, scoped SSRF-safe HTTP connection
-pooling, immutable identity-keyed `CatalogViews` batch caching, and 10,000-domain
+pooling, immutable identity-keyed `CatalogViews` batch caching, component-compiled
+exact Bayesian inference with safeguarded Newton-bisection Beta PPF caching
+(33x single-domain / 48x 100-domain inference speedup), and 10,000-domain
 synthetic batch tail characterization ([performance
-checkpoint](docs/performance.md#december-14-2026-python-3152-characterization-and-prefix-indexed-matcher-checkpoint)),
+checkpoint](docs/performance.md#component-compiled-bayesian-inference-and-safeguarded-beta-ppf-v2310)),
 plus the complete nine-node Bayesian and `fusion.py` mathematical sensitivity
 audits ([evidence sensitivity](docs/evidence-sensitivity.md#full-nine-node-credal-bounds-prior-sensitivity-and-per-slug-saturation)).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
