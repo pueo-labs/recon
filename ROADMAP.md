@@ -60,7 +60,11 @@ Beta PPF caching (33x single-domain / 48x 100-domain inference speedup), and
 10,000-domain synthetic batch tail characterization ([performance
 checkpoint](docs/performance.md#component-compiled-bayesian-inference-and-safeguarded-beta-ppf-v2310)),
 plus the complete nine-node Bayesian and `fusion.py` mathematical sensitivity
-audits ([evidence sensitivity](docs/evidence-sensitivity.md#full-nine-node-credal-bounds-prior-sensitivity-and-per-slug-saturation)).
+audits ([evidence sensitivity](docs/evidence-sensitivity.md#full-nine-node-credal-bounds-prior-sensitivity-and-per-slug-saturation)),
+and the post-`v2.32.0` polish batch (#490 through #495: `python3` POSIX consumer
+verification, unified partial `user_realm` classification, resolved XDG path
+docs, validated history filters, deduplicated default-briefing AI insights, and
+line-numbered `ct-queue` admission/next-step errors).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
 [v2.32.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.32.0)
 passed hosted CI and artifact verification.
