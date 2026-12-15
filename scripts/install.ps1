@@ -13,7 +13,7 @@
 $ErrorActionPreference = "Stop"
 
 $Package = "recon-tool"
-$Version = "2.31.0"
+$Version = "2.32.0"
 $Spec = "$Package==$Version"
 $Cli = "recon"
 $UvVersion = "0.13.9"
