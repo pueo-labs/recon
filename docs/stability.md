@@ -93,7 +93,7 @@ and `error` without relying on color alone.
 
 ### MCP tools
 
-All 23 MCP tools are **stable**: names, existing parameter names, existing
+All 26 MCP tools are **stable**: names, existing parameter names, existing
 parameter types, and existing return fields will not be removed or change type
 or meaning between patch or minor releases. New optional parameters and new
 additive return fields may be added. The Bayesian-fusion tools
@@ -126,6 +126,9 @@ labels and graduate to stable in v2.0 per the disposition table in
 | `export_graph` | `domain`, `node_limit` (int, default 0), `edge_limit` (int, default 0) |
 | `get_posteriors` | `domain` |
 | `explain_dag` | `domain`, `output_format` ("text"\|"dot", default "text") |
+| `list_history_runs` | `domain` (str, optional), `since` (str, optional), `until` (str, optional), `limit` (int, default 20) |
+| `get_history_run` | `run_id`, `fact_kind` (str, optional), `source_role` (str, optional) |
+| `compare_history_runs` | `before_run_id`, `after_run_id`, `category` (str, optional), `before_as_of` (str, optional), `after_as_of` (str, optional) |
 
 All MCP tools are stability-covered, but not all are read-only.
 

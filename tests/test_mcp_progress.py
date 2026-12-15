@@ -324,7 +324,7 @@ async def test_compare_and_cluster_use_domain_counts(monkeypatch: pytest.MonkeyP
 @pytest.mark.asyncio
 async def test_progress_parameter_is_absent_from_tool_schemas() -> None:
     tools = {tool.name: tool for tool in await app.mcp.list_tools()}
-    assert len(tools) == 23
+    assert len(tools) == 26
     for name in _PROGRESS_TOOLS:
         schema, _output = tool_schemas(tools[name])
         assert "ctx" not in schema["properties"]
@@ -384,7 +384,7 @@ async def test_stdio_chain_progress_requires_a_token_and_stops(tmp_path: Path) -
     ):
         await session.initialize()
         listed = await session.list_tools()
-        assert len(listed.tools) == 23
+        assert len(listed.tools) == 26
         chain_tool = next(tool for tool in listed.tools if tool.name == "chain_lookup")
         properties = chain_tool.input_schema.get("properties", {})
         assert "ctx" not in properties

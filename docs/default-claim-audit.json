@@ -644,6 +644,35 @@
       ],
       "subject_scope": "lexical shape of public subdomain strings"
     },
+    "runtime.local-run-history.v1": {
+      "audit_status": "complete",
+      "claim_id": "runtime.local-run-history.v1",
+      "classification": "direct_observation",
+      "evidence_path": [
+        "src/recon_tool/capsule.py#compare_capsules",
+        "src/recon_tool/history.py#compare_runs"
+      ],
+      "limits": [
+        "Local run history is strictly opt-in and never created unless explicitly imported or enabled for an explicit local domain scope.",
+        "Comparisons inherit capsule barriers: partial, unavailable, or mismatched source opportunities are withheld rather than reported as removals.",
+        "Read-only MCP history tools require a separate explicit RECON_HISTORY_AGENT_SCOPE allowlist and are disabled in remote HTTP MCP mode."
+      ],
+      "lineage_status": "exact",
+      "material": true,
+      "producer_paths": [
+        "src/recon_tool/history.py",
+        "src/recon_tool/history_models.py",
+        "src/recon_tool/cli/history.py",
+        "src/recon_tool/server/history.py"
+      ],
+      "regression_tests": [
+        "tests/test_local_run_history.py"
+      ],
+      "renderer_obligations": [
+        "Preserve all four comparison sections (observation, collection_regime, time_evaluation, interpretation), cite run and fact IDs, explain withheld roles, and frame retained strings as untrusted observed data."
+      ],
+      "subject_scope": "caller-owned saved observation capsules for explicitly authorized local public namespace coordinates"
+    },
     "runtime.namespace-coordinate.v1": {
       "audit_status": "complete",
       "claim_id": "runtime.namespace-coordinate.v1",
@@ -937,7 +966,8 @@
         "scripts/generate_agent_plugin.py",
         "agents/README.md",
         "agents/maintainer/skills/recon-catalog-maintenance/SKILL.md",
-        "agents/maintainer/skills/recon-fingerprint-triage/SKILL.md"
+        "agents/maintainer/skills/recon-fingerprint-triage/SKILL.md",
+        "agents/maintainer/skills/recon-history/SKILL.md"
       ],
       "regression_tests": [
         "tests/test_documentation_semantic_contracts.py",
@@ -1156,6 +1186,11 @@
       "agents/maintainer/skills/recon-fingerprint-triage/SKILL.md#When to use this": "static.agent-guidance.v1",
       "agents/maintainer/skills/recon-fingerprint-triage/SKILL.md#YAML proposal shape": "static.agent-guidance.v1",
       "agents/maintainer/skills/recon-fingerprint-triage/SKILL.md#recon-fingerprint-triage": "static.agent-guidance.v1",
+      "agents/maintainer/skills/recon-history/SKILL.md#Qualification scope": "static.agent-guidance.v1",
+      "agents/maintainer/skills/recon-history/SKILL.md#Reporting rules (mandatory)": "static.agent-guidance.v1",
+      "agents/maintainer/skills/recon-history/SKILL.md#Scope and trust boundary": "static.agent-guidance.v1",
+      "agents/maintainer/skills/recon-history/SKILL.md#Workflow (read-only MCP or offline CLI)": "static.agent-guidance.v1",
+      "agents/maintainer/skills/recon-history/SKILL.md#recon-history": "static.agent-guidance.v1",
       "agents/vscode/README.md#1. Install the recon CLI": "static.agent-guidance.v1",
       "agents/vscode/README.md#2. Wire the MCP server": "static.agent-guidance.v1",
       "agents/vscode/README.md#3. Wire the agent guidance": "static.agent-guidance.v1",
@@ -1264,6 +1299,7 @@
       "chain_lookup": "runtime.related-namespace.v1",
       "clear_ephemeral_fingerprints": "runtime.catalog-operation.v1",
       "cluster_verification_tokens": "runtime.cross-domain-overlap.v1",
+      "compare_history_runs": "runtime.local-run-history.v1",
       "compare_postures": "runtime.exposure-index.v1",
       "discover_fingerprint_candidates": "runtime.catalog-indicator.v1",
       "explain_dag": "runtime.explanation-provenance.v1",
@@ -1271,11 +1307,13 @@
       "export_graph": "runtime.ct-observation.v1",
       "find_hardening_gaps": "runtime.hardening-guidance.v1",
       "get_fingerprints": "runtime.catalog-indicator.v1",
+      "get_history_run": "runtime.local-run-history.v1",
       "get_infrastructure_clusters": "runtime.ct-observation.v1",
       "get_posteriors": "runtime.inference-diagnostics.v1",
       "get_signals": "runtime.catalog-indicator.v1",
       "inject_ephemeral_fingerprint": "runtime.catalog-operation.v1",
       "list_ephemeral_fingerprints": "runtime.catalog-operation.v1",
+      "list_history_runs": "runtime.local-run-history.v1",
       "lookup_tenant": "runtime.panel-assembly.v1",
       "reevaluate_domain": "runtime.catalog-operation.v1",
       "reload_data": "runtime.catalog-operation.v1",
@@ -1361,6 +1399,7 @@
       "src/recon_tool/cli/fingerprints.py#_fingerprint_summary.confidence": "runtime.catalog-indicator.v1",
       "src/recon_tool/cli/fingerprints.py#_legacy_fingerprint_payload.confidence": "runtime.catalog-indicator.v1",
       "src/recon_tool/cli/fingerprints.py#fingerprints_new.confidence": "runtime.catalog-indicator.v1",
+      "src/recon_tool/cli/history.py#_summary_dict.confidence": "runtime.confidence-summary.v1",
       "src/recon_tool/cli/signals.py#_signal_show_payload.confidence": "runtime.catalog-indicator.v1",
       "src/recon_tool/cli/signals.py#_signal_summary.confidence": "runtime.catalog-indicator.v1",
       "src/recon_tool/server/ephemeral.py#EphemeralFingerprintSummary.confidence": "runtime.catalog-indicator.v1",
@@ -1388,6 +1427,7 @@
       "src/recon_tool/server/graph.py#InfrastructureClusterEnvelope.modularity": "runtime.ct-observation.v1",
       "src/recon_tool/server/graph.py#InfrastructureClusterEnvelope.partition_stability": "runtime.ct-observation.v1",
       "src/recon_tool/server/graph.py#InfrastructureClusterEnvelope.stability_runs": "runtime.ct-observation.v1",
+      "src/recon_tool/server/history.py#HistoryRunSummaryPayload.confidence_tier": "runtime.confidence-summary.v1",
       "src/recon_tool/server/introspection.py#FingerprintSummary.confidence": "runtime.catalog-indicator.v1",
       "src/recon_tool/server/introspection.py#PosteriorBlockResult.entropy_reduction_nats": "runtime.inference-diagnostics.v1",
       "src/recon_tool/server/introspection.py#PosteriorBlockResult.posteriors": "runtime.inference-diagnostics.v1",
@@ -1468,7 +1508,7 @@
     "surface_digest_algorithm": "sha256(sorted UTF-8 surface IDs joined by LF)",
     "surface_digests": {
       "json_fields": "9d9c05f08dcc6ec158a5b8eeddbb3c1ca3f1cbcec0b234f8581e62d452e40d29",
-      "mcp_tools": "c5606814d74e8f27a9885d094f0f80d4bb76df0fa467733eb42b496a0f241d1c"
+      "mcp_tools": "c95ce3b34cc180dbc24086a096e96358b5bc2c27a8bcc9645d24350c454cbe86"
     }
   },
   "purpose": "Fail-closed taxonomy for every material default panel, JSON, MCP, agent-guidance, recommendation, and score surface. Coverage entries name the claim family that owns each discovered surface; family records state the direct implementation and evidence path, renderer duties, tests, and known limits.",

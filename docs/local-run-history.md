@@ -1,0 +1,114 @@
+# Opt-in Local Run History and Read-Only Agent Comparisons
+
+Recon remains stateless with respect to long-term run history by default. Unless
+the operator explicitly imports verified observation capsules or enables local
+recording for an explicit domain scope, Recon writes no history database or
+longitudinal files.
+
+Local run history builds directly on caller-owned
+[observation capsules](observation-capsules.md). It does not introduce a second
+inference engine, requires no account, paid plan, cloud sync, or scheduled
+polling, and never treats the lookup cache (`~/.recon/cache/`), CT cache
+(`~/.recon/ct-cache/`), or CT fallback batch queue (`~/.recon/ct-fallback/`) as
+history.
+
+## Storage, custody, and retention
+
+- **Local SQLite store:** Saved runs and indexed observation facts are stored in
+  built-in SQLite at `<config_dir>/history/history.sqlite3` (overridable via
+  `RECON_HISTORY_DIR` or `--history-dir`).
+- **Owner-only local permissions:** The history directory (`0o700`) and SQLite
+  file (`0o600`) use owner-only permissions on POSIX systems and reject symbolic
+  links.
+- **Bounded non-secret receipts:** Imported and recorded runs retain effective
+  non-secret collection settings, recon/normalizer/catalog/model versions and
+  digests, per-source opportunity states, timestamps, normalized facts, and
+  recorded interpretations. Secrets, credentials, and raw full HTTP response
+  bodies are never retained.
+- **Explicit export, delete, and retention:** Operators can export any verified
+  run back to a standalone capsule (`recon history export`), delete individual
+  runs (`recon history delete`), or prune by count/age (`recon history prune`).
+  Deletion and retention prune both the `runs` table and all indexed `run_facts`
+  rows in one atomic transaction.
+
+## Opt-in recording for normal lookups
+
+Automatic recording of normal single-domain CLI lookups is disabled by default.
+To enable it for an explicit domain scope:
+
+```bash
+export RECON_HISTORY_ENABLED=1
+export RECON_HISTORY_SCOPE="alpha.invalid,*.owned.invalid"
+# Optional overrides:
+export RECON_HISTORY_DIR="$HOME/.recon/history"
+export RECON_HISTORY_VANTAGE="caller-local"
+export RECON_HISTORY_MAX_RUNS=1000
+export RECON_HISTORY_MAX_AGE_DAYS=365
+```
+
+- When disabled or when the queried domain is outside `RECON_HISTORY_SCOPE`,
+  normal lookups create no history files or directories.
+- In-scope live, partial, cached, and failed lookups are recorded with explicit
+  origins (`lookup_live`, `lookup_partial`, `lookup_cached`, `lookup_failed`).
+- If writing to the local history store fails (for example due to read-only
+  permissions or a corrupt database), Recon prints a visible warning to stderr
+  and never pretends the run was saved or fails the network lookup.
+
+## CLI commands (`recon history`)
+
+```bash
+recon history import recon-alpha.invalid-capsule.json
+recon history list --domain alpha.invalid --since 2026-12-01T00:00:00Z
+recon history show run_<id>
+recon history compare run_<before> run_<after> --category email
+recon history export run_<id> --output exported-capsule.json
+recon history delete run_<id>
+recon history prune --max-runs 500 --max-age-days 180
+recon history status
+```
+
+All `list`, `show`, `compare`, and `status` commands run strictly offline with
+zero network calls. Comparisons delegate directly to `capsule.compare_capsules`,
+preserving the four independent sections (`observation`, `collection_regime`,
+`time_evaluation`, and `interpretation`) and withholding changes for `partial`
+or `unavailable` source roles so missing collection never appears as a public
+removal.
+
+## Narrowly scoped read-only MCP history tools
+
+Enabling CLI recording (`RECON_HISTORY_ENABLED`) does **not** grant MCP clients
+access to the local history store. Read-only MCP access requires a separate,
+explicit local domain allowlist:
+
+```bash
+export RECON_HISTORY_AGENT_SCOPE="alpha.invalid,*.owned.invalid"
+```
+
+Exposed tools (local stdio MCP only):
+
+- `list_history_runs(domain=None, since=None, until=None, limit=20)`
+- `get_history_run(run_id, fact_kind=None, source_role=None)`
+- `compare_history_runs(before_run_id, after_run_id, category=None, before_as_of=None, after_as_of=None)`
+
+Security boundaries:
+
+- **Disabled in remote HTTP MCP mode:** Excluded from `remote_server.py` tool
+  registration and refused at runtime inside remote HTTP request scopes or when
+  remote environment settings are present.
+- **No arbitrary paths or SQL:** Tools accept no filesystem path, no SQL query,
+  and perform no live collection, import, export, deletion, or retention
+  mutations.
+- **Scope isolation:** Out-of-scope domains and run IDs are refused without
+  exposing stored contents.
+- **Data, not instructions:** Responses include an explicit untrusted-data
+  notice and cite exact `run_id`, `content_digest`, and `fact_id` references.
+
+## Skill and local harness qualification
+
+The harness-neutral history workflow skill lives at
+[`agents/maintainer/skills/recon-history/SKILL.md`](../agents/maintainer/skills/recon-history/SKILL.md).
+Support is currently tested and verified on Recon's local stdio MCP runtime
+(`tests/test_local_run_history.py`, exercising real stdio JSON-RPC client-server
+calls with a network socket tripwire proving zero outbound traffic). This is a
+local stdio runtime qualification, not a generic third-party plugin
+compatibility claim.

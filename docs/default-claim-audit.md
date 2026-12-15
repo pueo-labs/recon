@@ -70,11 +70,11 @@ representative-client validation.
   runtime observations remain governed by separate claim families.
 - `audit_status: open` means the family still requires implementation or review.
 
-At the 2026-10-29 checkpoint, the inventory contains 29 families and covers 165
+At the 2026-12-15 checkpoint, the inventory contains 30 families and covers 170
 agent-guidance sections, 16 insight generators, 298 JSON property occurrences,
-185 MCP tool and output surfaces, 2 MCP prompt surfaces, 35 panel producers, 4
-recommendation producers, 91 quantitative or categorical score fields, and 8
-MCP instruction sections. 29 families are complete. 0 material runtime families have
+212 MCP tool and output surfaces, 2 MCP prompt surfaces, 35 panel producers, 4
+recommendation producers, 93 quantitative or categorical score fields, and 8
+MCP instruction sections. 30 families are complete. 0 material runtime families have
 incomplete lineage. The additive cohort-summary schema is owned by a dedicated
 family whose exact producer path preserves attempted and observable
 denominators, emits no domain names, and treats the operator-supplied set as

@@ -206,6 +206,15 @@
       },
       {
         "frontmatter": {
+          "description": "Answer offline longitudinal change questions from recon's opt-in local run history without triggering new network collection.",
+          "name": "recon-history"
+        },
+        "kind": "maintainer_skill",
+        "path": "agents/maintainer/skills/recon-history/SKILL.md",
+        "title": "recon-history"
+      },
+      {
+        "frontmatter": {
           "compatibility": "Requires recon-tool 2.31.0 or a compatible v2 release and Python 3.11+. Use connected MCP tools or a shell with recon on PATH. Live lookups require public network access. ",
           "description": "Public-metadata domain intelligence - Microsoft 365 / Google Workspace tenant identification, email security configuration (DMARC, DKIM, SPF, MTA-STS, BIMI), SaaS fingerprinting from DNS, certificate-transparency findings, related-domain discovery. Use when a domain name appears alongside phrases like \"what does <company> use\", \"tenant\", \"DMARC\", \"email security posture\", \"SaaS stack\", \"fingerprint\", \"passive recon\", or \"vendor diligence\". Passive in scope - never use for active scanning, port scans, credentialed access, or vulnerability checks.",
           "license": "Apache-2.0",
@@ -303,6 +312,7 @@
         "build_review_bundle",
         "chain_lookup",
         "cluster_verification_tokens",
+        "compare_history_runs",
         "compare_postures",
         "discover_fingerprint_candidates",
         "explain_dag",
@@ -310,10 +320,12 @@
         "export_graph",
         "find_hardening_gaps",
         "get_fingerprints",
+        "get_history_run",
         "get_infrastructure_clusters",
         "get_posteriors",
         "get_signals",
         "list_ephemeral_fingerprints",
+        "list_history_runs",
         "lookup_tenant",
         "simulate_hardening",
         "test_hypothesis"
@@ -340,6 +352,7 @@
           "discover",
           "doctor",
           "fingerprints",
+          "history",
           "lookup",
           "mcp",
           "review",
@@ -1904,6 +1917,453 @@
       },
       {
         "children": [
+          "compare",
+          "delete",
+          "export",
+          "import",
+          "list",
+          "prune",
+          "show",
+          "status"
+        ],
+        "kind": "group",
+        "parameters": [],
+        "path": [
+          "history"
+        ],
+        "summary": "Manage opt-in local run history and offline capsule comparisons.",
+        "usage": "recon history"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "kind": "argument",
+            "name": "path",
+            "required": true,
+            "tokens": [
+              "path"
+            ],
+            "type": "path"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "history_dir",
+            "required": false,
+            "tokens": [
+              "--history-dir"
+            ],
+            "type": "path"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "history",
+          "import"
+        ],
+        "summary": "Verify integrity and idempotently store a caller-owned observation capsule.",
+        "usage": "recon history import"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "domain",
+            "required": false,
+            "tokens": [
+              "--domain",
+              "-d"
+            ],
+            "type": "text"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "since",
+            "required": false,
+            "tokens": [
+              "--since"
+            ],
+            "type": "text"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "until",
+            "required": false,
+            "tokens": [
+              "--until"
+            ],
+            "type": "text"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "history_dir",
+            "required": false,
+            "tokens": [
+              "--history-dir"
+            ],
+            "type": "path"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "history",
+          "list"
+        ],
+        "summary": "List saved runs from the local SQLite history store chronologically.",
+        "usage": "recon history list"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "kind": "argument",
+            "name": "run_id",
+            "required": true,
+            "tokens": [
+              "run_id"
+            ],
+            "type": "text"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "source_role",
+            "required": false,
+            "tokens": [
+              "--source-role"
+            ],
+            "type": "text"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "history_dir",
+            "required": false,
+            "tokens": [
+              "--history-dir"
+            ],
+            "type": "path"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "history",
+          "show"
+        ],
+        "summary": "Display one saved run's receipt, versions, source states, and fact IDs.",
+        "usage": "recon history show"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "kind": "argument",
+            "name": "before_run_id",
+            "required": true,
+            "tokens": [
+              "before_run_id"
+            ],
+            "type": "text"
+          },
+          {
+            "kind": "argument",
+            "name": "after_run_id",
+            "required": true,
+            "tokens": [
+              "after_run_id"
+            ],
+            "type": "text"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "category",
+            "required": false,
+            "tokens": [
+              "--category"
+            ],
+            "type": "text"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "history_dir",
+            "required": false,
+            "tokens": [
+              "--history-dir"
+            ],
+            "type": "path"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "history",
+          "compare"
+        ],
+        "summary": "Classify observation, collection, time, and interpretation differences offline.",
+        "usage": "recon history compare"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "kind": "argument",
+            "name": "run_id",
+            "required": true,
+            "tokens": [
+              "run_id"
+            ],
+            "type": "text"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "output",
+            "required": true,
+            "tokens": [
+              "--output",
+              "-o"
+            ],
+            "type": "path"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "force",
+            "required": false,
+            "tokens": [
+              "--force"
+            ],
+            "type": "boolean"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "history_dir",
+            "required": false,
+            "tokens": [
+              "--history-dir"
+            ],
+            "type": "path"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "history",
+          "export"
+        ],
+        "summary": "Write one saved run's verified capsule atomically to a local JSON file.",
+        "usage": "recon history export"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "kind": "argument",
+            "name": "run_id",
+            "required": true,
+            "tokens": [
+              "run_id"
+            ],
+            "type": "text"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "history_dir",
+            "required": false,
+            "tokens": [
+              "--history-dir"
+            ],
+            "type": "path"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "history",
+          "delete"
+        ],
+        "summary": "Remove one saved run and its indexed observation facts from the local store.",
+        "usage": "recon history delete"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "max_runs",
+            "required": false,
+            "tokens": [
+              "--max-runs"
+            ],
+            "type": "integer"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "max_age_days",
+            "required": false,
+            "tokens": [
+              "--max-age-days"
+            ],
+            "type": "integer"
+          },
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "history_dir",
+            "required": false,
+            "tokens": [
+              "--history-dir"
+            ],
+            "type": "path"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "history",
+          "prune"
+        ],
+        "summary": "Prune expired or excess runs and purge their indexed facts.",
+        "usage": "recon history prune"
+      },
+      {
+        "kind": "command",
+        "parameters": [
+          {
+            "is_flag": false,
+            "kind": "option",
+            "multiple": false,
+            "name": "history_dir",
+            "required": false,
+            "tokens": [
+              "--history-dir"
+            ],
+            "type": "path"
+          },
+          {
+            "default": false,
+            "is_flag": true,
+            "kind": "option",
+            "multiple": false,
+            "name": "json_output",
+            "required": false,
+            "tokens": [
+              "--json"
+            ],
+            "type": "boolean"
+          }
+        ],
+        "path": [
+          "history",
+          "status"
+        ],
+        "summary": "Show opt-in recording settings, separate agent-read scope, and store counts.",
+        "usage": "recon history status"
+      },
+      {
+        "children": [
           "check",
           "list",
           "new",
@@ -2568,7 +3028,7 @@
         "uri": "recon://surface-inventory"
       }
     ],
-    "tool_count": 23,
+    "tool_count": 26,
     "tools": [
       {
         "annotations": {
@@ -2862,6 +3322,87 @@
         "structured_output": true,
         "summary": "Cluster a list of domains by shared site-verification tokens.",
         "title": "Cluster verification tokens"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "input_parameters": [
+          {
+            "default": null,
+            "name": "after_as_of",
+            "required": false,
+            "types": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "name": "after_run_id",
+            "required": true,
+            "types": [
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "before_as_of",
+            "required": false,
+            "types": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "name": "before_run_id",
+            "required": true,
+            "types": [
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "category",
+            "required": false,
+            "types": [
+              "string",
+              "null"
+            ]
+          }
+        ],
+        "name": "compare_history_runs",
+        "output_schema": {
+          "definition_count": 0,
+          "properties": [
+            "after_run_id",
+            "before_run_id",
+            "category_filter",
+            "change_support_summary",
+            "comparison",
+            "network_calls",
+            "queried_domain",
+            "record_type",
+            "untrusted_data_notice"
+          ],
+          "required": [
+            "after_run_id",
+            "before_run_id",
+            "category_filter",
+            "change_support_summary",
+            "comparison",
+            "network_calls",
+            "queried_domain",
+            "record_type",
+            "untrusted_data_notice"
+          ],
+          "type": "object"
+        },
+        "structured_output": true,
+        "summary": "Compare two saved runs offline, preserving withheld-source and interpretation boundaries.",
+        "title": "Compare saved history runs"
       },
       {
         "annotations": {
@@ -3217,6 +3758,69 @@
         "annotations": {
           "destructiveHint": false,
           "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "input_parameters": [
+          {
+            "default": null,
+            "name": "fact_kind",
+            "required": false,
+            "types": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "name": "run_id",
+            "required": true,
+            "types": [
+              "string"
+            ]
+          },
+          {
+            "default": null,
+            "name": "source_role",
+            "required": false,
+            "types": [
+              "string",
+              "null"
+            ]
+          }
+        ],
+        "name": "get_history_run",
+        "output_schema": {
+          "definition_count": 2,
+          "properties": [
+            "fact_count",
+            "facts",
+            "facts_truncated",
+            "network_calls",
+            "receipt",
+            "record_type",
+            "summary",
+            "untrusted_data_notice"
+          ],
+          "required": [
+            "fact_count",
+            "facts",
+            "facts_truncated",
+            "network_calls",
+            "receipt",
+            "record_type",
+            "summary",
+            "untrusted_data_notice"
+          ],
+          "type": "object"
+        },
+        "structured_output": true,
+        "summary": "Inspect one saved local run receipt and its indexed fact references.",
+        "title": "Inspect saved history run"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
           "openWorldHint": true,
           "readOnlyHint": true
         },
@@ -3446,6 +4050,77 @@
         "structured_output": true,
         "summary": "List all ephemeral fingerprints loaded in this server process.",
         "title": "List ephemeral fingerprints"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "input_parameters": [
+          {
+            "default": null,
+            "name": "domain",
+            "required": false,
+            "types": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "default": 20,
+            "name": "limit",
+            "required": false,
+            "types": [
+              "integer"
+            ]
+          },
+          {
+            "default": null,
+            "name": "since",
+            "required": false,
+            "types": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "default": null,
+            "name": "until",
+            "required": false,
+            "types": [
+              "string",
+              "null"
+            ]
+          }
+        ],
+        "name": "list_history_runs",
+        "output_schema": {
+          "definition_count": 1,
+          "properties": [
+            "agent_read_scope",
+            "network_calls",
+            "record_type",
+            "returned",
+            "runs",
+            "total_in_scope",
+            "untrusted_data_notice"
+          ],
+          "required": [
+            "agent_read_scope",
+            "network_calls",
+            "record_type",
+            "returned",
+            "runs",
+            "total_in_scope",
+            "untrusted_data_notice"
+          ],
+          "type": "object"
+        },
+        "structured_output": true,
+        "summary": "List saved local run receipts chronologically for domains inside RECON_HISTORY_AGENT_SCOPE.",
+        "title": "List local history runs"
       },
       {
         "annotations": {

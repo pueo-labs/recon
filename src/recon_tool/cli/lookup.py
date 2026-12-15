@@ -21,7 +21,7 @@ from recon_tool.exit_codes import (
     EXIT_VALIDATION,
 )
 from recon_tool.formatter import get_console, get_err_console
-from recon_tool.formatter.theme import spinner_kwargs
+from recon_tool.formatter.theme import WARNING, spinner_kwargs
 
 _CHAIN_STATUS_MESSAGE = "Following related-domain evidence..."
 
@@ -753,6 +753,99 @@ def _lookup_emit_panel(
             console.print(render_explanations_panel(explanations), crop=False)
 
 
+def _maybe_record_lookup_history(
+    info: Any,
+    results: list[Any],
+    *,
+    collected: bool,
+    options: LookupOptions,
+    started_at: Any,
+) -> None:
+    """Record one normal lookup when opt-in local history is enabled and in scope.
+
+    Writes nothing when disabled. A failed history write surfaces as a visible
+    warning on stderr and never masquerades as a saved run or network failure.
+    """
+    import os
+    from datetime import UTC, datetime
+
+    if not os.environ.get("RECON_HISTORY_ENABLED", "").strip():
+        return
+    from recon_tool.capsule import CollectionContext
+    from recon_tool.history import HistoryConfig, record_lookup_run
+    from recon_tool.validator import strip_control_chars
+
+    try:
+        cfg = HistoryConfig.from_environ()
+    except ValueError as exc:
+        get_err_console().print(
+            f"[{WARNING}]Warning:[/{WARNING}] local history configuration invalid ({strip_control_chars(str(exc))}); "
+            "lookup result was not saved."
+        )
+        return
+    if not cfg.enabled:
+        return
+    ctx = CollectionContext(
+        started_at=started_at,
+        ended_at=datetime.now(UTC),
+        ct_enabled=not options.skip_ct,
+        direct_probes=options.active_probes,
+        timeout_seconds=options.timeout,
+        vantage=cfg.vantage,
+    )
+    outcome = record_lookup_run(info, results, context=ctx, collected=collected, config=cfg)
+    if outcome.attempted and not outcome.saved:
+        detail = strip_control_chars(outcome.error or "unknown storage error")
+        get_err_console().print(
+            f"[{WARNING}]Warning:[/{WARNING}] local history write failed ({detail}); lookup result was not saved."
+        )
+
+
+def _maybe_record_failed_history(
+    validated: str,
+    exc: Any,
+    *,
+    options: LookupOptions,
+    started_at: Any,
+) -> None:
+    """Record a failed in-scope lookup receipt when opt-in local history is enabled."""
+    import os
+    from datetime import UTC, datetime
+
+    if not os.environ.get("RECON_HISTORY_ENABLED", "").strip():
+        return
+    from recon_tool.capsule import CollectionContext
+    from recon_tool.history import HistoryConfig, record_failed_lookup
+    from recon_tool.validator import strip_control_chars
+
+    try:
+        cfg = HistoryConfig.from_environ()
+    except ValueError:
+        return
+    if not cfg.enabled:
+        return
+    ctx = CollectionContext(
+        started_at=started_at,
+        ended_at=datetime.now(UTC),
+        ct_enabled=not options.skip_ct,
+        direct_probes=options.active_probes,
+        timeout_seconds=options.timeout,
+        vantage=cfg.vantage,
+    )
+    outcome = record_failed_lookup(
+        validated,
+        str(getattr(exc, "error_type", "lookup_error")),
+        str(getattr(exc, "message", str(exc))),
+        context=ctx,
+        config=cfg,
+    )
+    if outcome.attempted and not outcome.saved:
+        detail = strip_control_chars(outcome.error or "unknown storage error")
+        get_err_console().print(
+            f"[{WARNING}]Warning:[/{WARNING}] local history write failed ({detail}); failed lookup was not saved."
+        )
+
+
 async def _lookup_standard(
     console: Any,
     validated: str,
@@ -760,14 +853,24 @@ async def _lookup_standard(
     options: LookupOptions,
 ) -> None:
     """The default lookup path: resolve, fuse, then emit DAG / JSON / Markdown / panel."""
+    from datetime import UTC, datetime
+
     from recon_tool.formatter import render_error, render_verbose_sources
     from recon_tool.models import ReconLookupError
 
+    started_at = datetime.now(UTC)
     try:
         info, results, collected = await _lookup_resolve_standard(
             console,
             validated,
             options=options,
+        )
+        _maybe_record_lookup_history(
+            info,
+            results,
+            collected=collected,
+            options=options,
+            started_at=started_at,
         )
 
         if options.verbose and collected:
@@ -843,6 +946,7 @@ async def _lookup_standard(
         # caught below, reclassified to EXIT_INTERNAL, and print a bare "Exit".
         raise
     except ReconLookupError as exc:
+        _maybe_record_failed_history(validated, exc, options=options, started_at=started_at)
         raise_lookup_error(exc, domain=domain)
     except Exception as exc:
         render_error(_fmt_exc(exc))

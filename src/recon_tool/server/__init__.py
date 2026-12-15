@@ -43,6 +43,9 @@ from recon_tool.server import catalog_resources as server_catalog_resources
 from recon_tool.server import introspection as server_introspection
 
 # isort: split
+from recon_tool.server import history as server_history
+
+# isort: split
 from recon_tool.server import ephemeral as server_ephemeral
 
 # isort: split
@@ -116,6 +119,10 @@ reload_data = server_introspection.reload_data
 discover_fingerprint_candidates = server_introspection.discover_fingerprint_candidates
 get_posteriors = server_introspection.get_posteriors
 explain_dag = server_introspection.explain_dag
+
+list_history_runs = server_history.list_history_runs
+get_history_run = server_history.get_history_run
+compare_history_runs = server_history.compare_history_runs
 
 # Tool-group re-export facade (registration via the import above): preserve
 # the recon_tool.server import path for the tool functions the tests import.

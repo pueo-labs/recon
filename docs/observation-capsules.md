@@ -161,9 +161,9 @@ context-free or harmless to redistribute. Protect the file according to the
 operator's data policy, review it before sharing, and do not commit real-target
 capsules to this repository.
 
-recon does not upload, schedule, monitor, or retain capsules. Longitudinal
-storage and automated monitoring require a separate privacy, threat-model, and
-architecture decision.
+recon does not upload, schedule, or monitor capsules. For opt-in local SQLite
+storage and offline capsule comparisons (including narrowly scoped local
+read-only MCP queries), see [Local Run History](local-run-history.md).
 
 ## OKF and Agent Plugins boundary
 
