@@ -12,7 +12,7 @@ from typing import Annotated
 import typer
 from rich.markup import escape
 
-from recon_tool.cli.batch import read_batch_domains, read_stdin_domains
+from recon_tool.cli.batch import read_batch_domain_lines, read_stdin_domain_lines
 from recon_tool.cli.shared import fmt_exc
 from recon_tool.ct_budget import ANONYMOUS_MAX_PER_DAY, ANONYMOUS_MAX_PER_HOUR, BudgetPolicy
 from recon_tool.ct_queue import (
@@ -27,8 +27,8 @@ from recon_tool.ct_queue import (
     run_queue,
 )
 from recon_tool.exit_codes import EXIT_INTERNAL, EXIT_VALIDATION
-from recon_tool.formatter import get_console, render_error
-from recon_tool.validator import strip_control_chars
+from recon_tool.formatter import get_console, get_err_console, render_error
+from recon_tool.validator import strip_control_chars, validate_domain
 
 ct_queue_app = typer.Typer(
     help="Manage opt-in resumable CertSpotter CT fallback batch queues.",
@@ -131,11 +131,22 @@ def _render_summary(summary: QueueRunSummary, *, json_output: bool) -> None:
         console.print(f"    {_safe(item.domain):32s} {_safe(label):18s} {_safe(detail)}")
 
 
-def _read_domains_source(source: Path) -> list[str]:
+def _read_domains_source(source: Path) -> list[tuple[int, str]]:
     if str(source) == "-":
-        return read_stdin_domains(sys.stdin)
+        return read_stdin_domain_lines(sys.stdin)
     with source.open("r", encoding="utf-8-sig") as handle:
-        return read_batch_domains(handle)
+        return read_batch_domain_lines(handle)
+
+
+def _render_missing_queue(queue_path: Path, queue: str) -> None:
+    safe_queue = _safe(queue)
+    flag = "" if queue == "default" else f" --queue {safe_queue}"
+    render_error(f"Queue not found: {queue_path}")
+    get_err_console().print(
+        f"Create it first with: recon ct-queue add <file>{flag}",
+        style="dim",
+        soft_wrap=True,
+    )
 
 
 @ct_queue_app.command("add", short_help="Admit domains from a file or stdin into a local queue.")
@@ -156,9 +167,16 @@ def add(
 ) -> None:
     """Admit operator-supplied domains into an opt-in local CertSpotter fallback queue."""
     try:
-        domains = _read_domains_source(domains_file)
-        if not domains:
+        domain_lines = _read_domains_source(domains_file)
+        if not domain_lines:
             raise ValueError("No domains found in input")
+        domains: list[str] = []
+        for line_no, raw in domain_lines:
+            try:
+                domains.append(validate_domain(raw))
+            except ValueError as exc:
+                detail = strip_control_chars(str(exc))
+                raise ValueError(f"Line {line_no}: {detail}. No domains were admitted.") from exc
         queue_path = resolve_queue_path(queue)
         config = QueueConfig(budget_policy=BudgetPolicy(max_per_day=max_per_day, max_per_hour=max_per_hour))
         summary = enqueue_domains(queue_path, domains, config=config)
@@ -197,7 +215,8 @@ def run(
     try:
         queue_path = resolve_queue_path(queue)
         if not queue_path.exists():
-            raise ValueError(f"Queue not found: {queue_path}")
+            _render_missing_queue(queue_path, queue)
+            raise typer.Exit(code=EXIT_VALIDATION)
         summary = asyncio.run(
             run_queue(
                 queue_path,
@@ -232,7 +251,8 @@ def status(
     try:
         queue_path = resolve_queue_path(queue)
         if not queue_path.exists():
-            raise ValueError(f"Queue not found: {queue_path}")
+            _render_missing_queue(queue_path, queue)
+            raise typer.Exit(code=EXIT_VALIDATION)
         summary = inspect_queue(queue_path)
     except ValueError as exc:
         render_error(fmt_exc(exc))
