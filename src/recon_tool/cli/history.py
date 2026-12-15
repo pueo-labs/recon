@@ -326,8 +326,11 @@ def status_cmd(
         return
     console = get_console()
     console.print("[bold]Local run history status[/bold]")
-    console.print(f"  Store dir        {_safe(st.store_dir)}")
-    console.print(f"  Database         {_safe(st.db_path)} ({'present' if st.db_exists else 'not created'})")
+    console.print(f"  Store dir        {_safe(st.store_dir)}", soft_wrap=True)
+    console.print(
+        f"  Database         {_safe(st.db_path)} ({'present' if st.db_exists else 'not created'})",
+        soft_wrap=True,
+    )
     console.print(f"  Recording        {'enabled' if st.recording_enabled else 'disabled'}")
     console.print(f"  Recording scope  {_safe(', '.join(st.recording_scope) or '(none)')}")
     console.print(f"  Agent read scope {_safe(', '.join(st.agent_read_scope) or '(none - MCP reads denied)')}")

@@ -532,7 +532,7 @@ def test_cli_history_commands_end_to_end(tmp_path: Path, monkeypatch: pytest.Mon
     runner = CliRunner()
     st0 = runner.invoke(app, ["history", "status"])
     assert st0.exit_code == 0
-    assert "not created" in st0.output
+    assert "not created" in " ".join(st0.output.split())
     assert history_status(store).db_exists is False
 
     imp1 = runner.invoke(app, ["history", "import", str(c1_path), "--json"])
