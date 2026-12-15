@@ -843,12 +843,19 @@ async def batch(
             get_err_console().print(f"  [{completed}/{total}] {safe}", style="dim", highlight=False)
         return result
 
-    # NDJSON streaming path, flushed per-domain (see helper for the trade-off).
-    if ndjson:
-        await _batch_emit_ndjson(domain_list, _run_one, _ERROR_PREFIX, max_pending=concurrency)
-        return
+    from recon_tool.http import shared_http_transport
 
-    results = await _batch_map_ordered(domain_list, _tracked, max_pending=concurrency)
+    # Reuse one SSRF-safe connection pool across all domains in this batch so
+    # repeated calls to public identity/CT endpoints avoid per-domain TLS and
+    # SSLContext setup while preserving per-request timeouts, retry policy,
+    # cookie isolation, and DNS-rebinding admission.
+    async with shared_http_transport():
+        # NDJSON streaming path, flushed per-domain (see helper for the trade-off).
+        if ndjson:
+            await _batch_emit_ndjson(domain_list, _run_one, _ERROR_PREFIX, max_pending=concurrency)
+            return
+
+        results = await _batch_map_ordered(domain_list, _tracked, max_pending=concurrency)
 
     # --summary normally collapses the batch into one aggregate-only cohort
     # summary. With the JSON ecosystem wrapper, retain the per-domain and
