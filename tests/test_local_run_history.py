@@ -36,6 +36,8 @@ from recon_tool.cli import app
 from recon_tool.exit_codes import EXIT_INTERNAL, EXIT_VALIDATION
 from recon_tool.history import (
     HISTORY_DB_NAME,
+    VALID_HISTORY_FACT_KINDS,
+    VALID_HISTORY_SOURCE_ROLES,
     HistoryCompareOptions,
     HistoryConfig,
     HistoryListQuery,
@@ -691,6 +693,18 @@ mcp.run(transport="stdio")
         assert detail_data["fact_count"] > 0
         assert server_history.is_remote_mcp_active() is False
 
+        # Step 5 (#493): Unknown filter values return tool errors, never silent empty matches.
+        bad_kind_call = await session.call_tool(
+            "get_history_run",
+            {"run_id": r2.run_id, "fact_kind": "normalised_scalar"},
+        )
+        assert bool(getattr(bad_kind_call, "is_error", getattr(bad_kind_call, "isError", False))) is True
+        bad_role_call = await session.call_tool(
+            "get_history_run",
+            {"run_id": r2.run_id, "source_role": "bogus"},
+        )
+        assert bool(getattr(bad_role_call, "is_error", getattr(bad_role_call, "isError", False))) is True
+
 
 @pytest.mark.asyncio
 async def test_history_validation_and_json_cli_edge_cases(
@@ -750,3 +764,54 @@ async def test_history_validation_and_json_cli_edge_cases(
     assert prune_json["deleted_runs"] == 1
     del_json = json.loads(runner.invoke(app, ["history", "delete", r2.run_id, "--json"]).output)
     assert del_json["deleted"] is True
+
+
+@pytest.mark.asyncio
+async def test_history_unknown_filters_refused_with_valid_values(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Issue #493: unknown fact_kind and source_role values are refused with the accepted list."""
+    from recon_tool.server import mcp
+
+    store = tmp_path / "filter-hist"
+    saved = import_capsule(
+        _make_capsule("managed.invalid", when=datetime(2026, 12, 1, 0, 0, tzinfo=UTC)),
+        store_dir=store,
+    )
+
+    with pytest.raises(ValueError, match="Unknown fact_kind") as kind_exc:
+        get_run(store, saved.run_id, fact_kind="normalised_scalar")
+    for expected in VALID_HISTORY_FACT_KINDS:
+        assert expected in str(kind_exc.value)
+
+    with pytest.raises(ValueError, match="Unknown source_role") as role_exc:
+        get_run(store, saved.run_id, source_role="bogus")
+    for expected in VALID_HISTORY_SOURCE_ROLES:
+        assert expected in str(role_exc.value)
+
+    monkeypatch.setenv("RECON_HISTORY_DIR", str(store))
+    monkeypatch.setenv("RECON_HISTORY_AGENT_SCOPE", "managed.invalid")
+    monkeypatch.delenv("RECON_REMOTE_AUTH_MODE", raising=False)
+    monkeypatch.delenv("RECON_REMOTE_BEARER_TOKEN", raising=False)
+
+    runner = CliRunner()
+    cli_res = runner.invoke(app, ["history", "show", saved.run_id, "--source-role", "bogus"])
+    assert cli_res.exit_code == EXIT_VALIDATION
+    assert "Unknown source_role" in cli_res.output
+    for expected in VALID_HISTORY_SOURCE_ROLES:
+        assert expected in cli_res.output
+
+    with pytest.raises(ToolError, match="Unknown fact_kind"):
+        await get_history_run(saved.run_id, fact_kind=cast("Any", "normalised_scalar"))
+    with pytest.raises(ToolError, match="Unknown source_role"):
+        await get_history_run(saved.run_id, source_role=cast("Any", "bogus"))
+
+    tools = await mcp.list_tools()
+    tool = next(item for item in tools if item.name == "get_history_run")
+    schema = cast("dict[str, Any]", getattr(tool, "input_schema", None) or getattr(tool, "inputSchema", {}))
+    props = cast("dict[str, Any]", schema["properties"])
+    fact_kind_enum = next(opt["enum"] for opt in props["fact_kind"]["anyOf"] if "enum" in opt)
+    source_role_enum = next(opt["enum"] for opt in props["source_role"]["anyOf"] if "enum" in opt)
+    assert tuple(fact_kind_enum) == VALID_HISTORY_FACT_KINDS
+    assert tuple(source_role_enum) == VALID_HISTORY_SOURCE_ROLES

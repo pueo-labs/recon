@@ -148,7 +148,7 @@ class TestUserRealmSourceLookup:
         ladder.finalize([result])
         if autodiscover_matches:
             assert result.error is None
-            assert ladder.health_line() == f"1 source: 1 matched (GetUserRealm unavailable: {reason})"
+            assert ladder.health_line() == f"1 source: 1 unavailable (GetUserRealm unavailable: {reason})"
         else:
             assert ladder.health_line() == f"1 source: 1 unavailable (user realm: {reason})"
 

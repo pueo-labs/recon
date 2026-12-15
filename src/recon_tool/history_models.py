@@ -6,7 +6,7 @@ import os
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from recon_tool.capsule import validate_collection_vantage
 from recon_tool.paths import config_dir
@@ -19,10 +19,13 @@ __all__ = [
     "MAX_ALLOWED_AGE_DAYS",
     "MAX_ALLOWED_RUNS",
     "UNTRUSTED_DATA_NOTICE",
+    "VALID_HISTORY_FACT_KINDS",
+    "VALID_HISTORY_SOURCE_ROLES",
     "HistoryCompareOptions",
     "HistoryComparison",
     "HistoryConfig",
     "HistoryDeleteResult",
+    "HistoryFactKind",
     "HistoryImportResult",
     "HistoryListQuery",
     "HistoryOrigin",
@@ -30,6 +33,7 @@ __all__ = [
     "HistoryRecordOutcome",
     "HistoryRunDetail",
     "HistoryRunSummary",
+    "HistorySourceRole",
     "HistoryStatus",
     "domain_in_scope",
     "parse_scope_patterns",
@@ -43,6 +47,23 @@ HistoryOrigin = Literal[
     "lookup_partial",
     "lookup_failed",
 ]
+
+HistoryFactKind = Literal[
+    "normalized_object",
+    "normalized_scalar",
+    "normalized_set_member",
+    "retained_dns_record",
+]
+VALID_HISTORY_FACT_KINDS: tuple[str, ...] = get_args(HistoryFactKind)
+
+HistorySourceRole = Literal[
+    "dns_records",
+    "google_identity",
+    "google_workspace",
+    "oidc_discovery",
+    "user_realm",
+]
+VALID_HISTORY_SOURCE_ROLES: tuple[str, ...] = get_args(HistorySourceRole)
 
 HISTORY_DB_NAME = "history.sqlite3"
 DEFAULT_MAX_RUNS = 1000

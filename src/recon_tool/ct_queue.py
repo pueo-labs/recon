@@ -38,7 +38,7 @@ from recon_tool.sources.cert_providers import (
     build_cert_summary,
     filter_subdomains,
 )
-from recon_tool.validator import is_safe_dns_name, validate_domain
+from recon_tool.validator import is_safe_dns_name, strip_control_chars, validate_domain
 
 __all__ = [
     "CertSpotterLivePageFetcher",
@@ -522,8 +522,12 @@ def enqueue_domains(
     now = (clock or time.time)()
     normalized: list[str] = []
     seen_input: set[str] = set()
-    for raw in domains:
-        domain = validate_domain(raw)
+    for index, raw in enumerate(domains, start=1):
+        try:
+            domain = validate_domain(raw)
+        except ValueError as exc:
+            detail = strip_control_chars(str(exc))
+            raise ValueError(f"Entry {index}: {detail}. No domains were admitted.") from exc
         if domain not in seen_input:
             seen_input.add(domain)
             normalized.append(domain)

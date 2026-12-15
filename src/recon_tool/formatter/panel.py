@@ -97,7 +97,12 @@ from recon_tool.formatter.serialize import (
     format_tenant_plain,
     plain_lines,
 )
-from recon_tool.formatter.source_ladder import LadderState
+from recon_tool.formatter.source_ladder import (
+    LadderState,
+    partial_failure_reason,
+    verbose_state_word,
+    verbose_transport_detail,
+)
 from recon_tool.formatter.terminal import (  # re-exported: stable import path
     get_console,
     get_err_console,
@@ -836,7 +841,7 @@ def _render_insights(info: TenantInfo, verbose: bool, confidence_mode: str) -> T
     """
     if not info.insights:
         return None
-    score_line, ordered_insights = briefing_insights(info, confidence_mode)
+    score_line, ordered_insights = briefing_insights(info, confidence_mode, collapse_same_indicators=not verbose)
     if score_line is None and not ordered_insights:
         return None
     ins = Text()
@@ -984,41 +989,25 @@ _VERBOSE_MARKS: dict[str, tuple[str, str, str]] = {
 }
 
 
-def _verbose_state_word(outcome: UnitOutcome) -> str:
-    """Prefer the ladder reason, then the same state word the health line uses."""
-    if outcome.reason:
-        return outcome.reason
-    if outcome.state == "no_match":
-        return "no match"
-    return "unavailable"
-
-
-def _verbose_transport_detail(unit: str, dns: SourceResult | None) -> str:
-    """Detail for a matched certificate-transparency or MTA-STS unit."""
-    if unit == CT_UNIT:
-        if dns is not None and dns.ct_subdomain_count:
-            return f"{dns.ct_subdomain_count} names"
-        return "certificate data observed"
-    if dns is not None and dns.mta_sts_mode:
-        return f"mode {dns.mta_sts_mode}"
-    return "record observed"
-
-
 def _verbose_unit_detail(unit: str, outcome: UnitOutcome, primary: dict[str, SourceResult]) -> str:
     """Describe one settled ladder unit without quoting a related-host row."""
     if unit in {CT_UNIT, MTA_STS_UNIT}:
-        if outcome.state == "match":
-            return _verbose_transport_detail(unit, primary.get("dns_records"))
-        return _verbose_state_word(outcome)
+        return (
+            verbose_transport_detail(unit, primary.get("dns_records"))
+            if outcome.state == "match"
+            else verbose_state_word(outcome)
+        )
     result = primary.get(unit)
     if outcome.state == "match":
-        if result is None:
-            return "data returned"
-        detail = _source_success_description(result)
+        detail = _source_success_description(result) if result is not None else "data returned"
         return f"{detail} ({outcome.reason})" if outcome.reason else detail
     if result is not None and result.error:
         return result.error
-    return _verbose_state_word(outcome)
+    if result is not None and result.partial_failure:
+        detail = _source_success_description(result)
+        reason = verbose_state_word(outcome)
+        return f"{detail} ({reason})" if detail != "data returned" else reason
+    return verbose_state_word(outcome)
 
 
 def render_verbose_sources(
@@ -1095,7 +1084,11 @@ def render_sources_detail(results: list[SourceResult]) -> Table:
         # string); strip control bytes for parity with the primary panel.
         region = strip_control_chars(result.region) if result.region else "n/a"
         details = (
-            strip_control_chars(result.error) if result.error else ("M365 detected" if result.m365_detected else "n/a")
+            strip_control_chars(result.error)
+            if result.error
+            else partial_failure_reason(result)
+            if result.partial_failure
+            else ("M365 detected" if result.m365_detected else "n/a")
         )
         table.add_row(result.source_name, status, tenant_id, region, details)
 
@@ -1305,7 +1298,10 @@ def render_source_status_panel(results: list[SourceResult]) -> Panel | None:
         else:
             text.append(f"  {glyph('fail')} ", style=ERROR)
             text.append(f"{result.source_name}", style="bold")
-            text.append(f": {result.error or 'source unavailable'}", style="dim")
+            detail = result.error or (
+                partial_failure_reason(result) if result.partial_failure else "source unavailable"
+            )
+            text.append(f": {detail}", style="dim")
     return FittedPanel(
         text,
         title="Source Status",

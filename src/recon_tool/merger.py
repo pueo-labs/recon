@@ -480,7 +480,7 @@ def merge_results(
     google_idp_name = _scrub_optional(scalars.google_idp_name)
 
     base_confidence, has_id_conflict = compute_confidence(observable_results)
-    sources = confidence_source_names(usable_results)
+    sources = confidence_source_names(observable_results)
 
     all_services, all_slugs, all_related = _aggregate_detections(usable_results)
     observable_services, observable_slugs, _ = _aggregate_detections(observable_results)

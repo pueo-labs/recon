@@ -15,6 +15,7 @@ from recon_tool.exit_codes import EXIT_INTERNAL, EXIT_VALIDATION
 from recon_tool.formatter import get_console, render_error
 from recon_tool.history import (
     UNTRUSTED_DATA_NOTICE,
+    VALID_HISTORY_SOURCE_ROLES,
     HistoryCompareOptions,
     HistoryListQuery,
     HistoryRunSummary,
@@ -141,7 +142,11 @@ def list_cmd(
 @history_app.command("show", short_help="Inspect one saved run's receipt and fact references.")
 def show_cmd(
     run_id: Annotated[str, typer.Argument(help="Saved run ID or full content digest.")],
-    source_role: str | None = typer.Option(None, "--source-role", help="Filter indexed facts by source role."),
+    source_role: str | None = typer.Option(
+        None,
+        "--source-role",
+        help=f"Filter indexed facts by source role ({', '.join(VALID_HISTORY_SOURCE_ROLES)}).",
+    ),
     history_dir: Annotated[Path | None, typer.Option("--history-dir", help="Local history directory override.")] = None,
     json_output: bool = typer.Option(False, "--json", help="Emit run detail as JSON."),
 ) -> None:
