@@ -26,6 +26,71 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.32.1] - 2026-12-15
+
+### Fixed
+
+- Align partial `user_realm` classification across every lookup surface
+  (`src/recon_tool/merger.py`, `src/recon_tool/formatter/collection_status.py`,
+  `src/recon_tool/formatter/source_ladder.py`,
+  `src/recon_tool/formatter/panel.py`, #491, #497):
+  - Compute `TenantInfo.sources` from `collection_observable_results` so the
+    Confidence row, `--json` `sources`, and `--explain` agree on contributing
+    source counts when GetUserRealm refuses a request (HTTP 400).
+  - Classify a partially refused `user_realm` result consistently as
+    `unavailable` in `source_display_state`, the stderr source-health line,
+    verbose rows, and source status tables while preserving positive subrequest
+    detail and sanitized short failure reasons.
+- Validate `fact_kind` and `source_role` filter values in local run history
+  (`src/recon_tool/history_models.py`, `src/recon_tool/history.py`,
+  `src/recon_tool/cli/history.py`, `src/recon_tool/server/history.py`,
+  `docs/mcp.md`, #493, #498):
+  - Export canonical `HistoryFactKind` (`normalized_object`,
+    `normalized_scalar`, `normalized_set_member`, `retained_dns_record`) and
+    `HistorySourceRole` (`dns_records`, `google_identity`, `google_workspace`,
+    `oidc_discovery`, `user_realm`) vocabularies, expose JSON Schema `enum`
+    lists on MCP `get_history_run` across MCP SDKs `1.28.1`, `2.0.0`, and
+    `2.3.0`, and refuse unknown filter values with the accepted list on both
+    `recon history show --source-role` (exit 2) and MCP `get_history_run`
+    (`isError: true`) instead of returning 0 facts silently.
+
+### Changed
+
+- Collapse co-firing pure-slug declarative signals that match the exact same
+  indicator set (such as `AI Adoption`, `Agentic AI Infrastructure`, and
+  `AI Platform Diversity` on `OpenAI, Anthropic`) to the single most specific
+  label on capped default briefing surfaces (`src/recon_tool/formatter/insight_curation.py`,
+  `src/recon_tool/formatter/briefing.py`, `src/recon_tool/formatter/panel.py`,
+  #494, #497), freeing capped insight slots for unrelated observations while
+  preserving every fired rule in `--full`, `--plain --full`, `--md --full`,
+  `--json`, and `--explain`, and never collapsing metadata-conditioned signals.
+- Improve `recon ct-queue` error reporting (`src/recon_tool/cli/batch.py`,
+  `src/recon_tool/ct_queue.py`, `src/recon_tool/cli/ct_queue.py`, #495, #498):
+  - Report the 1-based input line number and all-or-nothing rejection when
+    `recon ct-queue add` encounters an invalid domain from a file or stdin
+    (`Line N: ... No domains were admitted.`), and name the failing entry for
+    direct `enqueue_domains` callers.
+  - Print the exact next command (`Create it first with: recon ct-queue add <file> [--queue <name>]`)
+    on its own unwrapped stderr line when `recon ct-queue status` or `run` is
+    invoked before a queue exists.
+
+### Documentation
+
+- Record live Codex CLI `0.177.4` local stdio MCP host qualification for local
+  run history in `docs/local-run-history.md`,
+  `agents/maintainer/skills/recon-history/SKILL.md`, and `ROADMAP.md` (#481,
+  #496).
+- Replace bare `python` with `python3` in the macOS/Linux consumer verification
+  quick path in `docs/supply-chain.md` and name `python3` (POSIX) vs `python`
+  (Windows) in its prerequisites (#490, #499).
+- Update `docs/local-run-history.md` and `docs/performance.md` to refer to
+  recon's resolved XDG config, cache, and state directories (shown by
+  `recon doctor`) rather than fixed `~/.recon/` default paths (#492, #499).
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.32.0] - 2026-12-15
 
 ### Added
