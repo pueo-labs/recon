@@ -42,7 +42,8 @@ finding first disclosed after the enforcing release audit ran.
 ## Consumer verification quick path
 
 Run either complete path below from a reviewed checkout of the exact source tag.
-Both paths require Git, GitHub CLI `gh`, Python 3.11 through 3.15, `uv`/`uvx`,
+Both paths require Git, GitHub CLI `gh`, Python 3.11 through 3.15
+(`python3` on macOS or Linux, `python` on Windows), `uv`/`uvx`,
 and network access to GitHub and PyPI. GitHub CLI must have a working
 authenticated session or a `GH_TOKEN` with public read access. These credentials
 belong to verifier tooling; the recon runtime itself still needs none. The
@@ -162,11 +163,11 @@ for asset in "${DIST_DIR}"/* "${EVIDENCE_DIR}"/*; do
   fi
 done
 
-python scripts/check_release_channel_parity.py \
+python3 scripts/check_release_channel_parity.py \
   --version "${VERSION}" \
   --dist-dir "${DIST_DIR}" \
   --url-file "${URL_FILE}"
-python - "${VERSION}" "${EVIDENCE_DIR}/recon-tool-${VERSION}.cdx.json" <<'PY'
+python3 - "${VERSION}" "${EVIDENCE_DIR}/recon-tool-${VERSION}.cdx.json" <<'PY'
 import sys
 from pathlib import Path
 

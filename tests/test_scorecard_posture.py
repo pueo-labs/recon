@@ -490,6 +490,19 @@ def _consumer_recipe_block(language: str) -> str:
     return recipes[0]
 
 
+def test_posix_consumer_verification_recipe_uses_python3() -> None:
+    """Issue #490: POSIX verification recipe must not require a bare `python` binary."""
+    text = (_ROOT / "docs" / "supply-chain.md").read_text(encoding="utf-8")
+    recipe = _consumer_recipe_block("bash")
+
+    assert "`python3` on macOS or Linux" in text
+    assert "python3 scripts/check_release_channel_parity.py" in recipe
+    assert 'python3 - "${VERSION}"' in recipe
+    for line in recipe.splitlines():
+        stripped = line.strip()
+        assert not stripped.startswith("python "), f"bare python call in POSIX recipe: {stripped!r}"
+
+
 def test_posix_consumer_verification_recipe_parses() -> None:
     if os.name == "nt":
         pytest.skip("POSIX recipe syntax is checked on Unix CI")

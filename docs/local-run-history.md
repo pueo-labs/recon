@@ -8,14 +8,19 @@ longitudinal files.
 Local run history builds directly on caller-owned
 [observation capsules](observation-capsules.md). It does not introduce a second
 inference engine, requires no account, paid plan, cloud sync, or scheduled
-polling, and never treats the lookup cache (`~/.recon/cache/`), CT cache
-(`~/.recon/ct-cache/`), or CT fallback batch queue (`~/.recon/ct-fallback/`) as
-history.
+polling, and never treats the lookup cache (`cache/` under recon's resolved
+cache directory), CT cache (`ct-cache/` under the resolved cache directory), or
+CT fallback batch queue (`ct-fallback/` under the resolved state directory) as
+history. See [getting-started.md](getting-started.md#inspect-local-cache-state)
+for the directory resolution order (`RECON_CONFIG_DIR`, else an existing legacy
+`~/.recon/`, else XDG base directories) or run `recon doctor` to print the
+resolved paths.
 
 ## Storage, custody, and retention
 
 - **Local SQLite store:** Saved runs and indexed observation facts are stored in
-  built-in SQLite at `<config_dir>/history/history.sqlite3` (overridable via
+  built-in SQLite at `<config_dir>/history/history.sqlite3` inside recon's
+  resolved config directory (shown by `recon doctor`, and overridable via
   `RECON_HISTORY_DIR` or `--history-dir`).
 - **Owner-only local permissions:** The history directory (`0o700`) and SQLite
   file (`0o600`) use owner-only permissions on POSIX systems and reject symbolic
@@ -40,7 +45,7 @@ To enable it for an explicit domain scope:
 export RECON_HISTORY_ENABLED=1
 export RECON_HISTORY_SCOPE="alpha.invalid,*.owned.invalid"
 # Optional overrides:
-export RECON_HISTORY_DIR="$HOME/.recon/history"
+export RECON_HISTORY_DIR="$HOME/.local/state/recon-history"
 export RECON_HISTORY_VANTAGE="caller-local"
 export RECON_HISTORY_MAX_RUNS=1000
 export RECON_HISTORY_MAX_AGE_DAYS=365
@@ -87,7 +92,7 @@ export RECON_HISTORY_AGENT_SCOPE="alpha.invalid,*.owned.invalid"
 Exposed tools (local stdio MCP only):
 
 - `list_history_runs(domain=None, since=None, until=None, limit=20)`
-- `get_history_run(run_id, fact_kind=None, source_role=None)`
+- `get_history_run(run_id, fact_kind=None, source_role=None)` (`fact_kind` accepts `normalized_object`, `normalized_scalar`, `normalized_set_member`, or `retained_dns_record`; `source_role` accepts `dns_records`, `google_identity`, `google_workspace`, `oidc_discovery`, or `user_realm`)
 - `compare_history_runs(before_run_id, after_run_id, category=None, before_as_of=None, after_as_of=None)`
 
 Security boundaries:

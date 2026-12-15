@@ -374,3 +374,19 @@ def test_explanation_docs_distinguish_panel_from_structured_provenance() -> None
     assert "Plain panel `--explain` output" in schema
     assert "does not emit the structured `explanation_dag` object" in schema
     assert "`--explain` shows flat retained-evidence explanations" in limitations
+
+
+def test_history_and_performance_docs_use_resolved_xdg_paths() -> None:
+    """Issue #492: history and performance docs describe resolved XDG paths, not fixed ~/.recon/ defaults."""
+    history = " ".join(_read("docs/local-run-history.md").split())
+    perf = " ".join(_read("docs/performance.md").split())
+
+    for forbidden in ("`~/.recon/cache/`", "`~/.recon/ct-fallback/`"):
+        assert forbidden not in history
+        assert forbidden not in perf
+    assert "`~/.recon/ct-cache/`" not in history
+    assert "Check `~/.recon/ct-cache/` exists" not in perf
+    assert "recon doctor" in history
+    assert "recon doctor" in perf
+    assert "getting-started.md#inspect-local-cache-state" in history
+    assert "getting-started.md#inspect-local-cache-state" in perf
