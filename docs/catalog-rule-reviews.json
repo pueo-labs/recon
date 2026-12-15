@@ -2548,6 +2548,300 @@
       "reviewed_on": "2026-12-14",
       "source_checked_on": "2026-12-14",
       "reason": "First-party documentation checked 2026-12-14: https://render.com/docs/configure-other-dns. Adds Render's documented onrender.com subdomain CNAME target observing DNS routing on the queried related host only; does not establish active deployments or account ownership."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "azure-appservice",
+        "detection_type": "cname",
+        "pattern": "azurewebsites.net"
+      },
+      "before": "aafc42846bdace701038914128f6b57ab45e053282c2f9399b33992fd6e459b9",
+      "after": "8088ea4ef68ea99bf9a241b135bf3c555d42c03cddcd92ba67cd60dbe7e65b7e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-bindings prints <app-name>.azurewebsites.net as the CNAME mapping target. Updated reference, dated rule, and hedged description to observe DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "heroku",
+        "detection_type": "cname",
+        "pattern": "herokuapp.com"
+      },
+      "before": "b945147ae5e3910f42d4821c4e72d71f342ca2a2fe54a6ac4dc0c6ceb6b89e61",
+      "after": "47d1281aaf2df08d92e2eb894375349bd43e41d2de9f2ade3b71da7e1b814ddf",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://devcenter.heroku.com/articles/custom-domains prints herokuapp.com as Heroku's application hostname suffix. Dated rule and hedged description to observe DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "aws-app-runner",
+        "detection_type": "cname_target",
+        "pattern": "awsapprunner.com"
+      },
+      "before": "502ca60e8d640f0cf44a8df3334424e2cf0902ae8da7e4e8e36fdde88d7fb9be",
+      "after": "845ea21eae9872761397be75099ec924035c4939eff7e3cc510d9e788a4bdc86",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.aws.amazon.com/apprunner/latest/dg/manage-custom-domains.html prints awsapprunner.com as the allocated App Runner service domain suffix. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "aws-cloudfront",
+        "detection_type": "cname_target",
+        "pattern": "cloudfront.net"
+      },
+      "before": "ca15e54d1cb4a61212d970e03664ce302490312625e55226f425b834887d40d2",
+      "after": "195edb46a201788a51b229e44eaa869045423e51907c75274d40dd70f8c955b6",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html prints cloudfront.net as the distribution domain suffix for alternate domain CNAME records. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "aws-eb",
+        "detection_type": "cname_target",
+        "pattern": "elasticbeanstalk.com"
+      },
+      "before": "30cea071cb4883788c4ef896dce71441dfd9eeebb2ada8b3ab995770420c57a3",
+      "after": "f8400dc74e001d5ea35ffbcd85827557dc32322c83a569b262f9fdc19fa780c0",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/customdomains.html prints elasticbeanstalk.com as the default environment hostname suffix. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "aws-elb",
+        "detection_type": "cname_target",
+        "pattern": "elb.amazonaws.com"
+      },
+      "before": "0d8840d48fd2a6d4e3b86dd0627657de36d86aae9878901d4722c1b305bf335d",
+      "after": "ef351b788db1303e3bd4279314428ca9320884ae426fc84e42b3d5e5bd56fdd5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/using-domain-names-with-elb.html prints elb.amazonaws.com as the AWS load balancer DNS suffix for CNAME mapping. Updated reference, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "aws-s3",
+        "detection_type": "cname_target",
+        "pattern": "s3-website"
+      },
+      "before": "c8a2b770cf41c278d39469d687ac6116ff8ae6e8010c00a19a26ed510bdd06f2",
+      "after": "8dfa224ad6f8a1d28204afb1119de49d59b5229e9db67a607acfcb59bb14a643",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteEndpoints.html prints the s3-website dash and dot regional website endpoint formats. Updated reference, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "azure-appservice",
+        "detection_type": "cname_target",
+        "pattern": "azurewebsites.net"
+      },
+      "before": "5d9917cfbc3c6c3c3229256256cc40a44c48927cbbe519f2bee259fc82cb5779",
+      "after": "bb61dda8dc1daa7fba12f4676849644e17fbbf4a1fee48cb2db6cd4ba51eae2d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-bindings prints <app-name>.azurewebsites.net as the CNAME mapping target. Updated reference, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "azure-blob",
+        "detection_type": "cname_target",
+        "pattern": "blob.core.windows.net"
+      },
+      "before": "489eb440605011595f8e3606fee73fc63ef792e46d258f741750c54e06374a50",
+      "after": "119d82b119eb4ea963a685b129fe1c9d37f352515f381fc8ebdfb17f7338e694",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/storage/blobs/storage-custom-domain-name prints mystorageaccount.blob.core.windows.net in its custom-domain CNAME table. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "azure-blob",
+        "detection_type": "cname_target",
+        "pattern": "web.core.windows.net"
+      },
+      "before": "391970865bef4f58eec324b081c16c197563f2c18c4042aad4738876d7b17eb8",
+      "after": "aed2a09bdca55dd8988f7fe07f1d966d7b56066d82797ce797263c9c03fd1721",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/storage/blobs/storage-custom-domain-name prints mystorageaccount.z5.web.core.windows.net in its static-website custom-domain CNAME table. Updated reference, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "azure-cdn",
+        "detection_type": "cname_target",
+        "pattern": "azureedge.net"
+      },
+      "before": "037f6f6726e44bab614d62f81bd7dd5813612c5ffafa28c69e2af906be07e649",
+      "after": "f3323f62430dfc3f50f8c8074368ed73babe2a8dbb2f514fc9184b3b8d686c0c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/cdn/cdn-map-content-to-custom-domain prints azureedge.net as the Azure CDN endpoint CNAME suffix. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "azure-tm",
+        "detection_type": "cname_target",
+        "pattern": "trafficmanager.net"
+      },
+      "before": "490ac1d9b5111c8839435374208e9c6b622a77ee4a34f7d0430a49e9061b4ef0",
+      "after": "edcd78ad82b0a6ebfc220146508516baa5b2c7b915b8538abf21d94b7d2af83c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-point-internet-domain prints IN CNAME targets under trafficmanager.net. Updated reference, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "descope",
+        "detection_type": "cname_target",
+        "pattern": "cname.descope.com"
+      },
+      "before": "389f27f7327a2adcb8df57a395e719780a045558a3a0a02592e75ffa56682299",
+      "after": "ad05340c2be8d72bba5f4ec5a611a3fc48b925425660e0d434edaea46486f235",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.descope.com/how-to-deploy-to-production/custom-domain prints cname.descope.com as the US regional custom-domain CNAME target. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "descope",
+        "detection_type": "cname_target",
+        "pattern": "cname.euc1.descope.com"
+      },
+      "before": "96d37aea8a0831530a796f70960313bf1eee7968614cea0686a8a03533e67ffc",
+      "after": "d8636e38ea6ad64e61d7a9b5ae7f2c46e0cffacb0f330de8892fdf6e03a96832",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.descope.com/how-to-deploy-to-production/custom-domain prints cname.euc1.descope.com as the EU regional custom-domain CNAME target. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "gcp-storage",
+        "detection_type": "cname_target",
+        "pattern": "c.storage.googleapis.com"
+      },
+      "before": "40aabc3ac803bc6790458b17622d917d08a86c5eb47ce5baeaff223ff032bce0",
+      "after": "49ea8858a2275bc3a892436c89968ee5864e3fc6ea99ac201e99212c7eb4f292",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.cloud.google.com/storage/docs/request-endpoints prints c.storage.googleapis.com as the required CNAME hostname target. Updated reference, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "heroku",
+        "detection_type": "cname_target",
+        "pattern": "herokuapp.com"
+      },
+      "before": "22db3ff0534c8ceae875bc8fe2e9698c8c3358ba42cf494bcc08e6784aeabb24",
+      "after": "1aaff63700033cddac980ba59319980909213a8dede413a389a47fb253bf5c15",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://devcenter.heroku.com/articles/custom-domains prints herokuapp.com as Heroku's application hostname suffix. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "heroku",
+        "detection_type": "cname_target",
+        "pattern": "herokudns.com"
+      },
+      "before": "4899089f3624e0059b685b92a71c55eeffd896ab634339e5d6877b9eb9bb7aef",
+      "after": "7cfa6e68e01865e243a6833ba70f6832b1ce1001af808803e1014e449ce678a6",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://devcenter.heroku.com/articles/custom-domains prints herokudns.com as Heroku's custom-domain DNS target suffix. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "sendgrid",
+        "detection_type": "cname_target",
+        "pattern": "sendgrid.net"
+      },
+      "before": "82908954a4855c26ff879e76586c1b42dd80c60b3721b3a9c7e96dcfe584b85e",
+      "after": "a4b29a03d1d4ea3d5470618b0fa4b7bcb05a05ba5131048a635d647445abeb4c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://www.twilio.com/docs/sendgrid/ui/account-and-settings/how-to-set-up-domain-authentication prints CNAME targets under sendgrid.net. Updated reference to canonical Twilio SendGrid URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "stripe",
+        "detection_type": "cname_target",
+        "pattern": "stripecdn.com"
+      },
+      "before": "481e690fa34c2dcc9d0e9be743225478c93850734894fb81c28aaafafbb8e7c9",
+      "after": "65fbd7a612f44e15f3b38897cccdd5ea059b6f178948e851b65775cb317a0ebc",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.stripe.com/payments/checkout/custom-domains prints canonical name = hosted-checkout.stripecdn.com. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "supabase",
+        "detection_type": "cname_target",
+        "pattern": "supabase.co"
+      },
+      "before": "dc4aa59d4fc889f776e053a746f5a7f52ec745467a863fe027563a7ce0f9f63e",
+      "after": "9b07f0adb60af9150deb308ba6175ff98bfee7bd013a6daa4fbd6423604a8db3",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://supabase.com/docs/guides/platform/custom-domains prints <project-ref>.supabase.co as the custom-domain CNAME target suffix. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "vercel",
+        "detection_type": "cname_target",
+        "pattern": "vercel.app"
+      },
+      "before": "a4c398b2c6420a1ebaf20f67d36408df17ed6fc728fd4bb08d7d0ff3e944e3a8",
+      "after": "40bedc37bd54595538838be6aa95b35de2d66f0f22a69901d80333f107cdd74f",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://vercel.com/docs/domains/working-with-domains/add-a-domain documents vercel.app as Vercel's default deployment hostname suffix. Updated reference, dated rule, and hedged description to observe DNS routing on the queried related host only."
     }
   ]
 }
