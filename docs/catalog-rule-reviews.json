@@ -2842,6 +2842,398 @@
       "reviewed_on": "2026-12-14",
       "source_checked_on": "2026-12-14",
       "reason": "First-party documentation checked 2026-12-14: https://vercel.com/docs/domains/working-with-domains/add-a-domain documents vercel.app as Vercel's default deployment hostname suffix. Updated reference, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "autospf",
+        "detection_type": "spf",
+        "pattern": "autospf.com"
+      },
+      "before": "bd6dc05479bc2f1bb9e74f59a08b75245a10988839bed4a995492bc2810b6fe3",
+      "after": "4eb9bd582afd792cd4ec333df676cfe8bedc5aa3f36527ab77168dcfaf50e47c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://autospf.com/ prints v=spf1 include:_spf.autospf.com ~all. Dated rule and hedged description to observe the published SPF include only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "wpengine",
+        "detection_type": "txt",
+        "pattern": "^wpe-verification="
+      },
+      "before": "bbd00e5bf8171f3639a28500ae28efc87fc7992ac8165d57bde87a43b0769a4b",
+      "after": "d038d7efa1ba6341190786b1dec2a8b4de19c055d5d009074538ab092917a02e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://wpengine.com/support/add-domain-in-user-portal/ prints TXT record wpe-verification=<yourenvironmentname>. Updated canonical URL, dated rule, and hedged description to observe the TXT marker only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "adobe-analytics-legacy",
+        "detection_type": "cname_target",
+        "pattern": "2o7.net"
+      },
+      "before": "54b80487444ca270d3f4578b4d3b4b5f071d8b6774bd38c0602463a82106eb79",
+      "after": "83c31a7f44f79282f817b7aa37451a42af28acecb53bc81e90bb390bc6a4dfb2",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://experienceleague.adobe.com/en/docs/analytics/implementation/vars/config-vars/trackingserversecure prints [rsid].2o7.net as the default legacy tracking server. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "adobe-experience-cloud",
+        "detection_type": "cname_target",
+        "pattern": "adobedc.net"
+      },
+      "before": "f39006cb5a3860c51b5d81e01712d1f1d3647ad3471fc8502cc36656c4888846",
+      "after": "b03da6e3af99a1ad7cc1074c0c21729456ab721bb545ef0fb2b430ce17f10243",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://experienceleague.adobe.com/en/docs/experience-platform/collection/js/js-overview prints adobedc.net as the Adobe Experience Platform Edge Network collection domain. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "aws-cognito",
+        "detection_type": "cname_target",
+        "pattern": "amazoncognito.com"
+      },
+      "before": "09eb833f5899dd433ca07a88952e12c00552acd41cc1727bd835625d6497bf13",
+      "after": "ec560dfcdd215cab12bebbbff9ec860dbe262b65cf00567fc838ac7a788200e2",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-add-custom-domain.html prints amazoncognito.com as the default Cognito user-pool prefix domain. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "azure-api-management",
+        "detection_type": "cname_target",
+        "pattern": "azure-api.net"
+      },
+      "before": "5d16972222f003629cf856bcc9e8ae2292a7d910573debefd930b33c3282c249",
+      "after": "77bc8e00efd70ca1a4d45f756b0646b56ea7e9ebaf37e553b6d18174ff5a82c5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/azure/api-management/configure-custom-domain states Azure API Management assigns an azure-api.net subdomain to each service instance. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "cdn77",
+        "detection_type": "cname_target",
+        "pattern": "rsc.cdn77.org"
+      },
+      "before": "df0749fae9f909472f472e67af43a95db796e7c33f456c0b69677ad6547e884e",
+      "after": "aa42d57e4604434464e170a0a2c6f3bee3cda828ed7a578116ad11414b6ff061",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "December 16 queue recheck on 2026-12-14: https://client.cdn77.com/support/knowledgebase/introduction-to-cdn/getting-started continues to print 1234567890.rsc.cdn77.org as the CDN resource URL. Refreshed verification date and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "entra-app-proxy",
+        "detection_type": "cname_target",
+        "pattern": "msappproxy.net"
+      },
+      "before": "06a4b0d024442416a3d5f5de53550acc97b2aad9e3d005bc965f14cea8b66f28",
+      "after": "337efa215263988ecfdf478018ac52f0e8fc11023de825355487e981dcecfe8f",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://learn.microsoft.com/en-us/entra/identity/app-proxy/how-to-configure-custom-domain prints yourtenant.msappproxy.net as the default Application Proxy domain. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "firebase-realtime",
+        "detection_type": "cname_target",
+        "pattern": "firebaseio.com"
+      },
+      "before": "fe2fff34eadad0586f347dd6f381b10cffca42e646c05c8519dfaca843732593",
+      "after": "38c31d01bf7fd3d9a348246f49fd829458c3a945b9a44f2f9b8ee328fa97fe1c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://firebase.google.com/docs/database/web/start prints DATABASE_NAME.firebaseio.com as the Firebase Realtime Database endpoint form. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "gcp-cloud-functions",
+        "detection_type": "cname_target",
+        "pattern": "cloudfunctions.net"
+      },
+      "before": "32297dd53d6fae1ee773258bb4c33a35b2a0aeab7568a249074cf44ce2e1bc5e",
+      "after": "d61fd9f5b6643aeb21c9b239430ffb3e21b436df1eedfbf9ef665e53f23a970c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.cloud.google.com/run/docs/function-triggers states Cloud Functions v2 API functions receive a default cloudfunctions.net HTTP endpoint. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "ibm-cloud",
+        "detection_type": "cname_target",
+        "pattern": "appdomain.cloud"
+      },
+      "before": "ab989a5bd93adba46a629e7d91f2785171f9acb68f4999772867b0643a43d74b",
+      "after": "5f0afe583b699509653ef933c5a96ccfb620f9b883eccba1b2f568c8c869a647",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://cloud.ibm.com/docs/codeengine?topic=codeengine-domain-mappings prints custom.abcdabcdabc.us-south.codeengine.appdomain.cloud as the Code Engine domain-mapping CNAME target. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "infobip",
+        "detection_type": "cname_target",
+        "pattern": "email-messaging.com"
+      },
+      "before": "43470c8ed0241094edf7ce1221d666d2857c21900a49e6ab6d8ce830e26e1b5b",
+      "after": "39c88c180fdecd7eb2c7eb4105e4571ad144f9233f9d9c977ddec0ee1a9e22a9",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://www.infobip.com/docs/email/get-started-with-email/set-up-your-domain prints CNAME emailtracking.email-messaging.com. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "mintlify",
+        "detection_type": "cname_target",
+        "pattern": "mintlify.builders"
+      },
+      "before": "537a5594805d3dbdd9c7dfecc2d01cb5849fa335528feb91642ae458635de3d1",
+      "after": "e292ec11f7cf0f5355012b34eb8589933066eadec2bf263a246908f7929b656d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://www.mintlify.com/docs/customize/custom-domain prints CNAME target cname.mintlify.builders. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "ngrok",
+        "detection_type": "cname_target",
+        "pattern": "ngrok-cname.com"
+      },
+      "before": "293a4645d7b93065b5c9b653c29bc2f3e7f39593b6baa5019e29b800b6dcbb44",
+      "after": "da1e3e1ff6238ec77f5925006368729c60918cb2718db245d8e9fb8eca9ea0b5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://ngrok.com/docs/gateway/domains/custom-domains prints exampledata.otherdata.ngrok-cname.com as the CNAME value for custom domains. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "ngrok",
+        "detection_type": "cname_target",
+        "pattern": "ngrok.io"
+      },
+      "before": "d50b5a9fac9772315ca73e424aa04f99ffdda3aad908f92c178afaaa51483716",
+      "after": "c30f11ffe5beb49991a5cbddd32bb96a9c72a23ad4570e902307d2fd5eeddaa4",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "December 16 queue recheck on 2026-12-14: https://ngrok.com/docs/gateway/domains/custom-domains (and https://ngrok.com/docs/errors/reference) continue to document ngrok.io endpoint CNAME targets. Updated reference, refreshed verification date, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "replit",
+        "detection_type": "cname_target",
+        "pattern": "replit.app"
+      },
+      "before": "147cc6192b09bddb204ff1ba22796ea1fbba126b4d24e6be8b3603d08912c10c",
+      "after": "49a32e9f4ed3c7b83ed3c8590ffff70a396b6561de270e039bd30bb362a076ca",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.replit.com/features/publishing/custom-domains prints <your-live-app-subdomain-name>.replit.app. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "squarespace",
+        "detection_type": "cname_target",
+        "pattern": "ext-sq.squarespace.com"
+      },
+      "before": "0f16785778463f0be6a04b47adc897197f2188ff45a874e238c87a815bcf3216",
+      "after": "e4f5095204d843001cfe0d284062afa668c1c717b3e74030b67f3d222d9b8704",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://support.squarespace.com/hc/en-us/articles/205812058-Creating-a-subdomain-for-your-Squarespace-site instructs entering ext-sq.squarespace.com in the CNAME Data field. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "substack",
+        "detection_type": "cname_target",
+        "pattern": "substack-custom-domains.com"
+      },
+      "before": "5762bf327003684c8ea7722c2d3fd18180d3a90c5847ca6d7cbc204097511e79",
+      "after": "f7e081d1e6e13d81dc2f995c20db54cfcb7bc55acede37024f2466cf60f9c94f",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://support.substack.com/hc/en-us/articles/360051222571-How-do-I-set-up-my-custom-domain-on-Substack prints Target/Value = target.substack-custom-domains.com. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "tally",
+        "detection_type": "cname_target",
+        "pattern": "cname.tally.so"
+      },
+      "before": "da9334322c0bbe627cb528ab51608ae05641165ba71f1c12c8bd469f5f97ba58",
+      "after": "e30567f45e4bce90d192a84fbd7e969e5e4dd62681ae58079cea87cd10c220e9",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://tally.so/help/custom-domains instructs pointing the subdomain CNAME record to cname.tally.so. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "transcend",
+        "detection_type": "cname_target",
+        "pattern": "sync-transcend-cdn.com"
+      },
+      "before": "ef83f6d1c403d3f634d08e2b6a1e1bcfefe0edcae726dfdd26b20d70ed5f0871",
+      "after": "c7622a4ba97c8cb59fe7569e36f91f83e04cd35f500bfa1e0f45ae9a7f824779",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.transcend.io/docs/consent-management/configuration/custom-domain-alias prints www.sync-transcend-cdn.com as the consent-sync CNAME target. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "transcend",
+        "detection_type": "cname_target",
+        "pattern": "transcend-cdn.com"
+      },
+      "before": "44cb3fc37af2f48d1bf00a9978259637bb862b0b5d6716bbb43d5421ce12f6b3",
+      "after": "8301ced02295bca6fea99480285c7e53a1edabee15f3641f8b5bb704adc89a5d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.transcend.io/docs/consent-management/configuration/custom-domain-alias documents transcend-cdn.com as the Consent Modules CDN target suffix. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "ultradns",
+        "detection_type": "cname_target",
+        "pattern": "crs.ultradns.net"
+      },
+      "before": "fa3ca69f83f33203ab15d45e25b4d4a291a63855b6c1bef2bdd136677a485515",
+      "after": "c0758a9bea7c03d924815d691849154d88a6a1e4a359fdb53caff24c5bdd39fd",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://dns.ultraproducts.support/hc/en-us/articles/4409648155547-Why-do-I-have-records-that-point-to-crs-ultradns-net-204-74-99-100-or-204-74-99-200 documents crs.ultradns.net as UltraDNS's web-forwarding target. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "uptimecom",
+        "detection_type": "cname_target",
+        "pattern": "cname.uptime.com"
+      },
+      "before": "b9eb58ed3df79b726f29a8cfa721d6d2d99972f64183b6742732bd5fa941aa11",
+      "after": "b09ce7a6fab197054636b08db85abb1515b219fa335d77e9cd47f42c2bfe83e6",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://support.uptime.com/hc/en-us/articles/360016256820-Setup-Instructions-for-your-Uptime-com-Status-Page instructs setting the CNAME target to cname.uptime.com. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "wix",
+        "detection_type": "cname_target",
+        "pattern": "wixsite.com"
+      },
+      "before": "49c0857d3c0c02ba3e30494083eda43ded2df631943339234229cadde850f1dd",
+      "after": "0bf80ce90576efad9a5a6cdfaff46c08f2a8d70896c70ee1e46b723b2a82260a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://support.wix.com/en/article/about-domains prints siteprefix.wixsite.com as Wix's default hosted-site hostname format. Dated rule and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "workato",
+        "detection_type": "cname_target",
+        "pattern": "apim-custom.workato.com"
+      },
+      "before": "6207f0e0fa94dd46e1cf072ef80d49e6cbecd38099a63c89e846a9e6886696a6",
+      "after": "72376eb62d05d447762bc2c6df9b0fe94b432cf5e738c08e2d27328b9aadd3de",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.workato.com/en/api-mgmt/custom-domain prints abcde123456.apim-custom.workato.com as the custom-domain CNAME target. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "workato",
+        "detection_type": "cname_target",
+        "pattern": "apim.workato.com"
+      },
+      "before": "8db9bce52c644b212f69e60c1fa61bff99a1405e821f394a021ead41fb5cfda2",
+      "after": "d762a5dce32611951a71d6aacc6dcf112f29b554a90b7b2938122a5b231817e7",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://docs.workato.com/en/api-mgmt/custom-domain prints apim.workato.com as the original Workato API platform host. Updated canonical URL, dated rule, and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "verifications.yaml",
+        "slug": "virtru",
+        "detection_type": "txt",
+        "pattern": "^virtru-site-verify="
+      },
+      "before": "2dab0f31f6575f70742fbd3d6a5ed70766ad4404a1d21a536f619799e4980d8c",
+      "after": "c34ae876bc61d6c1e8e35b15fcc9f03c017c9e1dbb66d2af2928ab9f1a59abf0",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "First-party documentation checked 2026-12-14: https://support.virtru.com/hc/en-us/articles/360011815534-Prerequisites-to-Virtru-Email-Gateway-Setup prints Name: @ Type: TXT Value: virtru-site-verify=<virtru_supplied_token>. Updated canonical URL, dated rule, and hedged description to observe the TXT marker only."
+    },
+    {
+      "rule": {
+        "source": "verticals.yaml",
+        "slug": "classy",
+        "detection_type": "cname_target",
+        "pattern": "vanity.classy.org"
+      },
+      "before": "23b2e760612975b800a2b1eedd83d309ee3d32130c8a5bc866a18a28d032ab73",
+      "after": "8388f5d80ab7fdd9603fc214b8a4af0b8450401bf4d0014e27e7440fc534546c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-14",
+      "source_checked_on": "2026-12-14",
+      "reason": "December 16 queue recheck on 2026-12-14: https://prosupport.gofundme.com/hc/en-us/articles/37288768004891-Set-up-domain-masking-and-favicon continues to instruct confirming Canonical Name vanity.classy.org. Refreshed verification date and hedged description to observe DNS routing on the queried related host only."
     }
   ]
 }
