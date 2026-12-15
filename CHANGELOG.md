@@ -26,6 +26,51 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.30.0] - 2026-12-14
+
+### Added
+
+- Add immutable identity-keyed `CatalogViews` cache
+  (`src/recon_tool/catalog_views.py`) exposing read-only `MappingProxyType`
+  catalog projections (slug metadata, display names, provider groups, and
+  slug-to-service-name lookups) cached by exact `tuple[Fingerprint, ...]`
+  object identity under an `RLock`, auto-invalidating on catalog reload or
+  ephemeral mutation (`tests/test_catalog_views.py`).
+- Add exact 6-node / 32-state cross-channel shared-derivation sensitivity audit
+  (`validation/cross_channel_sensitivity.py`) and runtime adapter invariant
+  tests (`tests/test_cross_channel_sensitivity.py`), cross-checking exact
+  summation against variable elimination across 192 node-mask evaluations and
+  bounding downstream `email_security_modern_provider` propagation for all four
+  single-response shared-derivation pairs.
+- Add Round 4 catalog provenance, case-folding, lookalike, and degraded-source
+  regression coverage (`tests/test_wave4_catalog_round.py`).
+
+### Changed
+
+- Wire `CatalogViews` across `formatter/{connection_map,classify,roles,serialize,markdown}.py`
+  and `ecosystem.py`, and eliminate five redundant `collection_observable_info()`
+  passes inside `format_tenant_dict()` via internal `_observable=True`
+  projection. Measured local Windows/Python 3.15.2 `build_batch_summary_document()`
+  time dropped from 769.59 ms to 19.64 ms (39.2x) at 100 sparse domains and
+  from 7,034.20 ms to 214.83 ms (32.7x) at 1,000 sparse domains, completing
+  10,000 synthetic domains in 2,225.58 ms sparse and 3,694.74 ms dense with
+  sub-second ecosystem and correlation stages (`docs/performance.md`).
+- Live-verify, update canonical vendor documentation URLs, and hedge 28 rules
+  across 24 slugs and five YAML files (three December 16 due-queue refreshes
+  `cdn77`, `classy`, and `ngrok` plus 25 newly dated legacy CNAME, TXT, and SPF
+  rules), lifting verified-date catalog coverage from 345 to 370 of 1,147
+  detections (32.3 percent), regenerating
+  `src/recon_tool/data/fingerprints.generated.json`, and recording every
+  semantic review disposition in `docs/catalog-rule-reviews.json`.
+- Update `docs/evidence-sensitivity.md`, `docs/catalog-strategy.md`,
+  `docs/catalog-maintenance.md`, `docs/strategic-gap-audit.md`, and `ROADMAP.md`
+  with the 10,000-domain batch checkpoint, 32.3 percent dated catalog status,
+  and cross-channel shared-derivation bounds.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.29.0] - 2026-12-14
 
 ### Added

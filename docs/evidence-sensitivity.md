@@ -174,6 +174,51 @@ redirect as two conditionally independent observations inflates
 points relative to the comonotonic single-response law, and shifts
 `m365_tenant` across 0.5 at the lower Frechet endpoint (1 of 32 cases).
 
+### Cross-channel shared derivations and modern-provider propagation
+
+Extending exact latent-joint summation from the four-node identity subgraph to
+the full six-node coupled component ($M$, $G$, `email_gateway_present`, $F$,
+$O$, and the evidence-free child `email_security_modern_provider`, $2^5=32$
+latent states) tests how all four runtime shared-response pairs from
+`signals_from_tenant_info()` propagate beyond identity nodes into the modern
+email-provider posterior. The
+[cross-channel audit](../validation/cross_channel_sensitivity.py) checks exact
+32-state agreement with variable elimination across all 192 node-mask
+evaluations (zero undefined vertices across all $2^4=16$ Frechet endpoint
+tables per pair):
+
+| Shared-response mechanism | Signal pair | Target node | Independent | Comonotonic | Inflation (pp) | Frechet range |
+|---|---|---|---:|---:|---:|---|
+| GetUserRealm Federated response | `m365_tenant_observed`, `federated_sso_hub` | `m365_tenant` | 0.9717 | 0.8636 | +10.81 | [0.8489, 1.0000] |
+| GetUserRealm Federated response | `m365_tenant_observed`, `federated_sso_hub` | `federated_identity` | 0.9342 | 0.8313 | +10.29 | [0.8196, 1.0000] |
+| GetUserRealm Federated response | `m365_tenant_observed`, `federated_sso_hub` | `email_security_modern_provider` | 0.9479 | 0.8805 | +6.74 | [0.8721, 0.9590] |
+| Google Identity non-Okta Federated | `google_workspace_tenant_observed`, `federated_sso_hub` | `google_workspace_tenant` | 0.9330 | 0.7627 | +17.03 | [0.7297, 1.0000] |
+| Google Identity non-Okta Federated | `google_workspace_tenant_observed`, `federated_sso_hub` | `federated_identity` | 0.9141 | 0.7482 | +16.58 | [0.7178, 1.0000] |
+| Google Identity non-Okta Federated | `google_workspace_tenant_observed`, `federated_sso_hub` | `email_security_modern_provider` | 0.9407 | 0.8331 | +10.76 | [0.8154, 0.9612] |
+| Google Identity Okta redirect (dedup) | `google_workspace_tenant_observed`, `okta_idp_observed` | `google_workspace_tenant` | 0.9295 | 0.6701 | +25.94 | [0.6158, 1.0000] |
+| Google Identity Okta redirect (dedup) | `google_workspace_tenant_observed`, `okta_idp_observed` | `okta_idp` | 0.8562 | 0.6173 | +23.89 | [0.5801, 1.0000] |
+| Google Identity Okta redirect (dedup) | `google_workspace_tenant_observed`, `okta_idp_observed` | `federated_identity` | 0.8749 | 0.6705 | +20.44 | [0.6427, 0.9751] |
+| Google Identity Okta redirect (dedup) | `google_workspace_tenant_observed`, `okta_idp_observed` | `email_security_modern_provider` | 0.9376 | 0.7885 | +14.91 | [0.7603, 0.9611] |
+| Federated + Okta redirect pair | `federated_sso_hub`, `okta_idp_observed` | `federated_identity` | 0.9855 | 0.8182 | +16.73 | [0.7958, 1.0000] |
+| Federated + Okta redirect pair | `federated_sso_hub`, `okta_idp_observed` | `email_security_modern_provider` | 0.8197 | 0.7604 | +5.93 | [0.7525, 0.8249] |
+
+Two structural properties stand out. First, even after the Google Identity
+deduplication rule suppresses `federated_sso_hub` on an Okta redirect, the
+single redirect still emits both `google_workspace_tenant_observed` and
+`okta_idp_observed`, inflating `google_workspace_tenant` by +25.94 percentage
+points, `okta_idp` by +23.89 percentage points, `federated_identity` by +20.44
+percentage points, and the downstream `email_security_modern_provider` node by
++14.91 percentage points relative to the comonotonic law. Second,
+`email_gateway_present` remains invariant at its exact prior (`0.1800`, Frechet
+range `[0.1800, 0.1800]`, 0.00 pp shift) across all four pairs because
+`email_security_modern_provider` is an unobserved collider that d-separates the
+gateway root from the identity subgraph. Runtime adapter checks in
+[the cross-channel tests](../tests/test_cross_channel_sensitivity.py) also
+verify that `cdn_cname_observed` and `aws_endpoint_cname_observed` remain
+strictly disjoint on slugs, bare TXT, NS, and CAA records fire zero signals,
+and degraded `dns:dmarc`, `dns:apex_txt`, and `dns:mta_sts` lookups withhold
+policy signals rather than treating collection failure as absence.
+
 ### End-to-end worked trace across three regimes
 
 Consider one synthetic domain (`alpha.invalid`) under three distinct public
@@ -279,9 +324,10 @@ failure. No change to the default grouping or public fields follows.
 ~~~bash
 uv run python -m validation.policy_sensitivity
 uv run python -m validation.identity_sensitivity
+uv run python -m validation.cross_channel_sensitivity
 uv run python -m validation.ct_projection
 uv run python -m validation.ct_abstention
-uv run pytest tests/test_policy_assurance.py tests/test_identity_sensitivity.py tests/test_ct_projection.py
+uv run pytest tests/test_policy_assurance.py tests/test_identity_sensitivity.py tests/test_cross_channel_sensitivity.py tests/test_ct_projection.py
 ~~~
 
 The [statistical assurance dossier](statistical-assurance.md) records the
