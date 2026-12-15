@@ -168,3 +168,117 @@ def _note_more(note: str | None) -> int:
     assert note is not None
     (more,) = (int(w) for w in note.split() if w.isdigit() and f"{w} more" in note)
     return more
+
+
+def test_cofiring_ai_signals_with_same_indicators_collapse_on_default_surfaces() -> None:
+    """Issue #494: identical-indicator AI signals take one capped briefing slot."""
+    from io import StringIO
+
+    from rich.console import Console
+
+    from recon_tool.formatter import (
+        format_tenant_dict,
+        format_tenant_markdown,
+        format_tenant_plain,
+        render_tenant_panel,
+    )
+    from recon_tool.insight_pipeline import build_insights_with_signals
+    from recon_tool.models import EvidenceRecord
+
+    evidence = (
+        EvidenceRecord(
+            source_type="TXT", raw_value="openai-domain-verification=abc", rule_name="OpenAI", slug="openai"
+        ),
+        EvidenceRecord(
+            source_type="TXT",
+            raw_value="anthropic-domain-verification=def",
+            rule_name="Anthropic",
+            slug="anthropic",
+        ),
+    )
+    generated = build_insights_with_signals(
+        services={"OpenAI", "Anthropic"},
+        slugs={"openai", "anthropic"},
+        auth_type=None,
+        dmarc_policy=None,
+        domain_count=0,
+        evidence=evidence,
+    )
+    # All three AI rules fire in raw insights with the same two matched indicators.
+    ai_raw = [line for line in generated if "OpenAI, Anthropic" in line]
+    assert ai_raw == [
+        "AI-platform indicators observed: OpenAI, Anthropic",
+        "Multiple AI or automation-platform indicators observed: OpenAI, Anthropic",
+        "Multiple AI-platform indicators observed: OpenAI, Anthropic",
+    ]
+
+    insights = (
+        "Unrelated observation 1",
+        ai_raw[0],
+        "Unrelated observation 2",
+        "Unrelated observation 3",
+        ai_raw[1],
+        ai_raw[2],
+        "Unrelated email-control observation 4",
+    )
+    info = _rich(insights=insights, slugs=("openai", "anthropic"), evidence=evidence)
+
+    # Default briefing (shared by --plain, --md, MCP text) collapses the 3 AI rules to 1 most-specific line,
+    # keeping all 4 unrelated observations inside the 5-line cap.
+    view = build_briefing(info, confidence_mode="hedged", detailed=False)
+    assert view.insights_display == (
+        "Unrelated observation 1",
+        "Multiple AI-platform indicators observed: OpenAI, Anthropic",
+        "Unrelated observation 2",
+        "Unrelated observation 3",
+        "Unrelated email-control observation 4",
+    )
+    assert view.insights_record_total == 7
+    assert view.insights_note() == "2 more, use --plain --full to see all"
+
+    # Default panel shows one AI line and surfaces the fourth unrelated observation.
+    panel_buf = StringIO()
+    Console(file=panel_buf, width=120, no_color=True).print(render_tenant_panel(info))
+    panel_default = panel_buf.getvalue()
+    assert panel_default.count("OpenAI, Anthropic") == 1
+    assert "Multiple AI-platform indicators observed: OpenAI, Anthropic" in panel_default
+    assert "Unrelated email-control observation 4" in panel_default
+
+    # Default markdown and plain collapse to 1 AI line; --full retains all 3.
+    assert format_tenant_plain(info).count("OpenAI, Anthropic") == 1
+    assert format_tenant_markdown(info).count(r"OpenAI\, Anthropic") == 1
+
+    # --full panel, --plain --full, --md --full, and --json retain all three rules.
+    full_buf = StringIO()
+    Console(file=full_buf, width=120, no_color=True).print(render_tenant_panel(info, verbose=True))
+    assert full_buf.getvalue().count("OpenAI, Anthropic") == 3
+    assert format_tenant_plain(info, full=True).count("OpenAI, Anthropic") == 3
+    assert format_tenant_markdown(info, full=True).count(r"OpenAI\, Anthropic") == 3
+    assert format_tenant_dict(info)["insights"] == list(insights)
+
+
+def test_cofiring_signals_with_different_indicators_stay_distinct() -> None:
+    """Only signals matching the exact same indicator set collapse."""
+    from recon_tool.formatter.insight_curation import curate_insights
+
+    lines = (
+        "AI-platform indicators observed: OpenAI, Anthropic",
+        "Multiple AI or automation-platform indicators observed: OpenAI, Anthropic, Dify",
+        "Multiple AI-platform indicators observed: OpenAI, Anthropic",
+    )
+    curated = curate_insights(lines)
+    assert curated == [
+        "Multiple AI-platform indicators observed: OpenAI, Anthropic",
+        "Multiple AI or automation-platform indicators observed: OpenAI, Anthropic, Dify",
+    ]
+
+
+def test_metadata_conditioned_signal_never_collapses_into_slug_signal() -> None:
+    """Signals with metadata predicates carry distinct facts and never collapse into pure slug signals."""
+    from recon_tool.formatter.insight_curation import curate_insights
+
+    lines = (
+        "AI-platform indicators observed: Okta",
+        "Identity-vendor indicator with complex SPF delegation observed: Okta",
+    )
+    assert curate_insights(lines) == list(lines)

@@ -38,9 +38,102 @@ def test_verbose_keeps_a_match_and_its_failed_identity_subrequest(marker: str, c
     buffer = StringIO()
     render_verbose_sources([result], console=Console(file=buffer, width=180, no_color=True))
     output = buffer.getvalue()
-    assert "match user_realm" in output
+    assert "unavailable user_realm" in output
+    assert "M365 association detected, display name found" in output
     assert f"{channel} unavailable: could not resolve" in output
     assert "public.invalid" not in output
+
+
+def test_partially_refused_user_realm_has_one_classification_across_surfaces() -> None:
+    from recon_tool.collection_view import collection_observable_results
+    from recon_tool.explanation import explain_confidence
+    from recon_tool.formatter.source_ladder import LadderState
+    from recon_tool.merger import merge_results
+    from recon_tool.models import EvidenceRecord
+
+    results = [
+        SourceResult(
+            source_name="oidc_discovery",
+            tenant_id="11111111-2222-3333-4444-555555555555",
+            m365_detected=True,
+            evidence=(
+                EvidenceRecord(
+                    source_type="HTTP",
+                    raw_value="tenant=11111111-2222-3333-4444-555555555555",
+                    rule_name="OIDC Discovery",
+                    slug="microsoft365",
+                ),
+            ),
+        ),
+        SourceResult(
+            source_name="user_realm",
+            m365_detected=True,
+            default_domain="alpha.invalid",
+            tenant_domains=("alpha.invalid",),
+            degraded_sources=("identity:user_realm",),
+            partial_failure="GetUserRealm returned HTTP 400",
+            evidence=(
+                EvidenceRecord(
+                    source_type="HTTP",
+                    raw_value="tenant_domain_count=1",
+                    rule_name="Autodiscover",
+                    slug="microsoft365",
+                ),
+            ),
+        ),
+        SourceResult(
+            source_name="dns_records",
+            detected_services=("DMARC",),
+            detected_slugs=("dmarc",),
+            evidence=(
+                EvidenceRecord(
+                    source_type="DMARC",
+                    raw_value="v=DMARC1; p=reject",
+                    rule_name="DMARC",
+                    slug="dmarc",
+                ),
+            ),
+        ),
+        SourceResult(source_name="google_identity", error="Not a Google Workspace domain"),
+    ]
+
+    info = merge_results(results, "alpha.invalid")
+    assert info.sources == ("oidc_discovery", "dns_records")
+    assert info.degraded_sources == ("identity:user_realm",)
+
+    payload = format_tenant_dict(info)
+    assert payload["sources"] == ["oidc_discovery", "dns_records"]
+
+    panel_buf = StringIO()
+    Console(file=panel_buf, width=120, no_color=True).print(render_tenant_panel(info))
+    panel_text = panel_buf.getvalue()
+    assert "(2 sources)" in panel_text
+    assert "(3 sources)" not in panel_text
+    assert "1 source unavailable (identity:user_realm)" in panel_text
+
+    explain_rec = explain_confidence(
+        collection_observable_results(results),
+        info.evidence_confidence,
+        info.inference_confidence,
+        info.confidence,
+    )
+    assert "Source: user_realm (failed)" in explain_rec.fired_rules
+    assert "2 successful source(s)" in explain_rec.confidence_derivation
+    assert "Contributing sources: oidc_discovery, dns_records" in explain_rec.confidence_derivation
+
+    ladder = LadderState(["dns_records", "oidc_discovery", "user_realm", "google_identity"])
+    ladder.finalize(results)
+    assert ladder.health_line() == (
+        "4 sources: 2 matched, 1 no match, 1 unavailable (GetUserRealm unavailable: HTTP 400)"
+    )
+
+    assert source_display_state(results[1]) == "unavailable"
+    status_buf = StringIO()
+    Console(file=status_buf, width=120, no_color=True).print(render_source_status_panel(results))
+    assert "GetUserRealm unavailable: HTTP 400" in status_buf.getvalue()
+    detail_buf = StringIO()
+    Console(file=detail_buf, width=140, no_color=True).print(render_sources_detail(results))
+    assert "GetUserRealm unavailable: HTTP 400" in detail_buf.getvalue()
 
 
 @pytest.mark.parametrize(

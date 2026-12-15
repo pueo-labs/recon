@@ -35,7 +35,10 @@ __all__ = [
     "UNIT_LABELS",
     "Family",
     "LadderState",
+    "partial_failure_reason",
     "short_reason",
+    "verbose_state_word",
+    "verbose_transport_detail",
 ]
 
 SPINNER_FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
@@ -102,12 +105,35 @@ def short_reason(error: str | None) -> str:
     return f"HTTP {status.group(1)}" if status is not None else "error"
 
 
+def partial_failure_reason(result: SourceResult) -> str:
+    """Format a safe short reason for a partially failed identity subrequest."""
+    channel = "GetUserRealm" if "identity:user_realm" in result.degraded_sources else "Autodiscover"
+    return f"{channel} unavailable: {short_reason(result.partial_failure)}"
+
+
+def verbose_state_word(outcome: UnitOutcome) -> str:
+    """Prefer the ladder reason, then the same state word the health line uses."""
+    if outcome.reason:
+        return outcome.reason
+    return "no match" if outcome.state == "no_match" else "unavailable"
+
+
+def verbose_transport_detail(unit: str, dns: SourceResult | None) -> str:
+    """Detail for a matched certificate-transparency or MTA-STS unit."""
+    if unit == progress.CT_UNIT:
+        if dns is not None and dns.ct_subdomain_count:
+            return f"{dns.ct_subdomain_count} names"
+        return "certificate data observed"
+    if dns is not None and dns.mta_sts_mode:
+        return f"mode {dns.mta_sts_mode}"
+    return "record observed"
+
+
 def _result_outcome(result: SourceResult) -> UnitOutcome:
     """Use the shared display state and supply the compact ladder reason."""
     state = source_display_state(result)
-    if state == "match" and result.source_name == "user_realm" and result.partial_failure:
-        channel = "GetUserRealm" if "identity:user_realm" in result.degraded_sources else "Autodiscover"
-        return UnitOutcome(state, f"{channel} unavailable: {short_reason(result.partial_failure)}")
+    if result.source_name == "user_realm" and result.partial_failure:
+        return UnitOutcome("unavailable", partial_failure_reason(result))
     if state != "unavailable":
         return UnitOutcome(state)
     if result.source_name == _DNS_UNIT and not result.source_unavailable:
@@ -255,7 +281,10 @@ class LadderState:
         for unit, outcome in settled:
             counts[outcome.state] += 1
             if outcome.state == "unavailable":
-                reasons.append(f"{UNIT_LABELS.get(unit, unit)}: {outcome.reason or 'unavailable'}")
+                if outcome.reason and " unavailable: " in outcome.reason:
+                    reasons.append(outcome.reason)
+                else:
+                    reasons.append(f"{UNIT_LABELS.get(unit, unit)}: {outcome.reason or 'unavailable'}")
             elif outcome.reason and outcome.state == "match":
                 reasons.append(outcome.reason)
         total = len(settled)
