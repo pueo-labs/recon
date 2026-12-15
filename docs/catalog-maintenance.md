@@ -284,6 +284,19 @@ reference, semantic review disposition in
 lookalike, and sparse-source tests in
 [the Wave 2 catalog tests](../tests/test_wave2_catalog_round.py).
 
+A third December 14 first-party documentation pass verified and hedged 21
+high-prevalence legacy cloud, edge, and SaaS CNAME rules across 16 slugs
+(`azure-appservice`, `heroku`, `descope`, `sendgrid`, `aws-s3`, `stripe`,
+`vercel`, `aws-cloudfront`, `aws-elb`, `aws-app-runner`, `aws-eb`,
+`azure-cdn`, `azure-tm`, `gcp-storage`, `azure-blob`, and `supabase`), lifting
+verified-date coverage to 345 of 1,147 detections (30.1 percent). Stale or
+redirecting reference URLs were updated to live canonical vendor documentation
+pages, overclaiming legacy prose was replaced with hedged DNS routing
+observations, every semantic disposition was recorded in
+[catalog-rule-reviews.json](catalog-rule-reviews.json), and positive,
+case-folded, lookalike, multi-hop tier, and degraded-source tests live in
+[the Wave 3 catalog tests](../tests/test_wave3_catalog_round.py).
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) records each

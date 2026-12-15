@@ -26,6 +26,47 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.29.0] - 2026-12-14
+
+### Added
+
+- Add scoped SSRF-safe HTTP transport pooling (`shared_http_transport()` and
+  non-owning `_BorrowedTransport` in `src/recon_tool/http.py`) wired into
+  `resolve_tenant()` (`src/recon_tool/resolver.py`) and `recon batch`
+  (`src/recon_tool/cli/batch.py`, both NDJSON and retained output modes).
+  Reuses one `SSLContext` and `httpcore.AsyncConnectionPool` per lookup or
+  batch run while preserving isolated `httpx.AsyncClient` cookie jars,
+  per-request timeouts, `retry_transient` isolation, per-request SSRF and
+  DNS-rebinding admission, response body caps, and decompression-bomb refusal
+  (`tests/test_http_pool_sharing.py`; local Windows/Python 3.15.2 250-cycle
+  setup latency dropped from 2,517.86 ms to 17.81 ms, 141.4x faster).
+- Add Round 3 catalog provenance, case-folding, lookalike, multi-hop tier, and
+  degraded-source regression coverage (`tests/test_wave3_catalog_round.py`).
+
+### Changed
+
+- Verify, update to canonical live-checked first-party documentation URLs, and
+  hedge 21 high-prevalence legacy cloud, edge, and SaaS CNAME rules across 16
+  slugs (`azure-appservice`, `heroku`, `descope`, `sendgrid`, `aws-s3`,
+  `stripe`, `vercel`, `aws-cloudfront`, `aws-elb`, `aws-app-runner`, `aws-eb`,
+  `azure-cdn`, `azure-tm`, `gcp-storage`, `azure-blob`, and `supabase`),
+  lifting verified-date catalog coverage from 324 to 345 of 1,147 detections
+  (30.1 percent), regenerating `src/recon_tool/data/fingerprints.generated.json`,
+  and recording every semantic review disposition in
+  `docs/catalog-rule-reviews.json`.
+- Keep one generated synthetic visual (`docs/assets/terminal-demo.svg`) in
+  `README.md` and align Figure 1 Stage 03 wording (`Model-relative Beta bands`)
+  in `scripts/generate_paper_figures.py` and
+  `docs/assets/paper/assurance-architecture.svg`.
+- Update `docs/performance.md`, `docs/catalog-strategy.md`,
+  `docs/catalog-maintenance.md`, `docs/strategic-gap-audit.md`, and
+  `ROADMAP.md` to record scoped HTTP pool reuse and the 30.1 percent dated
+  catalog checkpoint.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.28.0] - 2026-12-14
 
 ### Added

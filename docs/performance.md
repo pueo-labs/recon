@@ -201,6 +201,27 @@ that a Rust or native extension is not justified: hot local paths sit far below
 DNS, identity-endpoint, and CT network wait, and staying pure Python preserves
 universal `py3-none-any` wheels across CPython 3.11 through 3.15 and 3.15t.
 
+### Scoped SSRF-safe HTTP connection pooling (v2.29.0)
+
+Commit `5ceb3aa4` implements the top-ranked pure-Python I/O setup optimization:
+`shared_http_transport()` in `src/recon_tool/http.py` scopes one
+`_SSRFSafeTransport` (`SSLContext` plus `httpcore.AsyncConnectionPool`) via a
+`ContextVar` and non-owning `_BorrowedTransport` view across all HTTP sources
+inside `resolve_tenant()` (`src/recon_tool/resolver.py`) and across all domains
+in `recon batch` (`src/recon_tool/cli/batch.py`, both NDJSON and retained
+output modes). Each `http_client()` call still builds an isolated
+`httpx.AsyncClient` with its own cookie jar, request timeout, and
+`retry_transient` toggle, while `_SSRFSafeTransport.handle_async_request()`
+continues to enforce per-request SSRF and DNS-rebinding admission, response
+body limits, and decompression-bomb refusal on every request.
+
+On Windows 11, CPython 3.15.2 (5 repetitions after one warm-up), 250 local
+`http_client()` open/close cycles (50 domains x 5 HTTP sources) dropped from
+2,517.86 ms unshared to 17.81 ms shared (141.4x faster), eliminating repeated
+OS CA trust-store `SSLContext` creation before any network keepalive reuse.
+Live warm-batch throughput remains to be measured separately under the live
+characterization protocol.
+
 The network-free harness compared the full canonical YAML parse and validation
 path with the generated runtime path on Windows 11, CPython 3.14.4, and an AMD
 Ryzen 9 5950X. Each median is from 15 repetitions after three warm-ups. Both
@@ -398,11 +419,13 @@ and a product-shaped benchmark all justify it.
 
 ## Ranked next optimization work
 
-1. Reuse one SSRF-safe HTTP connection pool across batch domains. Preserve
-   request-specific timeouts, retry and cancellation behavior, per-request DNS
-   rebinding checks, CT provider policy, and degraded-source reporting. Promote
-   only after a synthetic warm-batch benchmark shows a material connection or
-   throughput gain with no failure-rate regression.
+1. **Scoped SSRF-safe HTTP connection pooling (shipped in v2.29.0).**
+   `shared_http_transport()` now reuses one SSRF-safe transport across single
+   lookups and batch domains while preserving per-request timeouts, retry and
+   cancellation behavior, isolated cookie jars, per-request DNS-rebinding
+   checks, CT provider policy, and degraded-source reporting. Next step for
+   this track is a live warm-batch characterization run confirming end-to-end
+   keepalive gain without elevated rate-limit or failure rates.
 2. Characterize remaining batch-wide tails before raising concurrency. The
    retained-output scheduler is fixed-size and input-ordered, summary-only
    batch mode skips discarded per-domain renderings (v2.28.0), and ecosystem
