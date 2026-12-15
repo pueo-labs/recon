@@ -26,6 +26,88 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.32.0] - 2026-12-15
+
+### Added
+
+- Add opt-in resumable CertSpotter CT fallback batch queue and cross-process
+  shared request budget (`src/recon_tool/ct_budget.py`,
+  `src/recon_tool/ct_queue.py`, `src/recon_tool/cli/ct_queue.py`,
+  `tests/test_ct_fallback_queue.py`) for operator-admitted batch recovery when
+  `crt.sh` is unavailable (#480, #486):
+  - Enforces conservative local anonymous ceilings (10 requests/day, 4
+    requests/hour, 30s spacing; lowerable via CLI flags), coordinates competing
+    processes via OS-level exclusive locks (`msvcrt.locking` on Windows,
+    `fcntl.flock` on POSIX) and owner-only atomic JSON state (`0o700`/`0o600`),
+    honors HTTP 429 `Retry-After` windows, and never refunds failed wire
+    attempts.
+  - Exposes `recon ct-queue add`, `run`, `status`, and `clear`, settling fresh
+    verified-complete CT cache entries with zero wire traffic, persisting
+    pagination cursors across restarts without duplicating settled work,
+    keeping `complete (empty)` distinct from `partial`/`unavailable`, and never
+    promoting truncated, timed-out, or page-capped responses to `complete`.
+- Add opt-in local SQLite run history and narrowly scoped read-only MCP history
+  comparisons built directly on verified observation capsules
+  (`src/recon_tool/history.py`, `src/recon_tool/history_models.py`,
+  `src/recon_tool/cli/history.py`, `src/recon_tool/server/history.py`,
+  `docs/local-run-history.md`,
+  `agents/maintainer/skills/recon-history/SKILL.md`,
+  `tests/test_local_run_history.py`, supports #481, #487):
+  - Keeps Recon stateless by default; creates no history files unless capsules
+    are explicitly imported (`recon history import`, idempotent by
+    `content_digest`) or opt-in recording is enabled via
+    `RECON_HISTORY_ENABLED=1` and `RECON_HISTORY_SCOPE`, surfacing storage
+    write failures visibly on stderr without failing the lookup.
+  - Adds `recon history import|list|show|compare|export|delete|prune|status`
+    using owner-only SQLite custody (`0o700`/`0o600`), delegating offline
+    comparisons directly to `capsule.compare_capsules` (preserving withheld
+    `partial`/`unavailable` source barriers, vantage/policy differences, and
+    interpretation-only catalog/model changes) and purging both `runs` and
+    `run_facts` rows on deletion and retention pruning.
+  - Adds read-only local stdio MCP tools `list_history_runs`,
+    `get_history_run`, and `compare_history_runs` gated by a separate explicit
+    `RECON_HISTORY_AGENT_SCOPE` allowlist, excluded from remote HTTP MCP mode
+    in `src/recon_tool/remote_server.py` and at runtime via `ContextVar` /
+    environment checks, and qualified on Recon's local stdio MCP runtime with a
+    zero-network socket tripwire.
+- Add six live-verified cloud/hosting CNAME detections in
+  `src/recon_tool/data/fingerprints/surface.yaml` (`gitlab` `gitlab.io` plus
+  five new slugs `cloudflare-workers`, `cloudflare-r2`, `digitalocean-app`,
+  `bitbucket-pages`, and `neon`, registered in
+  `src/recon_tool/formatter/classify_tables.py` with explicit vendor rollup
+  decisions) and synthetic positive/lookalike/degraded regression coverage
+  (`tests/test_wave6_catalog_round.py`, #485).
+
+### Changed
+
+- Track explicit CT cache completeness via `CTCacheRecord` / `ct_cache_store`
+  in `src/recon_tool/ct_cache.py`, `src/recon_tool/sources/cert_providers.py`,
+  and `src/recon_tool/sources/dns_infra.py` so partial or rate-limited writes
+  never overwrite or refresh the freshness clock of an existing fresh
+  verified-complete cache entry; replace misleading CertSpotter quota comments
+  and prose (`src/recon_tool/rate_limit.py`, `docs/limitations.md`,
+  `docs/performance.md`) with SSLMate's documented limits (#486).
+- Live-verify, date, and hedge `gcp-app` (`appspot.com`, `run.app`), regenerate
+  `src/recon_tool/data/fingerprints.generated.json` (890 entries, 711 unique
+  slugs, 1,162 detections, 409 dated / 35.2 percent), record 18 review
+  dispositions in `docs/catalog-rule-reviews.json`, and sync
+  `docs/default-claim-audit.json` (30 complete families), `docs/mcp.md`,
+  `docs/stability.md`, `docs/surface-inventory.json`, `docs/surface-parity.md`,
+  and `docs/cli-surface.md` (#485, #487).
+
+### Fixed
+
+- Harden five CNAME regex rules in
+  `src/recon_tool/data/fingerprints/infrastructure.yaml` (`aws-elb`, `aws-s3`
+  website endpoints, `fastly`, and `splunk` `signalfx.com`) against lookalike
+  substring and prefix-label spoofing (`telba.evil.invalid`,
+  `xs3-website-y.evil.invalid`, `notfastly.net`, `notsignalfx.com`) with
+  live-verified first-party vendor documentation references (#485).
+
+### Tool Surface Changes
+
+Tool surface changes: added commands `recon ct-queue`, `recon ct-queue add`, `recon ct-queue clear`, `recon ct-queue run`, `recon ct-queue status`, plus 9 more; added flags `--json` to `recon ct-queue add`, `--max-per-day` to `recon ct-queue add`, `--max-per-hour` to `recon ct-queue add`, `--queue` to `recon ct-queue add`, `-q` to `recon ct-queue add`, plus 38 more.
+
 ## [2.31.0] - 2026-12-15
 
 ### Added
