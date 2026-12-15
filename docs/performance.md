@@ -591,8 +591,9 @@ instrumented source stage.
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md#no-evaluated-target-data) for
 why the project does not commit a real-company corpus. Local corpora
-conventionally live at `~/.recon/corpus.txt`; they are never
-transmitted anywhere recon does not already query.
+can live in recon's resolved config directory or another local path (for
+example `<config_dir>/corpus.txt`); they are never transmitted anywhere recon
+does not already query.
 
 ## Budget knobs
 
@@ -600,8 +601,11 @@ transmitted anywhere recon does not already query.
   entire pipeline for one domain. CT providers are the usual cause
   of long tails; lower the budget to fail fast if you're sweeping
   many domains.
-- **CT cache TTL.** `~/.recon/ct-cache/` entries live 30 days by
-  default. On a sweep of sibling domains (portfolio discovery),
+- **CT cache TTL.** Entries in `ct-cache/` under recon's resolved cache
+  directory (printed by `recon doctor`; `$XDG_CACHE_HOME/recon/ct-cache/` on a
+  fresh install, or `~/.recon/ct-cache/` when a legacy `~/.recon/` directory
+  exists; see [getting-started.md](getting-started.md#inspect-local-cache-state))
+  live 30 days by default. On a sweep of sibling domains (portfolio discovery),
   the first domain warms the cache and subsequent domains reuse it.
 - **Batch concurrency.** `recon batch` uses concurrency 5 by default;
   `--concurrency N` changes the number of in-flight lookups, but raising it
@@ -637,7 +641,9 @@ rate limited. For operator-admitted batch inventories when crt.sh is
 unavailable, `recon ct-queue` provides an explicit, resumable local queue:
 
 - `recon ct-queue add domains.txt --queue <name>` admits domains from a file or
-  stdin (`-`) into owner-only local state (`~/.recon/ct-fallback/`).
+  stdin (`-`) into owner-only local state (`ct-fallback/` inside recon's
+  resolved state directory shown by `recon doctor`, for example
+  `$XDG_STATE_HOME/recon/ct-fallback/` on a fresh install).
 - `recon ct-queue run --queue <name>` settles fresh verified-complete CT cache
   entries with zero wire traffic, enforces a cross-process shared request
   budget (conservative anonymous defaults: 10 requests/day, 4 requests/hour,
@@ -654,7 +660,8 @@ comparison store.
 
 1. Run `recon doctor`. The most common cause is a CT provider that's
    unreachable from your network.
-2. Check `~/.recon/ct-cache/` exists and is writable.
+2. Check that the `ct-cache/` directory inside the resolved cache directory
+   printed by `recon doctor` exists and is writable.
 3. Drop `--timeout` to 60 if you'd rather fail fast on slow domains.
 4. For batch work on hundreds of domains, run overnight with a
    generous budget rather than interactively with a tight one.
