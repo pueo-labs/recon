@@ -1,7 +1,7 @@
 # Correlation model
 
-Semantic baseline established for recon v2.4.0. Reviewed against v2.30.0 on
-2026-12-14.
+Semantic baseline established for recon v2.4.0. Reviewed against v2.31.0 on
+2026-12-15.
 
 This document separates three things that must not be conflated:
 
