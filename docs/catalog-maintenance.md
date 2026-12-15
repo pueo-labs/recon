@@ -315,13 +315,38 @@ dispositions live in [catalog-rule-reviews.json](catalog-rule-reviews.json), and
 synthetic positive, lookalike, case-folding, and degraded-source tests live in
 [the Wave 4 catalog tests](../tests/test_wave4_catalog_round.py).
 
+## December 15 reference rechecks and expansion
+
+A fifth first-party documentation pass on 2026-12-15 live-verified 30 rules
+across 23 slugs and five catalog files (`email.yaml`, `infrastructure.yaml`,
+`discovered-signals.yaml`, `security.yaml`, and `surface.yaml`): nine new
+verified detections across three new slugs (`migadu` MX/SPF, `vultr-dns` NS,
+and `bunny-dns` NS) and two existing slugs (`twilio` `_twilio` 32-hex
+`subdomain_txt` verification and `readthedocs` Business
+`domains.readthedocs.com` `cname_target`), plus 21 newly dated and hedged
+legacy rules (`oracle-cloud`, `ns1`, `beyond-identity`, `vgs`, `mailgun`,
+`mailchimp`, `betteruptime`, `queue-it`, `wpengine`, `bunnycdn`, `readme`,
+`fastly`, `aws-global-accelerator`, `framer`, `firebase-hosting`,
+`aws-amplify`, `netskope`, `adobe-analytics`, `helpscout`, and `readthedocs`
+`readthedocs.io`). Four dead 404 reference links (`betteruptime`, `fastly`,
+`framer`, and `mailgun`) were replaced with live canonical vendor pages, and
+`beyond-identity`'s CNAME rule was narrowed from an unanchored regex
+(`authenticator\.beyondidentity\.com`) to a domain-shaped label-suffix pattern
+(`authenticator.beyondidentity.com`) so prefix and suffix lookalikes no longer
+match. This lifts verified-date coverage to 400 of 1,156 detections (34.6
+percent) across 884 entries and 706 unique slugs. Every semantic disposition is
+recorded in [catalog-rule-reviews.json](catalog-rule-reviews.json), and
+synthetic positive, case-folding, lookalike, wildcard-echo, multi-hop tier, and
+degraded-source tests live in
+[the Wave 5 catalog tests](../tests/test_wave5_catalog_round.py).
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) records each
 dated monthly review batch from 2026-10-23 through 2026-11-17 across CRM,
 marketing, analytics, email, DNS, CDN, cloud, CAA, and verification families,
 and [catalog-rule-reviews.json](catalog-rule-reviews.json) records every exact
-before/after rule disposition through 2026-12-14.
+before/after rule disposition through 2026-12-15.
 It is a bounded
 review record, not a claim that every rule was reviewed that month. Private monthly receipts
 bind due rules to their exact claim/catalog digest, prior/new reference, actual

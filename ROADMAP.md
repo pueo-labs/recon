@@ -44,18 +44,18 @@ evidence can support. Keep unresolved questions visible. The
 [worked sensitivity examples](docs/evidence-sensitivity.md) explain why
 the model and graph defaults stay unchanged.
 
-The December 14 waves cover DMARC qualifiers, the [Zendesk and December 14
-verified catalog rounds](docs/catalog-maintenance.md#december-14-reference-rechecks)
-(881 entries, 1,147 detections, 370 dated / 32.3 percent), [offline artifact
+The December 14-15 waves cover DMARC qualifiers, the [December 14-15 verified
+catalog rounds](docs/catalog-maintenance.md#december-15-reference-rechecks-and-expansion)
+(884 entries, 1,156 detections, 400 dated / 34.6 percent), [offline artifact
 checks](docs/observation-capsules.md#compare), pure-Python prefix-indexed TXT
 matching, summary-mode render skipping, scoped SSRF-safe HTTP connection
 pooling, immutable identity-keyed `CatalogViews` batch caching, and 10,000-domain
 synthetic batch tail characterization ([performance
 checkpoint](docs/performance.md#december-14-2026-python-3152-characterization-and-prefix-indexed-matcher-checkpoint)),
-plus the [coupled identity-subgraph and cross-channel shared-derivation
-audits](docs/evidence-sensitivity.md#cross-channel-shared-derivations-and-modern-provider-propagation).
+plus the complete nine-node Bayesian and `fusion.py` mathematical sensitivity
+audits ([evidence sensitivity](docs/evidence-sensitivity.md#full-nine-node-credal-bounds-prior-sensitivity-and-per-slug-saturation)).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
-[v2.29.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.29.0)
+[v2.30.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.30.0)
 passed hosted CI and artifact verification. The public Scorecard service
 could not evaluate SAST on recent revisions (upstream `ossf/scorecard#5382`).
 Follow [#464](https://github.com/pueo-labs/recon/issues/464) without lowering
