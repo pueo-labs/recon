@@ -172,6 +172,17 @@ def test_maintainer_skill_sections_have_explicit_static_guidance_ownership() -> 
             "Hard boundaries",
         )
     )
+    history = f"{prefix}recon-history/SKILL.md#"
+    expected.update(
+        history + heading
+        for heading in (
+            "recon-history",
+            "Scope and trust boundary",
+            "Workflow (read-only MCP or offline CLI)",
+            "Reporting rules (mandatory)",
+            "Qualification scope",
+        )
+    )
     discovered = discover_surfaces()["agent_guidance_sections"]
 
     assert {section for section in discovered if section.startswith(prefix)} == expected

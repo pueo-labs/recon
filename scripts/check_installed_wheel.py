@@ -184,7 +184,7 @@ async def _stdio_probe(plugin_root: Path, data_root: Path, version: str, invento
         _require(
             len(tools) == len(expected_tools) and {t.name for t in tools} == expected_tools, "tool inventory differs"
         )
-        _require(len(expected_tools) == 23, "expected 23 packaged tools")
+        _require(len(expected_tools) == 26, "expected 26 packaged tools")
         _require(
             {"lookup_tenant", "get_fingerprints", "build_review_bundle"} <= expected_tools, "required tools missing"
         )

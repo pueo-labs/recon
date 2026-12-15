@@ -241,7 +241,7 @@ def _canonical_inventory() -> tuple[set[str], set[str]]:
         raise TypeError("generated MCP inventory has invalid tool or resource lists")
     tool_names = {str(item["name"]) for item in tools if isinstance(item, dict) and "name" in item}
     resource_uris = {str(item["uri"]) for item in resources if isinstance(item, dict) and "uri" in item}
-    if len(tool_names) != 23 or len(resource_uris) != 6:
+    if len(tool_names) != 26 or len(resource_uris) != 6:
         raise ValueError(f"canonical inventory has tools={len(tool_names)} resources={len(resource_uris)}")
     return tool_names, resource_uris
 

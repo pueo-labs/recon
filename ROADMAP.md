@@ -22,8 +22,8 @@ v2.19 assurance batch includes compatible fixes, documented catalog indicators,
 operator-display corrections and a PR-first release workflow. It adds no
 collector and does not expand the inference model.
 
-The evidence-semantic audit is complete: 29 families are complete. 0 material
-runtime families carry incomplete lineage. Fail-closed inventory spans 91 score
+The evidence-semantic audit is complete: 30 families are complete. 0 material
+runtime families carry incomplete lineage. Fail-closed inventory spans 93 score
 or quantitative fields. Production MCP stays on `mcp>=2.0.0,<3`, with exact
 1.28.1 rollback, 2.0.0 production-floor, and 2.3.0 locked-baseline rows blocking
 in CI.

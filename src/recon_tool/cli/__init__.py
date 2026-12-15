@@ -97,6 +97,7 @@ _SUBCOMMANDS = frozenset(
         "cache",
         "capsule",
         "ct-queue",
+        "history",
         "delta",
         "discover",
         "fingerprints",

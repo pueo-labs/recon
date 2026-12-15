@@ -20,6 +20,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from recon_tool.mcp_client.sdk_compat import annotations_declare_read_only, streamable_http_asgi_app
 from recon_tool.server import mcp as default_mcp
+from recon_tool.server.history import HISTORY_MCP_TOOL_NAMES, remote_mcp_request_scope
 
 AuthMode = Literal["static-bearer", "trusted-platform"]
 
@@ -27,7 +28,7 @@ _BODY_METHODS = frozenset({"PATCH", "POST", "PUT"})
 _DEFAULT_MAX_REQUEST_BYTES = 1024 * 1024
 _MAX_REQUEST_BYTES = 16 * 1024 * 1024
 _MIN_BEARER_TOKEN_BYTES = 32
-_REMOTE_ONLY_USELESS_TOOLS = frozenset({"list_ephemeral_fingerprints"})
+_REMOTE_ONLY_USELESS_TOOLS = frozenset({"list_ephemeral_fingerprints"}) | HISTORY_MCP_TOOL_NAMES
 _SECURITY_HEADERS = (
     (b"cache-control", b"no-store"),
     (b"referrer-policy", b"no-referrer"),
@@ -368,7 +369,8 @@ class RemoteSecurityMiddleware:
         )
         if bounded_receive is None:
             return
-        await self.app(scope, bounded_receive, _secured_send(send))
+        with remote_mcp_request_scope():
+            await self.app(scope, bounded_receive, _secured_send(send))
 
 
 async def prepare_remote_mcp(mcp_app: Any) -> ASGIApp:

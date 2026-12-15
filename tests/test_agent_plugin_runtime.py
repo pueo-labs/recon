@@ -112,7 +112,7 @@ async def _discover_catalog(params: StdioServerParameters) -> set[str]:
             # server/discover identity above does, and must match the project.
             await compatible_session.initialize()
         tools = model_wire_dict(await session.list_tools())["tools"]
-        assert len(tools) == 23
+        assert len(tools) == 26
         assert {"lookup_tenant", "get_fingerprints", "build_review_bundle"} <= {tool["name"] for tool in tools}
         uri: Any = AnyUrl("recon://fingerprints") if SDK_FAMILY == "v1" else "recon://fingerprints"
         resource = model_wire_dict(await session.read_resource(uri))

@@ -16,6 +16,7 @@ This is a derived maintainer and agent-author reference, not a stable runtime AP
 - [`recon discover`](#recon-discover)
 - [`recon doctor`](#recon-doctor)
 - [`recon fingerprints`](#recon-fingerprints)
+- [`recon history`](#recon-history)
 - [`recon lookup`](#recon-lookup)
 - [`recon mcp`](#recon-mcp)
 - [`recon review`](#recon-review)
@@ -36,6 +37,14 @@ This is a derived maintainer and agent-author reference, not a stable runtime AP
 - [`recon fingerprints search`](#recon-fingerprints-search)
 - [`recon fingerprints show`](#recon-fingerprints-show)
 - [`recon fingerprints test`](#recon-fingerprints-test)
+- [`recon history compare`](#recon-history-compare)
+- [`recon history delete`](#recon-history-delete)
+- [`recon history export`](#recon-history-export)
+- [`recon history import`](#recon-history-import)
+- [`recon history list`](#recon-history-list)
+- [`recon history prune`](#recon-history-prune)
+- [`recon history show`](#recon-history-show)
+- [`recon history status`](#recon-history-status)
 - [`recon mcp doctor`](#recon-mcp-doctor)
 - [`recon mcp install`](#recon-mcp-install)
 - [`recon signals list`](#recon-signals-list)
@@ -47,7 +56,7 @@ This is a derived maintainer and agent-author reference, not a stable runtime AP
 
 Kind: group
 Summary: Passive domain intelligence from public sources. Start with recon DOMAIN; run recon with no arguments for examples.
-Children: `batch`, `cache`, `capsule`, `ct-queue`, `delta`, `discover`, `doctor`, `fingerprints`, `lookup`, `mcp`, `review`, `signals`, `update`
+Children: `batch`, `cache`, `capsule`, `ct-queue`, `delta`, `discover`, `doctor`, `fingerprints`, `history`, `lookup`, `mcp`, `review`, `signals`, `update`
 
 | Name | Kind | Tokens | Required | Type | Default | Choices |
 |---|---|---|---|---|---|---|
@@ -154,6 +163,15 @@ Summary: Check installation health and online source connectivity.
 Kind: group
 Summary: Inspect the built-in fingerprint catalog.
 Children: `check`, `list`, `new`, `search`, `show`, `test`
+
+No parameters.
+
+<a id="recon-history"></a>
+## `recon history`
+
+Kind: group
+Summary: Manage opt-in local run history and offline capsule comparisons.
+Children: `compare`, `delete`, `export`, `import`, `list`, `prune`, `show`, `status`
 
 No parameters.
 
@@ -429,6 +447,109 @@ Summary: Resolve a local corpus through live lookups and report fingerprint matc
 |---|---|---|---|---|---|---|
 | `slug` | argument | `slug` | yes | text |  |  |
 | `corpus` | option | `--corpus` | no | text |  |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-history-compare"></a>
+## `recon history compare`
+
+Kind: command
+Summary: Classify observation, collection, time, and interpretation differences offline.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `before_run_id` | argument | `before_run_id` | yes | text |  |  |
+| `after_run_id` | argument | `after_run_id` | yes | text |  |  |
+| `category` | option | `--category` | no | text |  |  |
+| `history_dir` | option | `--history-dir` | no | path |  |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-history-delete"></a>
+## `recon history delete`
+
+Kind: command
+Summary: Remove one saved run and its indexed observation facts from the local store.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `run_id` | argument | `run_id` | yes | text |  |  |
+| `history_dir` | option | `--history-dir` | no | path |  |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-history-export"></a>
+## `recon history export`
+
+Kind: command
+Summary: Write one saved run's verified capsule atomically to a local JSON file.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `run_id` | argument | `run_id` | yes | text |  |  |
+| `output` | option | `--output`, `-o` | yes | path |  |  |
+| `force` | option | `--force` | no | boolean | false |  |
+| `history_dir` | option | `--history-dir` | no | path |  |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-history-import"></a>
+## `recon history import`
+
+Kind: command
+Summary: Verify integrity and idempotently store a caller-owned observation capsule.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `path` | argument | `path` | yes | path |  |  |
+| `history_dir` | option | `--history-dir` | no | path |  |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-history-list"></a>
+## `recon history list`
+
+Kind: command
+Summary: List saved runs from the local SQLite history store chronologically.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `domain` | option | `--domain`, `-d` | no | text |  |  |
+| `since` | option | `--since` | no | text |  |  |
+| `until` | option | `--until` | no | text |  |  |
+| `history_dir` | option | `--history-dir` | no | path |  |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-history-prune"></a>
+## `recon history prune`
+
+Kind: command
+Summary: Prune expired or excess runs and purge their indexed facts.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `max_runs` | option | `--max-runs` | no | integer |  |  |
+| `max_age_days` | option | `--max-age-days` | no | integer |  |  |
+| `history_dir` | option | `--history-dir` | no | path |  |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-history-show"></a>
+## `recon history show`
+
+Kind: command
+Summary: Display one saved run's receipt, versions, source states, and fact IDs.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `run_id` | argument | `run_id` | yes | text |  |  |
+| `source_role` | option | `--source-role` | no | text |  |  |
+| `history_dir` | option | `--history-dir` | no | path |  |  |
+| `json_output` | option | `--json` | no | boolean | false |  |
+
+<a id="recon-history-status"></a>
+## `recon history status`
+
+Kind: command
+Summary: Show opt-in recording settings, separate agent-read scope, and store counts.
+
+| Name | Kind | Tokens | Required | Type | Default | Choices |
+|---|---|---|---|---|---|---|
+| `history_dir` | option | `--history-dir` | no | path |  |  |
 | `json_output` | option | `--json` | no | boolean | false |  |
 
 <a id="recon-mcp-doctor"></a>
