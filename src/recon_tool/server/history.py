@@ -27,8 +27,10 @@ from recon_tool.history import (
     UNTRUSTED_DATA_NOTICE,
     HistoryCompareOptions,
     HistoryConfig,
+    HistoryFactKind,
     HistoryListQuery,
     HistoryRunSummary,
+    HistorySourceRole,
     compare_runs,
     domain_in_scope,
     get_run,
@@ -245,13 +247,17 @@ async def list_history_runs(
 )
 async def get_history_run(
     run_id: str,
-    fact_kind: str | None = None,
-    source_role: str | None = None,
+    fact_kind: HistoryFactKind | None = None,
+    source_role: HistorySourceRole | None = None,
 ) -> HistoryRunDetailResult:
     """Inspect one saved local run receipt and its indexed fact references.
 
     Strictly read-only and offline (zero network calls). Refuses runs outside
     RECON_HISTORY_AGENT_SCOPE without exposing their contents.
+
+    Optional filters:
+    - fact_kind: normalized_object, normalized_scalar, normalized_set_member, or retained_dns_record.
+    - source_role: dns_records, google_identity, google_workspace, oidc_discovery, or user_realm.
     """
     cfg = _require_local_agent_scope()
     try:

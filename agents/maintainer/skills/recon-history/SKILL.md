@@ -61,6 +61,9 @@ Always separate the four independent comparison dimensions:
 
 ## Qualification scope
 
-This skill is tested on Recon's local stdio MCP runtime with synthetic
-observation capsules and a zero-network socket guard. Do not claim generic
-third-party client or portable plugin conformance from this file alone.
+This skill is qualified on Codex CLI `0.177.4` (2026-12-15, isolated read-only
+local stdio MCP session against synthetic `.invalid` capsules with a Python
+socket tripwire confirming zero outbound network calls and out-of-scope domain
+refusal) and on Recon's automated local stdio MCP runtime suite
+(`tests/test_local_run_history.py`). Publish support as tested on that host,
+not as a generic third-party client or portable plugin conformance claim.

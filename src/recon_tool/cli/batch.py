@@ -57,20 +57,22 @@ _T = TypeVar("_T")
 _R = TypeVar("_R")
 
 
-def read_batch_domains(stream: TextIO) -> list[str]:
-    """Stream domain lines from a text stream under the batch safety bounds.
+def read_batch_domain_lines(stream: TextIO) -> list[tuple[int, str]]:
+    """Stream ``(1-based line_number, text)`` pairs under the batch safety bounds.
 
     Reads line by line so a huge input is never buffered whole, skips blank
-    and ``#``-comment lines, and raises :class:`_BatchInputError` if the input
-    exceeds the cumulative-size or domain-count cap. Shared by the file path
-    and the stdin path (``recon batch -``).
+    and ``#``-comment lines while keeping original file line numbers, and
+    raises :class:`_BatchInputError` if the input exceeds the cumulative-size
+    or domain-count cap.
     """
-    domains: list[str] = []
+    domains: list[tuple[int, str]] = []
     total_bytes = 0
+    line_no = 0
     while True:
         line = stream.readline(_MAX_BATCH_LINE_BYTES + 1)
         if not line:
             break
+        line_no += 1
         try:
             line_bytes = len(line.encode("utf-8"))
         except UnicodeEncodeError as exc:
@@ -87,11 +89,35 @@ def read_batch_domains(stream: TextIO) -> list[str]:
             raise _BatchInputError(msg)
         stripped = line.strip()
         if stripped and not stripped.startswith("#"):
-            domains.append(stripped)
+            domains.append((line_no, stripped))
             if len(domains) > _MAX_BATCH_DOMAINS:
                 msg = f"Batch input exceeds maximum of {_MAX_BATCH_DOMAINS} domains"
                 raise _BatchInputError(msg)
     return domains
+
+
+def read_batch_domains(stream: TextIO) -> list[str]:
+    """Stream domain lines from a text stream under the batch safety bounds.
+
+    Reads line by line so a huge input is never buffered whole, skips blank
+    and ``#``-comment lines, and raises :class:`_BatchInputError` if the input
+    exceeds the cumulative-size or domain-count cap. Shared by the file path
+    and the stdin path (``recon batch -``).
+    """
+    return [domain for _line_no, domain in read_batch_domain_lines(stream)]
+
+
+def read_stdin_domain_lines(stream: Any) -> list[tuple[int, str]]:
+    """Read ``-`` stdin input as UTF-8 with 1-based line numbers."""
+    buffer = getattr(stream, "buffer", None)
+    if buffer is None:
+        # A test harness or embedder supplied an already-decoded text stream.
+        return read_batch_domain_lines(stream)
+    wrapper = io.TextIOWrapper(buffer, encoding="utf-8-sig")
+    try:
+        return read_batch_domain_lines(wrapper)
+    finally:
+        wrapper.detach()
 
 
 def _read_stdin_domains(stream: Any) -> list[str]:
@@ -106,15 +132,7 @@ def _read_stdin_domains(stream: Any) -> list[str]:
     path does. ``detach`` releases the buffer so the wrapper never closes the
     real stdin on collection.
     """
-    buffer = getattr(stream, "buffer", None)
-    if buffer is None:
-        # A test harness or embedder supplied an already-decoded text stream.
-        return read_batch_domains(stream)
-    wrapper = io.TextIOWrapper(buffer, encoding="utf-8-sig")
-    try:
-        return read_batch_domains(wrapper)
-    finally:
-        wrapper.detach()
+    return [domain for _line_no, domain in read_stdin_domain_lines(stream)]
 
 
 read_stdin_domains = _read_stdin_domains

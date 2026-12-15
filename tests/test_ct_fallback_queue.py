@@ -836,3 +836,57 @@ def test_cli_ct_queue_run_stdin_errors_and_interrupt(
     clr2 = runner.invoke(app, ["ct-queue", "clear", "--queue", "cliq"])
     assert clr2.exit_code == 0
     assert "No CT fallback queue" in clr2.output
+
+
+def test_ct_queue_add_names_bad_line_and_missing_queue_gives_next_step(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Issue #495: ct-queue add names the bad line; missing queue gives the create command."""
+    monkeypatch.setenv("RECON_CONFIG_DIR", str(tmp_path))
+    runner = CliRunner()
+
+    bad_file = tmp_path / "q.txt"
+    bad_file.write_text("example.com\nexample.org\nEXAMPLE.com\nnot_a_domain\n\n", encoding="utf-8")
+    res = runner.invoke(app, ["ct-queue", "add", str(bad_file), "--queue", "probe"])
+    assert res.exit_code == EXIT_VALIDATION
+    assert "Line 4:" in res.output
+    assert "not_a_domain" in res.output
+    assert "No domains were admitted." in res.output
+    assert not (tmp_path / "ct-fallback" / "queue-probe.json").exists()
+
+    # Blank and comment lines preserve true 1-based file line numbers.
+    commented_file = tmp_path / "commented.txt"
+    commented_file.write_text("# header\n\nexample.com\nnot_a_domain\n", encoding="utf-8")
+    commented_res = runner.invoke(app, ["ct-queue", "add", str(commented_file), "--queue", "probe"])
+    assert commented_res.exit_code == EXIT_VALIDATION
+    assert "Line 4:" in commented_res.output
+    assert "No domains were admitted." in commented_res.output
+
+    # Stdin preserves 1-based line numbers too.
+    stdin_res = runner.invoke(app, ["ct-queue", "add", "-", "--queue", "probe"], input="example.com\n\nnot_a_domain\n")
+    assert stdin_res.exit_code == EXIT_VALIDATION
+    assert "Line 3:" in stdin_res.output
+    assert "No domains were admitted." in stdin_res.output
+
+    # Direct Python admission also names the failing entry and notes all-or-nothing rejection.
+    direct_path = tmp_path / "direct-queue.json"
+    with pytest.raises(ValueError, match=r"Entry 2:.*not_a_domain.*No domains were admitted\."):
+        enqueue_domains(direct_path, ["example.com", "not_a_domain"])
+    assert not direct_path.exists()
+
+    # Missing queue errors include the exact next command to run.
+    status_res = runner.invoke(app, ["ct-queue", "status", "--queue", "probe"])
+    assert status_res.exit_code == EXIT_VALIDATION
+    assert "Queue not found:" in status_res.output
+    assert "recon ct-queue add <file> --queue probe" in status_res.output
+
+    run_res = runner.invoke(app, ["ct-queue", "run", "--queue", "probe"])
+    assert run_res.exit_code == EXIT_VALIDATION
+    assert "Queue not found:" in run_res.output
+    assert "recon ct-queue add <file> --queue probe" in run_res.output
+
+    default_status = runner.invoke(app, ["ct-queue", "status"])
+    assert default_status.exit_code == EXIT_VALIDATION
+    assert "recon ct-queue add <file>" in default_status.output
+    assert "--queue default" not in default_status.output

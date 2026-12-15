@@ -40,10 +40,13 @@ from recon_tool.history_models import (
     MAX_ALLOWED_AGE_DAYS,
     MAX_ALLOWED_RUNS,
     UNTRUSTED_DATA_NOTICE,
+    VALID_HISTORY_FACT_KINDS,
+    VALID_HISTORY_SOURCE_ROLES,
     HistoryCompareOptions,
     HistoryComparison,
     HistoryConfig,
     HistoryDeleteResult,
+    HistoryFactKind,
     HistoryImportResult,
     HistoryListQuery,
     HistoryOrigin,
@@ -51,6 +54,7 @@ from recon_tool.history_models import (
     HistoryRecordOutcome,
     HistoryRunDetail,
     HistoryRunSummary,
+    HistorySourceRole,
     HistoryStatus,
     domain_in_scope,
     parse_scope_patterns,
@@ -64,10 +68,13 @@ __all__ = [
     "DEFAULT_MAX_RUNS",
     "HISTORY_DB_NAME",
     "UNTRUSTED_DATA_NOTICE",
+    "VALID_HISTORY_FACT_KINDS",
+    "VALID_HISTORY_SOURCE_ROLES",
     "HistoryCompareOptions",
     "HistoryComparison",
     "HistoryConfig",
     "HistoryDeleteResult",
+    "HistoryFactKind",
     "HistoryImportResult",
     "HistoryListQuery",
     "HistoryOrigin",
@@ -75,6 +82,7 @@ __all__ = [
     "HistoryRecordOutcome",
     "HistoryRunDetail",
     "HistoryRunSummary",
+    "HistorySourceRole",
     "HistoryStatus",
     "compare_runs",
     "delete_run",
@@ -665,6 +673,12 @@ def get_run(
     source_role: str | None = None,
 ) -> HistoryRunDetail:
     """Return one saved run's non-secret receipt and indexed fact references."""
+    if fact_kind is not None and fact_kind not in VALID_HISTORY_FACT_KINDS:
+        valid = ", ".join(VALID_HISTORY_FACT_KINDS)
+        raise ValueError(f"Unknown fact_kind {strip_control_chars(fact_kind)!r}. Valid values: {valid}")
+    if source_role is not None and source_role not in VALID_HISTORY_SOURCE_ROLES:
+        valid = ", ".join(VALID_HISTORY_SOURCE_ROLES)
+        raise ValueError(f"Unknown source_role {strip_control_chars(source_role)!r}. Valid values: {valid}")
     target_dir = resolve_history_dir(store_dir)
     conn = _open_db_ro(target_dir)
     if conn is None:
