@@ -247,6 +247,104 @@ contract, and the Bayesian diagnostic stay separated:
    (0.3000, 0.2420, 0.0764), separating stale or planted administrative tokens
    from role-bearing identity evidence.
 
+## Full nine-node credal bounds, prior sensitivity, and per-slug saturation
+
+The [full-network and fusion audit](../validation/full_network_sensitivity.py)
+completes exact finite sensitivity coverage across all remaining nodes of the
+nine-node Bayesian network (`cdn_fronting`, `aws_hosting`,
+`email_gateway_present`, and `email_security_modern_provider`), sweeps local
+operator prior overrides (`~/.recon/priors.yaml`) across all six root nodes,
+and derives closed-form saturation and cross-source equivalence thresholds for
+`recon_tool.fusion.compute_slug_posteriors()`.
+
+### Remaining root nodes and modern-provider credal bounds
+
+Applying the same normalized +/-20 percent cell-perturbation class to
+`cdn_fronting`, `aws_hosting`, and `email_gateway_present`, and evaluating the
+exact global extrema of `email_security_modern_provider` across all 11 continuous
+parameters (eight CPT cells plus three parent signal likelihoods, attained
+exactly at the $2^3=8$ parent-posterior box vertices by multilinearity), shows
+that every normalized credal interval stays strictly inside the shipped 80
+percent Beta display band:
+
+| Node and fired signal profile | Posterior | +/-20% credal range | 80% Beta display band |
+|---|---:|---|---|
+| `cdn_fronting` (`cdn_cname_observed`) | 0.9617 | [0.9536, 0.9696] | [0.8771, 1.0000] |
+| `aws_hosting` (`aws_endpoint_cname_observed`) | 0.9189 | [0.9011, 0.9362] | [0.7673, 0.9994] |
+| `email_gateway_present` (`email_gateway_mx_observed`) | 0.9081 | [0.8895, 0.9266] | [0.7444, 0.9988] |
+| `email_security_modern_provider` (no parent signals) | 0.5563 | [0.5451, 0.5676] | [0.2464, 0.8498] |
+| `email_security_modern_provider` (`email_gateway_mx_observed`) | 0.8690 | [0.8437, 0.8946] | [0.6498, 0.9970] |
+| `email_security_modern_provider` (`google_workspace_tenant_observed`) | 0.8976 | [0.8771, 0.9181] | [0.7063, 0.9992] |
+| `email_security_modern_provider` (`m365_tenant_observed`) | 0.9192 | [0.9028, 0.9354] | [0.7548, 0.9998] |
+| `email_security_modern_provider` (all three parent signals) | 0.9831 | [0.9778, 0.9877] | [0.9602, 1.0000] |
+
+The widest normalized credal spread on `email_security_modern_provider` is 5.09
+percentage points (gateway-only, `[0.8437, 0.8946]`), well inside its 34.72
+percentage-point display band (`[0.6498, 0.9970]`).
+
+### Operator prior sensitivity across all six root nodes
+
+For a root node whose observed signal profile carries net likelihood ratio
+$\mathrm{LR}=P(E\mid H=1)/P(E\mid H=0)$, the posterior crosses 0.50 at the
+exact prior threshold $p_0^*=1/(1+\mathrm{LR})$. Sweeping local
+`~/.recon/priors.yaml` overrides across $p_0\in[0.05,0.85]$ (cross-checked
+against `bayesian.infer()`):
+
+| Root node and evidence profile | Default $p_0$ | $P(H\mid E)$ at $p_0=0.05$ | At default | At $p_0=0.85$ | Effective LR | Crossover $p_0^*$ |
+|---|---:|---:|---:|---:|---:|---:|
+| `m365_tenant` (`m365_tenant_observed`) | 0.30 | 0.6250 | 0.9314 | 0.9945 | 31.67 | 0.0306 |
+| `google_workspace_tenant` (`google_workspace_tenant_observed`) | 0.25 | 0.5476 | 0.8846 | 0.9924 | 23.00 | 0.0417 |
+| `email_gateway_present` (`email_gateway_mx_observed`) | 0.18 | 0.7031 | 0.9081 | 0.9961 | 45.00 | 0.0217 |
+| `cdn_fronting` (`cdn_cname_observed`) | 0.45 | 0.6174 | 0.9617 | 0.9943 | 30.67 | 0.0316 |
+| `aws_hosting` (`aws_endpoint_cname_observed`) | 0.40 | 0.4722 | 0.9189 | 0.9897 | 17.00 | 0.0556 |
+| `email_security_policy_enforcing` (all absent) | 0.62 | 0.0012 | 0.0368 | 0.1170 | 0.02 | 0.9771 |
+| `email_security_policy_enforcing` (`dmarc_quarantine` only) | 0.62 | 0.1043 | 0.7830 | 0.9261 | 2.21 | 0.3114 |
+| `email_security_policy_enforcing` (`dmarc_reject` only) | 0.62 | 0.3275 | 0.9379 | 0.9813 | 9.25 | 0.0976 |
+| `email_security_policy_enforcing` (`dmarc_reject` + `spf_strict`) | 0.62 | 0.5975 | 0.9787 | 0.9938 | 28.20 | 0.0342 |
+
+Two boundary behaviors matter for local prior overrides. Among hideable
+single-signal nodes, `aws_hosting` has the lowest likelihood ratio (`17.0`), so
+lowering its prior to `0.05` moves even a fired `aws_endpoint_cname_observed`
+posterior below `0.50` (`0.4722`). On the declarative policy node, observed
+absence of strict SPF and MTA-STS reduces the net likelihood ratio of
+`dmarc_quarantine` alone to `2.21` ($p_0^*=0.3114$) and `dmarc_reject` alone to
+`9.25` ($p_0^*=0.0976$), so aggressively low prior overrides flip single-control
+enforcement posteriors below `0.50`.
+
+### Per-slug additive Beta saturation and cross-source equivalences
+
+In `recon_tool.fusion.compute_slug_posteriors()`, each distinct
+`(slug, source_type, raw_value)` adds positive mass $w_s$ while holding
+$\beta_s$ fixed at the strongest observed source prior:
+
+$$
+\mu(s, k) = \frac{\alpha_s + k w_s}{\alpha_s + \beta_s + k w_s}.
+$$
+
+Because $\beta_s$ never increases, scores are strictly monotone in $k$ toward
+$1.0$ with no disconfirming likelihood term. Repeated copies of an identical
+`(slug, source_type, raw_value)` add zero weight, whereas distinct values from
+weaker channels eventually match or exceed single strong identity or routing
+observations:
+
+| Source type | Prior $(\alpha, \beta)$ and weight $w$ | $k=1$ | $k=5$ | $k=10$ | $k$ to reach 1 `MX` (0.8889) | $k$ to reach 1 `USERREALM` (0.9048) | $k$ to reach 1 `OIDC` (0.9167) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `OIDC`, `HTTP` | (8.0, 1.0), $w=3.0$ | 0.9167 | 0.9583 | 0.9744 | 1 | 1 | 1 |
+| `USERREALM` | (7.0, 1.0), $w=2.5$ | 0.9048 | 0.9512 | 0.9697 | 1 | 1 | 2 |
+| `DKIM` | (6.0, 1.0), $w=2.5$ | 0.8947 | 0.9487 | 0.9688 | 1 | 2 | 2 |
+| `MX` | (6.0, 1.0), $w=2.0$ | 0.8889 | 0.9412 | 0.9630 | 1 | 2 | 3 |
+| `TXT`, `NS`, `SRV` | (4.0, 2.0), $w=1.5$ | 0.7333 | 0.8519 | 0.9048 | 8 | 10 | 12 |
+| `DMARC_RUA`, `SUBDOMAIN_TXT` | (3.0, 2.0), $w=1.5$ | 0.6923 | 0.8400 | 0.9000 | 9 | 11 | 13 |
+| `CAA` | (4.0, 2.0), $w=1.0$ | 0.7143 | 0.8182 | 0.8750 | 12 | 15 | 18 |
+| `SPF` | (3.0, 2.0), $w=1.0$ | 0.6667 | 0.8000 | 0.8667 | 13 | 16 | 19 |
+| `CNAME` | (2.0, 2.0), $w=1.0$ | 0.6000 | 0.7778 | 0.8571 | 14 | 17 | 20 |
+| `A` | (2.0, 2.0), $w=0.5$ | 0.5556 | 0.6923 | 0.7778 | 28 | 34 | 40 |
+
+Exact multi-source ties illustrate why `slug_confidences` must be read as an
+evidence-strength summary rather than a calibrated probability: ten distinct
+`TXT` records tie one `USERREALM` response (`0.9048`), and twelve distinct
+`TXT` records or `1 MX + 2 TXT` tie one `OIDC` tenant-ID response (`0.9167`).
+
 ## One broad certificate
 
 The [preregistration](https://github.com/pueo-labs/recon/issues/459#issuecomment-7702084556)
@@ -325,9 +423,10 @@ failure. No change to the default grouping or public fields follows.
 uv run python -m validation.policy_sensitivity
 uv run python -m validation.identity_sensitivity
 uv run python -m validation.cross_channel_sensitivity
+uv run python -m validation.full_network_sensitivity
 uv run python -m validation.ct_projection
 uv run python -m validation.ct_abstention
-uv run pytest tests/test_policy_assurance.py tests/test_identity_sensitivity.py tests/test_cross_channel_sensitivity.py tests/test_ct_projection.py
+uv run pytest tests/test_policy_assurance.py tests/test_identity_sensitivity.py tests/test_cross_channel_sensitivity.py tests/test_full_network_sensitivity.py tests/test_ct_projection.py
 ~~~
 
 The [statistical assurance dossier](statistical-assurance.md) records the

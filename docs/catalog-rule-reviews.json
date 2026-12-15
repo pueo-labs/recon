@@ -3234,6 +3234,440 @@
       "reviewed_on": "2026-12-14",
       "source_checked_on": "2026-12-14",
       "reason": "December 16 queue recheck on 2026-12-14: https://prosupport.gofundme.com/hc/en-us/articles/37288768004891-Set-up-domain-masking-and-favicon continues to instruct confirming Canonical Name vanity.classy.org. Refreshed verification date and hedged description to observe DNS routing on the queried related host only."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "oracle-cloud",
+        "detection_type": "ns",
+        "pattern": "oraclecloud.net"
+      },
+      "before": "09646a3f7e8fb0959001ae5fb9942dfc9bd7c4725bcb2059c7f041a35d1bbd36",
+      "after": "295b4f38ca6b8200dc18b4c6fcafea02d4e379dc2ec445f69aa7eaa39114de65",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Oracle documentation checked 2026-12-15: https://docs.oracle.com/en/learn/reverse-dns-zones/index.html prints ns1..ns4.p201.dns.oraclecloud.net. Added canonical reference, dated rule, and hedged description to DNS delegation only."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "migadu",
+        "detection_type": "mx",
+        "pattern": "aspmx1.migadu.com"
+      },
+      "before": null,
+      "after": "60af87080536a8e120e2122d6278de3a856ee4d0beb6a261963e353990cef0c5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Migadu documentation checked 2026-12-15: https://www.migadu.com/api/ prints MX value aspmx1.migadu.com (priority 10). Added scoped MX rule hedged to inbound SMTP routing only."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "migadu",
+        "detection_type": "mx",
+        "pattern": "aspmx2.migadu.com"
+      },
+      "before": null,
+      "after": "80990e90400bd740c492eeff64ccb710a80f31d0872858b4106e3451daab78e2",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Migadu documentation checked 2026-12-15: https://www.migadu.com/api/ prints MX value aspmx2.migadu.com (priority 20). Added scoped MX rule hedged to inbound SMTP routing only."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "migadu",
+        "detection_type": "spf",
+        "pattern": "spf.migadu.com"
+      },
+      "before": null,
+      "after": "40f7b19725f0ead9076c0ebcd413c55bbebd59afacc5014e85978f71faaedfa8",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Migadu documentation checked 2026-12-15: https://www.migadu.com/api/ prints v=spf1 include:spf.migadu.com -all. Added scoped SPF rule hedged to declared sender policy only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "bunny-dns",
+        "detection_type": "ns",
+        "pattern": "coco.bunny.net"
+      },
+      "before": null,
+      "after": "39aaf99ba0092c17ba87b91fdcd36e40940530410b6794c9a45b4e8b886cdb3c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Bunny DNS documentation checked 2026-12-15: https://bunny.net/docs/dns/nameservers prints default nameservers kiki.bunny.net and coco.bunny.net. Added scoped NS rule hedged to DNS delegation only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "bunny-dns",
+        "detection_type": "ns",
+        "pattern": "kiki.bunny.net"
+      },
+      "before": null,
+      "after": "69b9ea91586fad128947c1e014e6051d14bc7c02c326835582a9619aa0e59429",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Bunny DNS documentation checked 2026-12-15: https://bunny.net/docs/dns/nameservers prints default nameservers kiki.bunny.net and coco.bunny.net. Added scoped NS rule hedged to DNS delegation only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ns1",
+        "detection_type": "ns",
+        "pattern": "nsone.net"
+      },
+      "before": "03597a5fe10b0b13e6f3b4c6e8eabc289ca5a8713eda0572139102c9e8886c78",
+      "after": "0ff472e8e60a9a7d0e136200442df61101d8399529ae8e5c18850ed20e09f435",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party IBM NS1 Connect documentation checked 2026-12-15: https://www.ibm.com/docs/en/ns1-connect?topic=nameservers-nameserver-assignments prints dns[1-4].p[01-10].nsone.net. Updated reference, dated rule, and hedged description to DNS delegation only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "twilio",
+        "detection_type": "subdomain_txt",
+        "pattern": "_twilio:^twilio-domain-verification=[0-9a-f]{32}$"
+      },
+      "before": null,
+      "after": "4db05dea7694b1a492451284d64d0765053b04f9626b0325ccdcf56983eea493",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Twilio documentation checked 2026-12-15: https://www.twilio.com/docs/iam/organizations/domains prints Type TXT Name _twilio Value twilio-domain-verification=<32-hexadecimal-characters>. Added scoped subdomain_txt rule hedged to published marker only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "vultr-dns",
+        "detection_type": "ns",
+        "pattern": "ns1.vultr.com"
+      },
+      "before": null,
+      "after": "bd6a1346aa5b90aa1bfe886406242ffae2e9191bd63271d31d94f6570927ccfb",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Vultr documentation checked 2026-12-15: https://docs.vultr.com/products/network/dns/provisioning prints point it to ns1.vultr.com and ns2.vultr.com. Added scoped NS rule hedged to DNS delegation only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "vultr-dns",
+        "detection_type": "ns",
+        "pattern": "ns2.vultr.com"
+      },
+      "before": null,
+      "after": "988c9bfda4545016254afe70183c3fdf46eaff4d30269f03d3e325617cb695c9",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Vultr documentation checked 2026-12-15: https://docs.vultr.com/products/network/dns/provisioning prints point it to ns1.vultr.com and ns2.vultr.com. Added scoped NS rule hedged to DNS delegation only."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "beyond-identity",
+        "detection_type": "cname",
+        "pattern": "authenticator\\.beyondidentity\\.com"
+      },
+      "before": "0572c18faa46b0f3bac81b814bd93d9c21ca4ba374932e148a9cd6c54ce2d1c7",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "Replaced unanchored regex authenticator\\.beyondidentity\\.com (which matched prefix/suffix lookalikes) with domain-shaped label-suffix pattern authenticator.beyondidentity.com."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "beyond-identity",
+        "detection_type": "cname",
+        "pattern": "authenticator.beyondidentity.com"
+      },
+      "before": null,
+      "after": "545d80d0b71b27ab3755dcab18b2068f07fab6329e99f427273435c98c99ad76",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Beyond Identity documentation checked 2026-12-15: https://docs.beyondidentity.com/docs/resources/proxy-end-user prints *.authenticator.beyondidentity.com. Switched from unanchored regex to DNS-label suffix matching, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "adobe-analytics",
+        "detection_type": "cname_target",
+        "pattern": "omtrdc.net"
+      },
+      "before": "66a35b505c273dfb89ca612297d73ff0fd2a92e4ae07bdf921e1949408aa98b5",
+      "after": "7046ea6d122ef58c6144050af7e96f5a40baedfb155d5bfa75a45963ed28a641",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Adobe Experience League documentation checked 2026-12-15: https://experienceleague.adobe.com/en/docs/target/using/integrate/a4t/analytics-tracking-server prints [company].sc.omtrdc.net. Updated canonical reference, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "aws-amplify",
+        "detection_type": "cname_target",
+        "pattern": "amplifyapp.com"
+      },
+      "before": "3267f8f7692faef9e9b243cde3d867f6643c81b83dcee446926ffd8866c3eef9",
+      "after": "edc55f35f8b4a1a701fab193eb650b4c6ebe4c48426461f66651f143bb7927f4",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party AWS Amplify documentation checked 2026-12-15: https://docs.aws.amazon.com/amplify/hosting/userguide/getting-started-next.html prints the amplifyapp.com default domain. Updated reference, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "aws-global-accelerator",
+        "detection_type": "cname_target",
+        "pattern": "awsglobalaccelerator.com"
+      },
+      "before": "2a41c18f836fc78be9a52bca414a1b32c827910443508c640fe4b8a82ce06837",
+      "after": "cb47af7b2e151b929ba9fd07ed701b7b185a87390ab8ff72f4a64b31e1e1d9bd",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party AWS Global Accelerator API reference checked 2026-12-15: https://docs.aws.amazon.com/global-accelerator/latest/api/API_Accelerator.html prints a1234567890abcdef.awsglobalaccelerator.com. Updated reference, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "betteruptime",
+        "detection_type": "cname_target",
+        "pattern": "statuspage.betteruptime.com"
+      },
+      "before": "e81d8f0de02228ac568de8bc28dc1c13ebef76794c73455b1af7ba7368ea3da2",
+      "after": "5d9a7fc2d45733a46fb0452d767de4584a02832f256688200bac75eb36732a79",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Better Stack documentation checked 2026-12-15: https://betterstack.com/docs/uptime/api/create-a-new-status-page/ prints Point its CNAME record to statuspage.betteruptime.com. Replaced dead 404 URL, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "bunnycdn",
+        "detection_type": "cname_target",
+        "pattern": "b-cdn.net"
+      },
+      "before": "4a883cfcfbf0f8d7e52516a3a781a71e253a9e3d3211672e166e230a65b98e86",
+      "after": "8d02004e9ebbd996f385d6882af7cbd17f16d12ff0998593768faac2591c6ece",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Bunny CDN documentation checked 2026-12-15: https://bunny.net/docs/cdn/custom-hostname prints CNAME Value yourzone.b-cdn.net. Updated canonical reference, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "fastly",
+        "detection_type": "cname_target",
+        "pattern": "fastly.net"
+      },
+      "before": "ec583fb8346270eaf01349e60fcf2078cee454af2bdf3c15bd8996df9a0eee8e",
+      "after": "f11c213b0d80cab74950450584c4e1b190d129f70f8625a986d36f58b49d3bab",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Fastly documentation checked 2026-12-15: https://www.fastly.com/documentation/guides/getting-started/domains/securing-domains/tls-quick-start/ prints CNAME value followed by .sni.global.fastly.net. Replaced dead 404 URL, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "firebase-hosting",
+        "detection_type": "cname_target",
+        "pattern": "firebaseapp.com"
+      },
+      "before": "ad25cf32027e2efabe3dfc7ef9910b343022f1d8265432990fef39eb9493ff44",
+      "after": "95e6835f0f33eadd2eb829f213a0c902f117ef988f28c054b6201bccd9d908f1",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Firebase documentation checked 2026-12-15: https://firebase.google.com/docs/hosting prints subdomains at no cost on the web.app and firebaseapp.com domains. Updated canonical reference, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "firebase-hosting",
+        "detection_type": "cname_target",
+        "pattern": "web.app"
+      },
+      "before": "b4bf53c18ea170ff653e14db7ff6c6f2053ebd9f7f093b40cbc9fa902ddd7f1f",
+      "after": "89b5f9651b42e484a93934ce05bf96117a0b0045045842f4b3d180259d52d15e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Firebase documentation checked 2026-12-15: https://firebase.google.com/docs/hosting prints subdomains at no cost on the web.app and firebaseapp.com domains. Updated canonical reference, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "framer",
+        "detection_type": "cname_target",
+        "pattern": "sites.framer.app"
+      },
+      "before": "8eaae5af4883902bec8e2a74acac7f57b88b5563b90d54b82acc53ee67f4ea49",
+      "after": "593ea6cd6b6bd6f9e334a666bb05bcc74dcc2ab57829385444c24783cc094693",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Framer documentation checked 2026-12-15: https://www.framer.com/help/articles/how-to-connect-a-custom-domain/ prints www CNAME sites.framer.app. Replaced dead 404 URL, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "helpscout",
+        "detection_type": "cname_target",
+        "pattern": "helpscoutdocs.com"
+      },
+      "before": "eb400b579da6455dce4cc6130c75aec87dd83f2067a62b46ed1ce5d580d41965",
+      "after": "de409f5e82c0c47671b8b0d456664e75f711100d01fa5b2823ec6a8c879a7b85",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Help Scout documentation checked 2026-12-15: https://docs.helpscout.com/article/42-use-your-own-custom-domain-with-docs prints company-name.helpscoutdocs.com. Updated canonical reference, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "mailchimp",
+        "detection_type": "cname_target",
+        "pattern": "mandrillapp.com"
+      },
+      "before": "0fc1167675e6a3692dab1e0f31b55031e22b69b7857683818733eddd98988dcb",
+      "after": "f16869d877f3437595e9da200bb53d9a24a52ceaebc057724930d20e23860454",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Mailchimp Transactional documentation checked 2026-12-15: https://mailchimp.com/developer/transactional/docs/authentication-delivery/ prints CNAME targets dkim1.mandrillapp.com and dkim2.mandrillapp.com. Updated reference, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "mailgun",
+        "detection_type": "cname_target",
+        "pattern": "mailgun.org"
+      },
+      "before": "3e7c110e34e2d1165ec62eca24610b9bbf75d6dd224b810a1a129aee236bb2e0",
+      "after": "94fc1bf0b8ed36b825f6c3e36554e6b975274bad5116789ebfff9e6dbd47ce03",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Mailgun documentation checked 2026-12-15: https://help.mailgun.com/hc/en-us/articles/360011566033-HTTPS-Tracking-Links prints tracking CNAME pointing to mailgun.org or eu.mailgun.org. Replaced dead 404 URL, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "netskope",
+        "detection_type": "cname_target",
+        "pattern": "goskope.com"
+      },
+      "before": "6e85124873ddcc12f642af3e0d0ca00c9d83558fe927b65dca8c17e203ce52cb",
+      "after": "f456bae230fbfeec033b0936b17250b85f799512fcb1318c565cf5410ff0c730",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Netskope documentation checked 2026-12-15: https://docs.netskope.com/en prints ebproxy-<tenantname>.goskope.com. Updated canonical URL, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "queue-it",
+        "detection_type": "cname_target",
+        "pattern": "queue-it.net"
+      },
+      "before": "21eb59175efa09688f626b01e75b39246acfd475ff78577178277f313afaf1d8",
+      "after": "49a01678afa859d65078ff730a48a1647b0e4b58e0b4ada91a72a346dcb84582",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Queue-it documentation checked 2026-12-15: https://queue-it.com/cookie-statement-user/ prints .queue-it.net or on the cname domain if a custom domain is used. Dated rule and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "readme",
+        "detection_type": "cname_target",
+        "pattern": "readmessl.com"
+      },
+      "before": "7b5534f24c845239292eda5fa2140a9508cf96933f663d809349269e772b02ea",
+      "after": "5915f4afe4b4ff28ef713277d52be1cab9d087ca8ab83f3994353cf4dce45b5d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party ReadMe documentation checked 2026-12-15: https://docs.readme.com/main/docs/setting-up-custom-domain prints pointing to the target subdomain-hash.readmessl.com. Updated canonical URL, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "readthedocs",
+        "detection_type": "cname_target",
+        "pattern": "domains.readthedocs.com"
+      },
+      "before": null,
+      "after": "a98ccb9552ac1b33ba8f1595feb0c0f64cd34f8c0e0d3ad1d33300c88a4c2af5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Read the Docs documentation checked 2026-12-15: https://docs.readthedocs.com/platform/stable/guides/custom-domains.html prints <hash>.domains.readthedocs.com for Business hosting. Added scoped cname_target rule hedged to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "readthedocs",
+        "detection_type": "cname_target",
+        "pattern": "readthedocs.io"
+      },
+      "before": "0aa564df2a15f25c12502c7acce7c639cfabf2dc8345925b80373a7fbb42a560",
+      "after": "c09abc59f03751cbaa6505bb24f23d50ef0ad091492d615609da2aee11b75a70",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Read the Docs documentation checked 2026-12-15: https://docs.readthedocs.com/platform/stable/guides/custom-domains.html prints For Read the Docs Community this is readthedocs.io. Added canonical reference, tier, date, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "vgs",
+        "detection_type": "cname_target",
+        "pattern": "verygoodproxy.com"
+      },
+      "before": "91fbe0f8656723e864c5dfef9df7699de5d19853424758674c592f5d3a67e7a6",
+      "after": "9ad40e410f5571ffe70b1329b1825d54ae60a441dda2a16ba11172419d5a878c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party VGS documentation checked 2026-12-15: https://docs.verygoodsecurity.com/vault/http-proxy/inbound-connection/custom-hostnames prints tntdcjppp6x.sandbox.verygoodproxy.com and tntdcjppp6x.live.verygoodproxy.com. Updated canonical URL, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "wpengine",
+        "detection_type": "cname_target",
+        "pattern": "wpenginepowered.com"
+      },
+      "before": "f9d8c2f01725a6c55d0b92584fd67dfd091e4af5b8fac8c490c42505856525ef",
+      "after": "122868308638e97ce8e4b2462d53319ae203b899e094d125afc1580ba3eb78b5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party WP Engine documentation checked 2026-12-15: https://wpengine.com/support/advanced-network/ prints wp.wpenginepowered.com. Updated canonical URL, dated rule, and hedged description to DNS routing only."
     }
   ]
 }

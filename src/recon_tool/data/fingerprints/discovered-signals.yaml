@@ -1917,8 +1917,13 @@ fingerprints:
   detections:
   - type: ns
     pattern: oraclecloud.net
+    reference: https://docs.oracle.com/en/learn/reverse-dns-zones/index.html
+    verified: '2026-12-15'
     description: >-
-      Oracle Cloud authoritative DNS NS target (`oraclecloud.net`).
+      Authoritative NS host terminating in Oracle Cloud Infrastructure DNS's
+      documented `oraclecloud.net` nameserver suffix
+      (`ns[1-4].p*.dns.oraclecloud.net`). Observes DNS delegation to OCI DNS;
+      does not establish cloud compute workloads, tenancy, or ownership.
 - name: MarkMonitor
   slug: markmonitor
   category: Infrastructure
