@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 
 import deal
 
@@ -38,6 +39,11 @@ def credible_interval(posterior: float, n_eff: float, width: float = 0.80) -> tu
         return (0.0, 0.0)
     if p >= 1.0:
         return (1.0, 1.0)
+    return _credible_interval_cached(p, n_eff, width)
+
+
+@lru_cache(maxsize=4096)
+def _credible_interval_cached(p: float, n_eff: float, width: float) -> tuple[float, float]:
     alpha = p * n_eff
     beta = (1.0 - p) * n_eff
     tail = (1.0 - width) / 2.0
@@ -55,36 +61,62 @@ def _clamp_probability(value: float) -> float:
 
 
 def beta_ppf(q: float, alpha: float, beta: float) -> float:
-    """Return the quantile of Beta(alpha, beta) by monotone bisection."""
+    """Return the quantile of Beta(alpha, beta) via safeguarded Newton-bisection."""
     if q <= 0.0:
         return 0.0
     if q >= 1.0:
         return 1.0
+    log_inv_beta = math.lgamma(alpha + beta) - math.lgamma(alpha) - math.lgamma(beta)
     lo = 0.0
     hi = 1.0
-    for _ in range(64):
-        mid = (lo + hi) / 2.0
-        if _regularized_incomplete_beta(alpha, beta, mid) < q:
-            lo = mid
+    x = alpha / (alpha + beta)
+    if not (lo < x < hi):
+        x = 0.5
+    prev_width = 1.0
+    for step in range(64):
+        cdf, pdf = _incomplete_beta_and_pdf(alpha, beta, x, log_inv_beta)
+        err = cdf - q
+        if err < 0.0:
+            lo = x
+        elif err > 0.0:
+            hi = x
         else:
-            hi = mid
-    return (lo + hi) / 2.0
+            return x
+        width_now = hi - lo
+        if abs(err) <= 1e-15 or width_now <= 1e-15 * max(1e-12, x):
+            return 0.5 * (lo + hi) if abs(err) > 1e-15 else x
+        force_bisect = (step & 3) == 3 and width_now > 0.5 * prev_width
+        if force_bisect:
+            prev_width = width_now
+            x = 0.5 * (lo + hi)
+            continue
+        if (step & 3) == 3:
+            prev_width = width_now
+        if pdf > 0.0 and math.isfinite(pdf):
+            candidate = x - err / pdf
+            if lo < candidate < hi:
+                x = candidate
+                continue
+        x = 0.5 * (lo + hi)
+    return 0.5 * (lo + hi)
 
 
-def _regularized_incomplete_beta(alpha: float, beta: float, x: float) -> float:
-    """Evaluate I_x(alpha, beta) for positive alpha and beta."""
+def _incomplete_beta_and_pdf(alpha: float, beta: float, x: float, log_inv_beta: float) -> tuple[float, float]:
+    """Evaluate (I_x(alpha, beta), Beta PDF at x) sharing one lgamma and density term."""
     if x <= 0.0:
-        return 0.0
+        return (0.0, 0.0)
     if x >= 1.0:
-        return 1.0
-    log_beta_density = (
-        math.lgamma(alpha + beta) - math.lgamma(alpha) - math.lgamma(beta) + alpha * math.log(x) + beta * math.log1p(-x)
-    )
+        return (1.0, 0.0)
+    log_beta_density = log_inv_beta + alpha * math.log(x) + beta * math.log1p(-x)
     beta_density = math.exp(log_beta_density)
     threshold = (alpha + 1.0) / (alpha + beta + 2.0)
     if x < threshold:
-        return beta_density * _beta_continued_fraction(alpha, beta, x) / alpha
-    return 1.0 - beta_density * _beta_continued_fraction(beta, alpha, 1.0 - x) / beta
+        cdf = beta_density * _beta_continued_fraction(alpha, beta, x) / alpha
+    else:
+        cdf = 1.0 - beta_density * _beta_continued_fraction(beta, alpha, 1.0 - x) / beta
+    denom = x * (1.0 - x)
+    pdf = beta_density / denom if denom > 0.0 else 0.0
+    return (cdf, pdf)
 
 
 def _beta_continued_fraction(alpha: float, beta: float, x: float) -> float:

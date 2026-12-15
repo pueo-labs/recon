@@ -1,7 +1,7 @@
 # Performance
 
 Status: measured local-compute characterization, not a service-level objective
-Review date: 2026-12-14
+Review date: 2026-12-15
 
 recon is a passive, concurrent DNS and HTTP-endpoint client. A default lookup
 is usually dominated by CT provider time and the slowest identity-discovery
@@ -259,6 +259,49 @@ bounded at 200 emitted edges / 2,000 visits with `pair_search_complete=False`
 explicitly reported) and batch correlation (`968.53 ms`) stay sub-second, and
 full 10,000-domain summary serialization completes in 2.23 s (sparse) to
 3.69 s (dense) in pure Python.
+
+### Component-compiled Bayesian inference and safeguarded Beta PPF (v2.31.0)
+
+After TXT matching (`7.00 ms` / 1,000 values), HTTP setup (`17.81 ms` / 250
+cycles), and batch summary serialization (`214.83 ms` / 1,000 sparse domains),
+profiling showed that Bayesian inference (`1,398.9 ms` for 100 sequential
+domains; `1,766.5 ms` for 100 dense domains) had become the largest remaining
+local per-domain bottleneck. Two pure-Python changes remove that overhead while
+preserving exact marginal, counterfactual, and probability-space underflow
+semantics:
+
+- `src/recon_tool/bayesian_compiled.py` partitions any `BayesianNetwork` into
+  undirected connected components (four components of sizes 6, 1, 1, and 1 for
+  the shipped 9-node DAG), precomputes exact prior joint tables for components
+  up to 12 binary nodes (with automatic fallback to variable elimination for
+  larger or extreme-scale components), caches compiled networks in a bounded
+  64-entry `RLock`-protected LRU keyed on immutable topology, CPT, prior, and
+  evidence-binding structure, reuses unaffected components during
+  leave-one-unit-out counterfactuals, and checks combined cross-component mass
+  against `sys.float_info.min`.
+- `src/recon_tool/bayesian_interval.py` upgrades `beta_ppf()` from 64-step
+  blind bisection (recomputing `math.lgamma` three times per step) to a single
+  precomputed log-Beta constant plus safeguarded Newton-bisection using the
+  already-computed density term (`4.0x` faster even on completely uncached
+  42-case sweeps, `10.594 ms` to `2.681 ms`, matching an independent 64-step
+  bisection reference within `1e-12` across 495 extreme and interior grid
+  points), backed by a bounded 4,096-entry `lru_cache` on
+  `_credible_interval_cached()`.
+
+Diagnostic measurements on Windows 11, CPython 3.15.2, AMD Ryzen 9 5950X
+(`uv run python scripts/characterize_performance.py --repetitions 9 --skip-stress`,
+plus a 5-repetition dense 9-signal sweep):
+
+| Local operation | Before (Dec 14 / pre-change) | After (v2.31.0) | Observed change |
+|---|---:|---:|---:|
+| Bayesian inference, 1 domain | 15.3 ms (96.1 KiB) | 0.463 ms (17.5 KiB) | 33.0x faster, 5.5x lower peak |
+| Bayesian inference, 100 sequential domains | 1,398.9 ms (456.4 KiB) | 28.917 ms (28.3 KiB) | 48.4x faster, 16.1x lower peak |
+| Bayesian inference, 100 dense 9-signal domains | 1,766.5 ms | 63.365 ms | 27.9x faster |
+| Batch fusion snapshot, 25 domains | 412.5 ms (333.4 KiB) | 30.597 ms (211.0 KiB) | 13.5x faster |
+
+At 10,000 domains with `--fusion`, projected local Bayesian inference time drops
+from ~140 seconds to ~3 seconds in pure Python (`py3-none-any`), further
+reinforcing [ADR-0010](adr/0010-evidence-gated-native-acceleration.md).
 
 The network-free harness compared the full canonical YAML parse and validation
 path with the generated runtime path on Windows 11, CPython 3.14.4, and an AMD

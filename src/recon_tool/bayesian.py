@@ -54,11 +54,12 @@ from __future__ import annotations
 import logging
 import math
 import sys
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from itertools import product
 
 import deal
 
+from recon_tool.bayesian_compiled import compile_network, evaluate_inference_marginals
 from recon_tool.bayesian_interval import credible_interval
 from recon_tool.bayesian_loader import apply_priors_override as _apply_priors_override
 from recon_tool.bayesian_loader import load_network, load_priors_override
@@ -112,12 +113,6 @@ _EVIDENCE_N_EFF_CONTRIB = 1.0
 # conflict on this node's bound evidence widens the interval; many
 # conflicts collapse n_eff toward _MIN_N_EFF.
 _CONFLICT_N_EFF_PENALTY = 1.5
-
-
-# ── Data structures ────────────────────────────────────────────────────
-
-
-# ── Loaders ────────────────────────────────────────────────────────────
 
 
 # ── Inference engine: variable elimination ────────────────────────────
@@ -264,58 +259,11 @@ def _contributing_evidence(fired_evidence: list[_Evidence]) -> list[_Evidence]:
     return independent + list(strongest.values())
 
 
-@deal.post(_factor_is_strictly_positive)  # pyright: ignore[reportUntypedFunctionDecorator]
-def _factor_for_evidence(
+def _evidence_likelihood_pair(
     node: _Node,
     fired_evidence: list[_Evidence],
     masked_units: frozenset[str] = frozenset(),
-) -> Factor | None:  # pragma: no mutate
-    """Build the observation factor for a node given which of its bindings fired.
-
-    Contract: when a factor is returned, every likelihood entry is
-    strictly positive. This encodes the no-degenerate-factor invariant
-    (the schema rejects ``{0, 1}`` likelihoods): a single zero would pin
-    the node's posterior permanently, so a zero here is a bug, not a
-    valid factor.
-
-    Returns None when no evidence fired for this node; the node has no
-    observation factor in that case (its prior/CPT factor still
-    participates in inference).
-
-    The factor is :math:`P(\\text{observation pattern} \\mid \\text{node})`,
-    a function of the node's state. Bindings in different correlation groups
-    (and ungrouped bindings) are combined as conditionally independent given
-    the node, the standard naive-Bayes treatment; co-firing bindings within one
-    group are first reduced to their strongest member by
-    :func:`_contributing_evidence`, so redundant readings of one fact are not
-    multiplied as if independent (correlation.md section 3.2).
-
-    Missingness (roadmap CAL14):
-
-    - **Hideable nodes** (default) do NOT condition on absence: a non-firing
-      binding contributes nothing (LR=1). Passive collection cannot distinguish
-      "this node truly lacks the binding" from "the binding is there but the
-      operator hid it". Ignoring non-fire is an explicit conservative policy,
-      not a value derived from MNAR (correlation.md section 3.3).
-    - **Declarative nodes** DO condition on absence: a binding that could fire
-      but did not is genuine disconfirming evidence, because the signal is a
-      public declaration whose absence cannot be hidden from passive DNS
-      (DMARC / SPF / MTA-STS policy). A non-firing independent binding
-      contributes the complement of its likelihood; an entirely non-firing
-      mutually-exclusive group (e.g. the DMARC policy level) contributes its
-      explicit ``group_absence`` pair, because its members are alternatives,
-      not independent features, so the complement-product would double-count.
-
-    ``masked_units`` names evidence units (a correlation-group name, or an
-    ungrouped binding's name — see :func:`_unit_name`) to treat as
-    *structurally unobserved*: the unit contributes no factor in either
-    direction. The caller must have already removed the masked units' fired
-    bindings from ``fired_evidence`` (``infer`` does); this function's job is
-    to also suppress the masked units' informative-absence contribution on
-    declarative nodes, which is what distinguishes "unobserved" from "absent"
-    there. On hideable nodes absence already contributes nothing, so the
-    filtering of fired bindings is the whole story.
-    """
+) -> tuple[float, float] | None:  # pragma: no mutate
     if node.missingness != "declarative" and not fired_evidence:
         return None
     likelihoods = [(ev.likelihood_present, ev.likelihood_absent) for ev in _contributing_evidence(fired_evidence)]
@@ -326,14 +274,30 @@ def _factor_for_evidence(
         )
     like_present = math.prod(present for present, _ in likelihoods)
     like_absent = math.prod(absent for _, absent in likelihoods)
-    # Subnormal products can lose substantial relative precision before they
-    # reach zero. Reject both gradual and complete underflow, including under
-    # python -O when deal contracts are off.
     if not (sys.float_info.min <= like_present <= 1.0 and sys.float_info.min <= like_absent <= 1.0):
         raise FloatingPointError(f"Bayesian evidence likelihood lost numerical precision for node {node.name!r}")
+    return (like_present, like_absent)
+
+
+@deal.post(_factor_is_strictly_positive)  # pyright: ignore[reportUntypedFunctionDecorator]
+def _factor_for_evidence(
+    node: _Node,
+    fired_evidence: list[_Evidence],
+    masked_units: frozenset[str] = frozenset(),
+) -> Factor | None:  # pragma: no mutate
+    """Build the observation factor for a node given which of its bindings fired.
+
+    Contract: every likelihood entry is strictly positive (the schema rejects
+    ``{0, 1}`` likelihoods). Returns ``None`` for hideable nodes with no fired
+    bindings; declarative nodes also include non-firing absence likelihoods
+    unless the unit is in ``masked_units`` (CAL14, correlation.md section 3.2-3.3).
+    """
+    pair = _evidence_likelihood_pair(node, fired_evidence, masked_units)
+    if pair is None:
+        return None
     return {
-        frozenset({(node.name, "present")}): like_present,
-        frozenset({(node.name, "absent")}): like_absent,
+        frozenset({(node.name, "present")}): pair[0],
+        frozenset({(node.name, "absent")}): pair[1],
     }
 
 
@@ -545,32 +509,44 @@ def _network_calibration(network: BayesianNetwork) -> CalibrationSettings:
 # ── Public API ─────────────────────────────────────────────────────────
 
 
-def _build_factors(
-    network: BayesianNetwork,
+def _ve_component_fallback(
+    nodes: tuple[_Node, ...],
+    node_ev: Mapping[str, tuple[float, float] | None],  # pragma: no mutate
+) -> tuple[dict[str, dict[str, float]], float]:
+    factors: list[Factor] = []
+    has_evidence = False
+    for node in nodes:
+        factors.append(_factor_for_node(node))
+        pair = node_ev.get(node.name)
+        if pair is not None:
+            has_evidence = True
+            factors.append({frozenset({(node.name, "present")}): pair[0], frozenset({(node.name, "absent")}): pair[1]})
+    names = [node.name for node in nodes]
+    marginals = _all_marginals(factors, names)
+    if not has_evidence or not names:
+        return marginals, 1.0
+    reduced = _eliminate_vars([(f, _factor_vars(f)) for f in factors], names[1:])
+    final = reduced[0][0]
+    for f, _ in reduced[1:]:
+        final = _multiply(final, f)
+    return marginals, sum(final.values())
+
+
+def _build_evidence_pairs(
+    nodes: Iterable[_Node],
     slug_set: set[str],
     signal_set: set[str],
     masked: frozenset[str],
-) -> tuple[list[Factor], dict[str, list[_Evidence]]]:
-    """Build the factor set for one evidence configuration.
-
-    One CPT/prior factor per node, plus one observation factor per node with
-    fired (or, on declarative nodes, informatively-absent) evidence, with
-    ``masked`` units treated as structurally unobserved throughout. Extracted
-    from :func:`infer` so the leave-one-unit-out counterfactuals re-run the
-    exact same construction with one more unit masked.
-    """
-    factors: list[Factor] = []
+) -> tuple[dict[str, tuple[float, float] | None], dict[str, list[_Evidence]]]:  # pragma: no mutate
+    pairs: dict[str, tuple[float, float] | None] = {}  # pragma: no mutate
     fired_per_node: dict[str, list[_Evidence]] = {}
-    for node in network.nodes:
-        factors.append(_factor_for_node(node))
+    for node in nodes:
         fired = _evidence_for_domain(node, slug_set, signal_set)
         if masked:
             fired = [ev for ev in fired if _unit_name(ev) not in masked]
         fired_per_node[node.name] = fired
-        ev_factor = _factor_for_evidence(node, fired, masked)
-        if ev_factor is not None:
-            factors.append(ev_factor)
-    return factors, fired_per_node
+        pairs[node.name] = _evidence_likelihood_pair(node, fired, masked)
+    return pairs, fired_per_node
 
 
 _CROSS_NODE_COUNTERFACTUAL_MIN_DELTA = 0.01
@@ -728,16 +704,17 @@ def infer(
     signal_set = set(observed_signals)
     masked = frozenset(masked_units)
 
-    factors, fired_per_node = _build_factors(network, slug_set, signal_set, masked)
-
-    all_vars = list(network.node_names)
-    marginals = _all_marginals(factors, all_vars)
-    prior_marginals = _prior_marginals(network)
+    compiled = compile_network(network, _ve_component_fallback)
+    base_ev, fired_per_node = _build_evidence_pairs(network.nodes, slug_set, signal_set, masked)
     active_units = _all_active_units(network, fired_per_node, masked)
-    cf_marginals_by_unit = {
-        unit: _all_marginals(_build_factors(network, slug_set, signal_set, masked | {unit})[0], all_vars)
-        for unit, _, _ in active_units
-    }
+    marginals, cf_marginals_by_unit = evaluate_inference_marginals(
+        compiled,
+        active_units,
+        base_ev,
+        lambda unit, nodes: _build_evidence_pairs(nodes, slug_set, signal_set, masked | {unit})[0],
+        _ve_component_fallback,
+    )
+    prior_marginals = _prior_marginals(network)
 
     posteriors: list[NodePosterior] = []
     total_entropy_reduction = 0.0
@@ -832,8 +809,7 @@ def infer(
 
 def _prior_marginals(network: BayesianNetwork) -> dict[str, dict[str, float]]:
     """Marginal :math:`P(\\text{node})` for every node with no evidence."""
-    factors = [_factor_for_node(n) for n in network.nodes]
-    return _all_marginals(factors, list(network.node_names))
+    return compile_network(network, _ve_component_fallback).prior_marginals
 
 
 def _binary_entropy(p: float) -> float:
