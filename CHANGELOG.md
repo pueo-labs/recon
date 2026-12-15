@@ -26,6 +26,74 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.31.0] - 2026-12-15
+
+### Added
+
+- Add pure-Python component-compiled exact Bayesian inference engine
+  (`src/recon_tool/bayesian_compiled.py`) partitioning any `BayesianNetwork`
+  into undirected connected components, precomputing exact prior joint tables
+  for components up to 12 binary nodes with automatic variable-elimination
+  fallback, reusing unaffected components across leave-one-unit-out
+  counterfactuals, and caching compiled networks in a bounded 64-entry
+  `RLock`-protected LRU keyed on exact immutable network structure
+  (`tests/test_bayesian_compiled.py`).
+- Add complete nine-node Bayesian and per-slug fusion mathematical audit
+  (`validation/full_network_sensitivity.py`,
+  `tests/test_full_network_sensitivity.py`) verifying exact +/-20 percent
+  normalized credal bounds on `cdn_fronting`, `aws_hosting`,
+  `email_gateway_present`, and all eight parent-signal profiles of
+  `email_security_modern_provider` (11 continuous parameters via multilinear
+  box-vertex extrema), operator prior sensitivity across `[0.05, 0.85]` with
+  closed-form `0.50` crossover thresholds `p0* = 1 / (1 + LR)` for all six root
+  nodes, and exact `fusion.py` additive Beta saturation and cross-source score
+  ties across all 14 source types.
+- Add Round 5 catalog provenance, case-folding, lookalike, wildcard-echo,
+  multi-hop tier, and degraded-source regression coverage
+  (`tests/test_wave5_catalog_round.py`).
+
+### Changed
+
+- Wire component-compiled inference into `src/recon_tool/bayesian.py` and
+  upgrade `beta_ppf()` in `src/recon_tool/bayesian_interval.py` to precompute
+  `log_inv_beta` once and use safeguarded Newton-bisection with an
+  `lru_cache(maxsize=4096)` layer on `_credible_interval_cached()`. Measured
+  local Windows 11 / Python 3.15.2 `bayesian.infer()` median time dropped from
+  15.3 ms to 0.463 ms (33.0x faster, 5.5x lower peak allocation) for 1 domain,
+  1,398.9 ms to 28.917 ms (48.4x faster, 16.1x lower peak) for 100 sequential
+  domains, 1,766.5 ms to 63.365 ms (27.9x faster) for 100 dense 9-signal
+  domains, and 412.5 ms to 30.597 ms (13.5x faster) for 25-domain batch fusion
+  snapshots (`docs/performance.md`), while passing the Cosmic-Ray mutation gate
+  at 10.94 percent survival (`mutation.toml`, `.github/workflows/mutation.yml`).
+- Live-verify, update canonical vendor documentation URLs (replacing four dead
+  404 references on `betteruptime`, `fastly`, `framer`, and `mailgun`), and
+  hedge 30 catalog rules across 23 slugs and five YAML files: nine new verified
+  detections across three new slugs (`migadu` MX/SPF, `vultr-dns` NS, and
+  `bunny-dns` NS, registered in `src/recon_tool/formatter/classify_tables.py`)
+  and two existing slugs (`twilio` `_twilio` 32-hex `subdomain_txt` and
+  `readthedocs` Business `domains.readthedocs.com` `cname_target`), plus 21
+  newly dated legacy rules. Verified-date coverage rose from 370 of 1,147 (32.3
+  percent) to 400 of 1,156 detections (34.6 percent) across 884 entries and 706
+  unique slugs (`src/recon_tool/data/fingerprints.generated.json`,
+  `docs/catalog-rule-reviews.json`).
+- Sync `docs/evidence-sensitivity.md`, `docs/statistical-assurance.md`,
+  `docs/catalog-strategy.md`, `docs/catalog-maintenance.md`,
+  `docs/strategic-gap-audit.md`, `docs/roadmap.md`, and `ROADMAP.md` with the
+  Round 5 catalog counts, component-compiled Bayesian benchmark checkpoint, and
+  full nine-node/fusion audit findings.
+
+### Fixed
+
+- Narrow `beyond-identity`'s CNAME rule in
+  `src/recon_tool/data/fingerprints/security.yaml` from an unanchored regex
+  (`authenticator\.beyondidentity\.com`) to a domain-shaped label-suffix
+  pattern (`authenticator.beyondidentity.com`) so prefix and suffix lookalike
+  hosts no longer match.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.30.0] - 2026-12-14
 
 ### Added
