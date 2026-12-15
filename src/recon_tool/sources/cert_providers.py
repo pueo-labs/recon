@@ -185,13 +185,13 @@ _CT_TIMEOUT = 6.0
 
 
 # Process-wide cap on concurrent CT calls. Both crt.sh and
-# CertSpotter free-tier rate-limit aggressively (CertSpotter ~50
-# req/min per IP), and batch concurrency multiplied unbounded CT
-# pressure. The 5241-domain 2026-05-27 corpus run saw 99.9% of records
-# with crt.sh degraded because four-way batch concurrency burst far
-# past the per-IP budget. Capping CT calls process-wide keeps the
-# enumerator under free-tier limits regardless of how many domains
-# the caller is resolving in parallel.
+# CertSpotter enforce strict per-IP rate limits under load, and batch
+# concurrency multiplied unbounded CT pressure. The 5241-domain
+# 2026-05-27 corpus run saw 99.9% of records with crt.sh degraded
+# because four-way batch concurrency burst far past the per-IP budget.
+# Capping CT calls process-wide keeps the enumerator under conservative
+# local limits regardless of how many domains the caller is resolving
+# in parallel.
 #
 # Created lazily on first use because the running asyncio loop must
 # exist at construction time. ``_get_ct_semaphore`` returns a per-
@@ -760,10 +760,12 @@ class CertSpotterProvider:
     enough subdomains have been collected or when the API returns an
     empty page.
 
-    Rate limits: CertSpotter's free tier has weekly IP quotas. When the
-    API returns a 429 or an empty first page, we stop and return what
-    we have. The caller sees a smaller but non-zero result rather than
-    a failure.
+    Rate limits: CertSpotter enforces per-IP limits (unauthenticated use
+    has no published numeric allowance and is restricted to personal or
+    evaluation purposes). Recon applies its own conservative local daily
+    cap. When the API returns a 429 or an empty first page, we stop and
+    return what we have. The caller sees a smaller but non-zero result
+    rather than a failure.
     """
 
     _BASE_URL = "https://api.certspotter.com/v1/issuances"
@@ -775,6 +777,7 @@ class CertSpotterProvider:
     # Two pages still cover ~500 certs, which is enough for the subdomain-
     # discovery use case on all but the very largest cert portfolios.
     _MAX_PAGES = 2
+    last_query_complete: bool = False
 
     @property
     def name(self) -> str:
@@ -875,19 +878,14 @@ class CertSpotterProvider:
         all_raw_names: list[str] = []
         all_cert_entries: list[dict[str, str | int | list[str] | None]] = []
         after_cursor: str | None = None
-        # Mark when a 429 truncated this call so the caller
-        # can distinguish rate-limit-driven empty results from genuine
-        # empty-cert-history responses. The caller (dns.py) uses this
-        # signal to mark certspotter as degraded rather than silently
-        # treating it as a soft success.
         rate_limited = False
+        self.last_query_complete = False
 
-        # Adaptive rate limiter + breaker. Free-tier subdomain queries
-        # are 10/day, so the breaker is the real protection: once the
-        # daily quota hits, the provider 429s, the limiter slows down
-        # and eventually trips the breaker for a cooldown. Subsequent
-        # acquires fail fast (RateLimited) and the orchestrator falls
-        # through to cache.
+        # Adaptive rate limiter + breaker using Recon's conservative
+        # local anonymous cap (not a published provider allowance). Once
+        # the local daily cap hits or the provider 429s, the limiter
+        # slows down and trips the breaker; subsequent acquires fail
+        # fast (RateLimited) and the orchestrator falls through to cache.
         limiter = ct_rate_limiter_certspotter()
         try:
             await limiter.acquire()
@@ -929,6 +927,7 @@ class CertSpotterProvider:
                 if not isinstance(data, list) or not data:
                     # Empty page. We've reached the end of the issuance
                     # list (genuine empty success, not rate-limited).
+                    self.last_query_complete = isinstance(data, list)
                     break
 
                 # Accumulate this page's issuances (entry-count capped) via the
@@ -951,28 +950,25 @@ class CertSpotterProvider:
                     break
                 after_cursor = last_id
 
+        return self._finalize_query_result(domain, all_raw_names, all_cert_entries, rate_limited=rate_limited)
+
+    def _finalize_query_result(
+        self,
+        domain: str,
+        all_raw_names: list[str],
+        all_cert_entries: list[dict[str, str | int | list[str] | None]],
+        *,
+        rate_limited: bool,
+    ) -> tuple[list[str], CertSummary | None, InfrastructureClusterReport | None]:
         if not all_raw_names and not all_cert_entries:
-            # Rate-limit-driven empty result raises so the
-            # orchestrator marks the provider as degraded. Without
-            # this, dns.py treats the empty tuple as a soft success
-            # (continue, do not record degradation), and the panel
-            # claims "no certspotter data" rather than "certspotter
-            # was rate-limited."
             if rate_limited:
                 msg = f"CertSpotter rate-limited (HTTP 429) for {domain}"
                 raise httpx.HTTPError(msg)
             return [], None, None
-
         subdomains = filter_subdomains(all_raw_names, domain)
         now = datetime.now(UTC)
         cert_summary = build_cert_summary(all_cert_entries, now)
         cluster_report = build_infrastructure_clusters(list(all_cert_entries)) if all_cert_entries else None
         if rate_limited:
-            # Partial pages under 429 must not look like a complete CT view.
-            raise CertProviderPartialRateLimit(
-                subdomains,
-                cert_summary,
-                cluster_report,
-                self.name,
-            )
+            raise CertProviderPartialRateLimit(subdomains, cert_summary, cluster_report, self.name)
         return subdomains, cert_summary, cluster_report

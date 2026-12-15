@@ -38,6 +38,7 @@ from recon_tool.cache_values import (
     require_cache_policy,
     select_cache_file_stems,
 )
+from recon_tool.json_limits import is_json_object
 from recon_tool.models import CertSummary, InfrastructureClusterReport
 from recon_tool.sources.cert_issuer import normalize_cert_summary
 from recon_tool.validator import validate_domain
@@ -46,6 +47,7 @@ __all__ = [
     "CT_CACHE_TTL",
     "CTCacheEntry",
     "CTCacheInfo",
+    "CTCacheRecord",
     "ct_cache_clear",
     "ct_cache_clear_all",
     "ct_cache_dir",
@@ -53,17 +55,18 @@ __all__ = [
     "ct_cache_list",
     "ct_cache_put",
     "ct_cache_show",
+    "ct_cache_store",
 ]
 
 logger = logging.getLogger("recon")
 
 CT_CACHE_TTL: int = 2592000  # 30 days in seconds.
 # Bumped from 7 days in v1.9.25 alongside the CT pipeline resilience
-# work. Free-tier rate limits (crt.sh 5/min IP, CertSpotter 10/day
-# for subdomain queries) make full-corpus CT enumeration a multi-
-# session operation; a 30-day window keeps prior fetches usable
-# across the build-up runs without forcing re-fetch when nothing
-# meaningful about a domain's cert posture is likely to have changed.
+# work. Conservative per-IP pacing (crt.sh 5/min IP and Recon's local
+# anonymous CertSpotter daily cap) makes full-corpus CT enumeration a
+# multi-session operation; a 30-day window keeps prior fetches usable
+# across build-up runs without forcing re-fetch when nothing meaningful
+# about a domain's cert posture is likely to have changed.
 
 # A CT cache entry is small (up to ~100 subdomains plus a cert summary). The
 # descriptor loader rejects files above this bound before reading their body.
@@ -81,6 +84,7 @@ class CTCacheEntry:
     cached_at: str  # ISO timestamp
     age_days: int
     infrastructure_clusters: InfrastructureClusterReport | None = None
+    complete: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -157,6 +161,67 @@ def ct_cache_get(domain: str, ttl: int = CT_CACHE_TTL) -> CTCacheEntry | None:
         return None
 
 
+def _has_fresh_complete_entry(path: Path, expected_domain: str) -> bool:
+    """Return True if path already holds a fresh verified-complete entry for this policy."""
+    try:
+        data, _file_stat, age_seconds = read_cache_json(
+            path,
+            maximum_bytes=_MAX_CT_CACHE_FILE_BYTES,
+            maximum_age_seconds=CT_CACHE_TTL,
+        )
+        if not is_json_object(data):
+            return False
+        existing = _entry_from_dict(data, age_seconds, expected_domain)
+        return existing.complete is True
+    except (OSError, OverflowError, TypeError, ValueError, json.JSONDecodeError, RecursionError):
+        return False
+
+
+@dataclass(frozen=True)
+class CTCacheRecord:
+    """Payload written by ``ct_cache_store`` with explicit completeness tracking."""
+
+    domain: str
+    subdomains: list[str]
+    cert_summary: CertSummary | None
+    provider_used: str
+    infrastructure_clusters: InfrastructureClusterReport | None = None
+    complete: bool | None = None
+
+
+def ct_cache_store(record: CTCacheRecord) -> None:
+    """Write a CT cache record. Creates dir if needed. Logs on failure.
+
+    A partial result (``complete=False``) never overwrites a fresh verified-
+    complete entry for the same scope/policy, so a partial collection cannot
+    refresh the freshness clock or downgrade an already-complete cached view.
+    """
+    try:
+        normalized_domain = validate_domain(record.domain, apex=False)
+        d = resolve_cache_directory("ct-cache", create=True)
+        if d is None:
+            logger.debug("CT cache write rejected redirected cache directory")
+            return
+        path = _path_in(d, record.domain)
+        if record.complete is False and _has_fresh_complete_entry(path, normalized_domain):
+            logger.debug("CT cache preserving fresh complete entry for %s against partial write", record.domain)
+            return
+        data = _entry_to_dict(
+            CTCacheRecord(
+                domain=normalized_domain,
+                subdomains=record.subdomains,
+                cert_summary=record.cert_summary,
+                provider_used=record.provider_used,
+                infrastructure_clusters=record.infrastructure_clusters,
+                complete=record.complete,
+            )
+        )
+        write_cache_json(path, data)
+        logger.debug("CT cache written for %s (%d subdomains)", record.domain, len(record.subdomains))
+    except (OSError, TypeError, ValueError, json.JSONDecodeError):
+        logger.debug("CT cache write failed for %s", record.domain, exc_info=True)
+
+
 def ct_cache_put(
     domain: str,
     subdomains: list[str],
@@ -166,24 +231,15 @@ def ct_cache_put(
     infrastructure_clusters: InfrastructureClusterReport | None = None,
 ) -> None:
     """Write CT results to cache. Creates dir if needed. Logs on failure."""
-    try:
-        normalized_domain = validate_domain(domain, apex=False)
-        d = resolve_cache_directory("ct-cache", create=True)
-        if d is None:
-            logger.debug("CT cache write rejected redirected cache directory")
-            return
-        path = _path_in(d, domain)
-        data = _entry_to_dict(
-            normalized_domain,
-            subdomains,
-            cert_summary,
-            provider_used,
-            infrastructure_clusters,
+    ct_cache_store(
+        CTCacheRecord(
+            domain=domain,
+            subdomains=subdomains,
+            cert_summary=cert_summary,
+            provider_used=provider_used,
+            infrastructure_clusters=infrastructure_clusters,
         )
-        write_cache_json(path, data)
-        logger.debug("CT cache written for %s (%d subdomains)", domain, len(subdomains))
-    except (OSError, TypeError, ValueError, json.JSONDecodeError):
-        logger.debug("CT cache write failed for %s", domain, exc_info=True)
+    )
 
 
 def _ct_cache_clear_detailed(domain: str) -> CacheClearResult:
@@ -301,25 +357,21 @@ def ct_cache_list() -> list[CTCacheInfo]:
 # ── Serialization ─────────────────────────────────────────────────────
 
 
-def _entry_to_dict(
-    domain: str,
-    subdomains: list[str],
-    cert_summary: CertSummary | None,
-    provider_used: str,
-    infrastructure_clusters: InfrastructureClusterReport | None,
-) -> dict[str, Any]:
+def _entry_to_dict(record: CTCacheRecord) -> dict[str, Any]:
     from recon_tool.network_policy import current_policy
 
     d: dict[str, Any] = {
         "_cache_version": _CT_CACHE_VERSION,
         "_resolution_policy_id": current_policy().identity,
         "cached_at": datetime.now(UTC).isoformat(),
-        "domain": domain,
-        "provider_used": provider_used,
-        "subdomains": subdomains,
+        "domain": record.domain,
+        "provider_used": record.provider_used,
+        "subdomains": record.subdomains,
     }
-    d["cert_summary"] = cert_summary_to_cache_dict(cert_summary)
-    d["infrastructure_clusters"] = infrastructure_clusters_to_cache_dict(infrastructure_clusters)
+    if record.complete is not None:
+        d["complete"] = record.complete
+    d["cert_summary"] = cert_summary_to_cache_dict(record.cert_summary)
+    d["infrastructure_clusters"] = infrastructure_clusters_to_cache_dict(record.infrastructure_clusters)
     return d
 
 
@@ -331,6 +383,8 @@ def _entry_from_dict(data: dict[str, Any], age_seconds: float, expected_domain: 
     cached_at = data.get("cached_at", "unknown")
     if not isinstance(provider_used, str) or not isinstance(cached_at, str):
         raise ValueError("CT cache provider_used and cached_at must be strings")
+    raw_complete = data.get("complete")
+    complete = raw_complete if isinstance(raw_complete, bool) else None
     return CTCacheEntry(
         subdomains=cache_string_tuple(data.get("subdomains", []), "subdomains"),
         cert_summary=normalize_cert_summary(cert_summary_from_cache_dict(data)),
@@ -338,4 +392,5 @@ def _entry_from_dict(data: dict[str, Any], age_seconds: float, expected_domain: 
         cached_at=cached_at,
         age_days=int(age_seconds / 86400),
         infrastructure_clusters=infrastructure_clusters_from_cache_dict(data),
+        complete=complete,
     )

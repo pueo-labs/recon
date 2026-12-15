@@ -117,6 +117,9 @@ def _read_stdin_domains(stream: Any) -> list[str]:
         wrapper.detach()
 
 
+read_stdin_domains = _read_stdin_domains
+
+
 async def discover(
     domain: str,
     *,

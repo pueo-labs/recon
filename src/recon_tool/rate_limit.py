@@ -1,10 +1,15 @@
 """Adaptive rate limiter + circuit breaker for outbound HTTP.
 
 Used today by the CT providers (`crt.sh` and CertSpotter). Both
-providers publish per-IP rate limits, but the limits are opaque under
-load (crt.sh has tightened from 60/min to 5/min under abuse, and may
-tighten further; CertSpotter's free tier subdomain quota is 10/day
-but server behavior on overload is unspecified). A fixed token-bucket
+providers enforce per-IP rate limits that can tighten under load
+(crt.sh has tightened from 60/min to 5/min under abuse, and may
+tighten further; SSLMate's $0 Small plan lists 10 full-domain
+requests per hour plus burst/per-minute limits, while the
+unauthenticated CertSpotter API reference publishes no numeric
+anonymous allowance and restricts anonymous use to personal or
+evaluation purposes). Recon's default 10-request UTC daily cap on
+CertSpotter is Recon's conservative local anonymous policy, not a
+published provider allowance. A fixed token-bucket
 rate would be either too conservative (wasted budget on a healthy
 provider) or too aggressive (causes server-side 429 storms that the
 local pacer cannot prevent).
@@ -552,14 +557,19 @@ def ct_rate_limiter_crtsh() -> AdaptiveRateLimiter:
 def ct_rate_limiter_certspotter() -> AdaptiveRateLimiter:
     """CertSpotter adaptive limiter.
 
-    Starts at 30s/request with a persisted 10-request UTC daily quota
-    matching CertSpotter's published free-tier subdomain budget. Once
-    the daily counter reaches 10 successes for the current UTC date,
-    ``acquire()`` declines locally without sleeping or burning extra
-    429 probes until UTC midnight rollover. On unexpected server-side
-    429s before the local counter is exhausted (for example on a shared
-    egress IP), the multiplicative pacer and exponential circuit breaker
-    still protect the run.
+    Starts at 30s/request with a persisted 10-request UTC daily cap.
+    This 10-request daily ceiling is Recon's conservative local policy
+    for unauthenticated requests, not a published SSLMate allowance
+    (SSLMate's $0 Small plan lists 10 full-domain requests/hour with
+    burst and per-minute limits, while the unauthenticated API
+    reference publishes no numeric allowance and restricts anonymous
+    use to personal/evaluation purposes). Once the local daily counter
+    reaches 10 successes for the current UTC date, ``acquire()``
+    declines locally without sleeping or burning extra 429 probes until
+    UTC midnight rollover. On unexpected server-side 429s before the
+    local counter is exhausted (for example on a shared egress IP), the
+    multiplicative pacer and exponential circuit breaker still protect
+    the run.
     """
     return _get_limiter(
         "certspotter",

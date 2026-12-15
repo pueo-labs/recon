@@ -624,9 +624,31 @@ On a single domain with a warm cache:
 | CT graph construction and stability | shape-dependent; 25 ms to 440 ms in the checked-in synthetic fixtures |
 
 The CT provider step is the swing variable. Cold runs against a
-crt.sh backend under load can hit multi-second latencies; we have
-a CertSpotter fallback, but that provider rate-limits aggressively
-past ~20 queries/minute.
+crt.sh backend under load can hit multi-second latencies. CertSpotter serves as
+a fallback when crt.sh is unavailable, but SSLMate publishes no guaranteed free
+allowance for unauthenticated requests (restricted to personal or evaluation
+use; the paid Small plan allows 10 full-domain queries per hour with burst and
+per-minute limits).
+
+### Opt-in resumable CertSpotter fallback queue (`recon ct-queue`)
+
+Single-domain lookups remain stateless and never spin in hidden retries when
+rate limited. For operator-admitted batch inventories when crt.sh is
+unavailable, `recon ct-queue` provides an explicit, resumable local queue:
+
+- `recon ct-queue add domains.txt --queue <name>` admits domains from a file or
+  stdin (`-`) into owner-only local state (`~/.recon/ct-fallback/`).
+- `recon ct-queue run --queue <name>` settles fresh verified-complete CT cache
+  entries with zero wire traffic, enforces a cross-process shared request
+  budget (conservative anonymous defaults: 10 requests/day, 4 requests/hour,
+  30s minimum interval; lowerable via flags), honors HTTP 429 `Retry-After`
+  windows, persists pagination cursors across restarts, and never promotes
+  partial, truncated, or page-capped responses to complete.
+- `recon ct-queue status --queue <name>` and `recon ct-queue clear --queue <name>`
+  inspect or remove local queue state without network access.
+
+Local queue state is operational fallback scheduling, not an audit history or
+comparison store.
 
 ## If recon is slow for you
 

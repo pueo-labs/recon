@@ -666,7 +666,7 @@ async def _query_cert_providers(ctx: dns_base.DetectionCtx, domain: str) -> tupl
     failure: the first such provider name is remembered so the cache fallback
     can still attribute the panel correctly.
     """
-    from recon_tool.ct_cache import ct_cache_put
+    from recon_tool.ct_cache import CTCacheRecord, ct_cache_store
     from recon_tool.sources.cert_providers import CertProviderPartialRateLimit
 
     providers: list[CertIntelProvider] = [CrtshProvider(), CertSpotterProvider()]
@@ -696,12 +696,15 @@ async def _query_cert_providers(ctx: dns_base.DetectionCtx, domain: str) -> tupl
                 domain,
                 len(partial.subdomains),
             )
-            ct_cache_put(
-                domain,
-                partial.subdomains,
-                partial.cert_summary,
-                provider.name,
-                infrastructure_clusters=partial.infrastructure_clusters,
+            ct_cache_store(
+                CTCacheRecord(
+                    domain=domain,
+                    subdomains=partial.subdomains,
+                    cert_summary=partial.cert_summary,
+                    provider_used=provider.name,
+                    infrastructure_clusters=partial.infrastructure_clusters,
+                    complete=False,
+                )
             )
             return True, None, failures
         except Exception as exc:
@@ -733,12 +736,16 @@ async def _query_cert_providers(ctx: dns_base.DetectionCtx, domain: str) -> tupl
         ctx.ct_subdomain_count = len(subdomains)
         ctx.ct_attempt_outcome = "live_success"
         logger.debug("cert intel from %s for %s: %d subdomains", provider.name, domain, len(subdomains))
-        ct_cache_put(
-            domain,
-            subdomains,
-            cert_summary,
-            provider.name,
-            infrastructure_clusters=infrastructure_clusters,
+        provider_complete = True if provider.name == "crt.sh" else bool(getattr(provider, "last_query_complete", False))
+        ct_cache_store(
+            CTCacheRecord(
+                domain=domain,
+                subdomains=subdomains,
+                cert_summary=cert_summary,
+                provider_used=provider.name,
+                infrastructure_clusters=infrastructure_clusters,
+                complete=provider_complete,
+            )
         )
         return True, None, failures
 
