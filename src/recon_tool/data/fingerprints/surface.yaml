@@ -374,22 +374,25 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: transcend-cdn.com
-    reference: https://docs.transcend.io/docs/articles/consent-management/reference/custom-domain-alias
+    reference: https://docs.transcend.io/docs/consent-management/configuration/custom-domain-alias
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Custom subdomain CNAMEd to a Transcend asset / consent endpoint.
-      Suggests the org uses Transcend for data-privacy / consent
-      management (GDPR / CCPA) on a branded domain. Hosting-binding
-      signal only.
+      Subdomain CNAME target terminating in Transcend's documented
+      `transcend-cdn.com` consent-module CDN suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      active consent enforcement, compliance posture, or account
+      ownership.
   - type: cname_target
     pattern: sync-transcend-cdn.com
-    reference: https://docs.transcend.io/docs/articles/consent-management/reference/custom-domain-alias
+    reference: https://docs.transcend.io/docs/consent-management/configuration/custom-domain-alias
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Custom sync endpoint CNAMEd to Transcend's documented
-      sync-transcend-cdn.com alias for consent synchronization.
-      Same privacy / consent-management signal as the Transcend
-      module endpoint, scoped to client-side sync traffic.
+      Subdomain CNAME target terminating in Transcend's documented
+      `sync-transcend-cdn.com` consent-sync CDN alias. Observes DNS
+      routing on the queried related host only; does not establish
+      active sync traffic, compliance posture, or account ownership.
 
 - name: Auth0 (Okta)
   slug: auth0
@@ -855,11 +858,13 @@ fingerprints:
   - type: cname_target
     pattern: wixsite.com
     reference: https://support.wix.com/en/article/about-domains
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Subdomain CNAMEs into wixsite.com (Wix's hosted-site
-      endpoint). Indicates the domain serves a Wix-built site
-      under a branded subdomain.
+      Subdomain CNAME target terminating in Wix's documented
+      `wixsite.com` default site hostname suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      a published site, active traffic, or account ownership.
   - type: cname_target
     pattern: wixdns.net
     reference: https://support.wix.com/en/article/about-domains
@@ -1254,12 +1259,13 @@ fingerprints:
   - type: cname_target
     pattern: cname.uptime.com
     reference: https://support.uptime.com/hc/en-us/articles/360016256820-Setup-Instructions-for-your-Uptime-com-Status-Page
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Uptime.com hosted status-page custom-domain CNAME (points at
-      `cname.uptime.com`). Indicates the org publishes a public status
-      page through Uptime.com. Distinct from UptimeRobot; does not by
-      itself indicate the monitoring plan tier.
+      Subdomain CNAME target matching Uptime.com's documented
+      `cname.uptime.com` status-page target. Observes DNS routing
+      on the queried related host only; does not establish an active
+      public status page, monitoring plan tier, or account ownership.
 
 - name: ngrok
   slug: ngrok
@@ -1268,23 +1274,24 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: ngrok-cname.com
-    reference: https://ngrok.com/docs/universal-gateway/custom-domains
+    reference: https://ngrok.com/docs/gateway/domains/custom-domains
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAME terminating at an ngrok custom-domain edge
-      (`*.ngrok-cname.com`). Indicates the org fronts a service through
-      an ngrok ingress endpoint. Does not by itself reveal the upstream
-      service or whether the tunnel is currently active.
+      Subdomain CNAME target terminating in ngrok's documented
+      `ngrok-cname.com` custom-domain target suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      an active tunnel, upstream service, or account ownership.
   - type: cname_target
     pattern: ngrok.io
-    reference: https://ngrok.com/docs/errors/reference
-    verified: 2026-07-16
+    reference: https://ngrok.com/docs/gateway/domains/custom-domains
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAME terminating in ngrok's legacy or regional
-      `ngrok.io` endpoint namespace. Indicates routing through an ngrok
-      ingress endpoint. It does not reveal the upstream service or prove
-      that a tunnel is currently active.
+      Subdomain CNAME target terminating in ngrok's documented
+      `ngrok.io` endpoint suffix. Observes DNS routing on the
+      queried related host only; does not establish an active
+      tunnel, upstream service, or account ownership.
 
 - name: bl.ink
   slug: blink
@@ -1429,12 +1436,13 @@ fingerprints:
   - type: cname_target
     pattern: ext-sq.squarespace.com
     reference: https://support.squarespace.com/hc/en-us/articles/205812058-Creating-a-subdomain-for-your-Squarespace-site
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Squarespace-managed subdomain CNAME for manually adding a
-      subdomain to a Squarespace site. Indicates the branded
-      subdomain points to Squarespace-hosted site content, not a
-      specific plan tier or account relationship.
+      Subdomain CNAME target matching Squarespace's documented
+      `ext-sq.squarespace.com` custom-subdomain target. Observes DNS
+      routing on the queried related host only; does not establish a
+      published site, plan tier, or account ownership.
 
 - name: HubSpot
   slug: hubspot
@@ -1610,13 +1618,14 @@ fingerprints:
   - type: cname_target
     pattern: msappproxy.net
     reference: https://learn.microsoft.com/en-us/entra/identity/app-proxy/how-to-configure-custom-domain
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Subdomain CNAMEs into Microsoft Entra Application Proxy
-      (msappproxy.net), which publishes an on-premises web app for
-      remote access through Entra ID. Indicates the org exposes an
-      internal application via Entra, not that the app itself runs in
-      Azure. Does not name the specific on-premises application.
+      Subdomain CNAME target terminating in Microsoft Entra
+      Application Proxy's documented `msappproxy.net` default domain
+      suffix. Observes DNS routing on the queried related host only;
+      does not establish an active published application, on-premises
+      connector state, or account ownership.
 
 - name: Workato
   slug: workato
@@ -1625,22 +1634,24 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: apim.workato.com
-    reference: https://docs.workato.com/api-mgmt/custom-domain.html
+    reference: https://docs.workato.com/en/api-mgmt/custom-domain
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Subdomain CNAMEs into the Workato API platform
-      (apim.workato.com), the default host for Workato-managed API
-      endpoints. Suggests the org runs Workato for integration and
-      automation (iPaaS) and fronts its APIs on a branded domain.
+      Subdomain CNAME target matching Workato's documented
+      `apim.workato.com` API-platform host. Observes DNS routing on
+      the queried related host only; does not establish active API
+      traffic, integration recipes, or account ownership.
   - type: cname_target
     pattern: apim-custom.workato.com
-    reference: https://docs.workato.com/api-mgmt/custom-domain.html
+    reference: https://docs.workato.com/en/api-mgmt/custom-domain
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Subdomain CNAMEs into Workato API-platform custom-domain
-      hosting (apim-custom.workato.com). Same iPaaS attribution as
-      apim.workato.com, on a customer custom domain. Hosting-binding
-      signal only.
+      Subdomain CNAME target terminating in Workato's documented
+      `apim-custom.workato.com` custom-domain suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      active API traffic, integration recipes, or account ownership.
 
 - name: ByteArk
   slug: byteark
@@ -2594,13 +2605,13 @@ fingerprints:
   - type: cname_target
     pattern: crs.ultradns.net
     reference: https://dns.ultraproducts.support/hc/en-us/articles/4409648155547-Why-do-I-have-records-that-point-to-crs-ultradns-net-204-74-99-100-or-204-74-99-200
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAMEs into crs.ultradns.net, the UltraDNS
-      Web Forwarding endpoint for redirect records. Indicates
-      the subdomain is configured as an UltraDNS-managed web
-      forward, not that the destination site is hosted by
-      UltraDNS.
+      Subdomain CNAME target matching UltraDNS's documented
+      `crs.ultradns.net` web-forwarding host. Observes DNS routing
+      on the queried related host only; does not establish active
+      HTTP redirection, destination hosting, or account ownership.
 
 # ── Infrastructure tier ─────────────────────────────────────────────────
 
@@ -2635,12 +2646,13 @@ fingerprints:
   - type: cname_target
     pattern: rsc.cdn77.org
     reference: https://client.cdn77.com/support/knowledgebase/introduction-to-cdn/getting-started
-    verified: 2026-07-16
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Subdomain CNAME terminating at CDN77's documented resource endpoint
-      (`<resource-id>.rsc.cdn77.org`). Indicates delivery through CDN77's
-      edge. It does not identify the origin, cache policy, or traffic volume.
+      Subdomain CNAME target terminating in CDN77's documented
+      `rsc.cdn77.org` resource hostname suffix. Observes DNS routing
+      on the queried related host only; does not establish active CDN
+      delivery, origin architecture, cache policy, or account ownership.
 
 - name: AWS CloudFront
   slug: aws-cloudfront
@@ -3265,9 +3277,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: mintlify.builders
+    reference: https://www.mintlify.com/docs/customize/custom-domain
+    verified: '2026-12-14'
     tier: application
-    description: Mintlify developer documentation platform; custom docs domains CNAME to cname.mintlify.builders.
-    reference: https://mintlify.com/docs/settings/custom-domain
+    description: >-
+      Subdomain CNAME target terminating in Mintlify's documented
+      `mintlify.builders` custom-domain suffix (`cname.mintlify.builders`).
+      Observes DNS routing on the queried related host only; does not
+      establish active documentation hosting or account ownership.
 
 - name: Movable Ink
   slug: movable-ink
@@ -3517,9 +3534,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: cloudfunctions.net
+    reference: https://docs.cloud.google.com/run/docs/function-triggers
+    verified: '2026-12-14'
     tier: infrastructure
-    description: Google Cloud Functions HTTPS trigger endpoints; customer-mapped subdomains CNAME to ``<function>-<hash>-<region>.cloudfunctions.net``.
-    reference: https://cloud.google.com/functions/docs/calling/http
+    description: >-
+      Subdomain CNAME target terminating in Google Cloud Functions'
+      documented `cloudfunctions.net` HTTP endpoint suffix. Observes
+      DNS routing on the queried related host only; does not establish
+      active function invocations, runtime state, or account ownership.
 
 - name: Firebase Realtime Database
   slug: firebase-realtime
@@ -3530,9 +3552,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: firebaseio.com
-    tier: infrastructure
-    description: Firebase Realtime Database endpoint (the JSON database, distinct from Firestore); URLs look like ``<project>.firebaseio.com``.
     reference: https://firebase.google.com/docs/database/web/start
+    verified: '2026-12-14'
+    tier: infrastructure
+    description: >-
+      Subdomain CNAME target terminating in Firebase Realtime
+      Database's documented `firebaseio.com` hostname suffix. Observes
+      DNS routing on the queried related host only; does not establish
+      active database traffic, access rules, or account ownership.
 
 - name: Looker Studio
   slug: looker-studio
@@ -3595,9 +3622,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: amazoncognito.com
-    tier: infrastructure
-    description: Amazon Cognito hosted UI / user-pool domains; customer-managed domains land on ``auth.<region>.amazoncognito.com``.
     reference: https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-add-custom-domain.html
+    verified: '2026-12-14'
+    tier: infrastructure
+    description: >-
+      Subdomain CNAME target terminating in Amazon Cognito's
+      documented `amazoncognito.com` user-pool domain suffix. Observes
+      DNS routing on the queried related host only; does not establish
+      active sign-in flows, user-pool policy, or account ownership.
 
 - name: AWS WAF (custom domain)
   slug: aws-waf
@@ -3684,9 +3716,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: azure-api.net
+    reference: https://learn.microsoft.com/en-us/azure/api-management/configure-custom-domain
+    verified: '2026-12-14'
     tier: infrastructure
-    description: Azure API Management gateway endpoint; customer-managed API surfaces CNAME to ``<service>.azure-api.net``.
-    reference: https://learn.microsoft.com/azure/api-management/configure-custom-domain
+    description: >-
+      Subdomain CNAME target terminating in Azure API Management's
+      documented `azure-api.net` service hostname suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      active API traffic, gateway policy, or account ownership.
 
 - name: Azure App Service
   slug: azure-appservice
@@ -3767,9 +3804,14 @@ fingerprints:
       are in use.
   - type: cname_target
     pattern: appdomain.cloud
-    tier: infrastructure
-    description: IBM Cloud customer-facing endpoint covering Code Engine, Cloud Foundry, and Cloud Functions; apps CNAME to ``<app>.<region>.cf.appdomain.cloud`` or similar.
     reference: https://cloud.ibm.com/docs/codeengine?topic=codeengine-domain-mappings
+    verified: '2026-12-14'
+    tier: infrastructure
+    description: >-
+      Subdomain CNAME target terminating in IBM Cloud's documented
+      `appdomain.cloud` domain-mapping suffix. Observes DNS routing on
+      the queried related host only; does not establish active cloud
+      workloads, service type, or account ownership.
   - type: cname_target
     pattern: bluemix.net
     tier: infrastructure
@@ -3869,14 +3911,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: replit.app
+    reference: https://docs.replit.com/features/publishing/custom-domains
+    verified: '2026-12-14'
     tier: infrastructure
     description: >-
-      Replit hosted-deployment endpoint CNAME (deployments CNAME to
-      `<name>.replit.app`). Indicates the org runs at least one
-      Replit Deployment on a branded surface. Does not by itself
-      indicate the language or runtime; Replit hosts arbitrary user
-      workloads.
-    reference: https://docs.replit.com/cloud-services/deployments/custom-domains
+      Subdomain CNAME target terminating in Replit's documented
+      `replit.app` deployment hostname suffix. Observes DNS routing on
+      the queried related host only; does not establish an active
+      deployment, runtime language, or account ownership.
   - type: cname_target
     pattern: repl.co
     tier: infrastructure
@@ -4083,15 +4125,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: 2o7.net
+    reference: https://experienceleague.adobe.com/en/docs/analytics/implementation/vars/config-vars/trackingserversecure
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Legacy Omniture (now Adobe Analytics) tracking domain;
-      pre-2017 Adobe SiteCatalyst deployments use a numeric
-      partner-ID host such as ``122.2o7.net``. Indicates a
-      long-standing Adobe Analytics integration that has not
-      been migrated to ``omtrdc.net``. Persistence beyond
-      decommissioning is common; not a freshness signal.
-    reference: https://experienceleague.adobe.com/docs/analytics/implementation/vars/config-vars/trackingserver.html
+      Subdomain CNAME target terminating in Adobe Analytics'
+      documented legacy `2o7.net` tracking-server suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      active telemetry collection or current account status.
 
 - name: Adobe Experience Cloud
   slug: adobe-experience-cloud
@@ -4102,16 +4143,15 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: adobedc.net
+    reference: https://experienceleague.adobe.com/en/docs/experience-platform/collection/js/js-overview
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Adobe Experience Cloud data-collection endpoint, the
-      Experience Platform Edge Network successor to legacy
-      tracking domains. Indicates the org runs at least one
-      Adobe Experience Cloud product (Analytics, Target, Audience
-      Manager, Real-Time CDP). Does not identify which product
-      specifically; further evidence (Target mbox, AAM dpid) is
-      needed to narrow.
-    reference: https://experienceleague.adobe.com/docs/experience-platform/edge/fundamentals/domains.html
+      Subdomain CNAME target terminating in Adobe Experience Platform's
+      documented `adobedc.net` Edge Network suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      active data collection, specific Adobe products, or account
+      ownership.
 
 - name: SafeBase
   slug: safebase
@@ -4653,13 +4693,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: substack-custom-domains.com
-    reference: https://support.substack.com/hc/en-us/articles/360051222571
+    reference: https://support.substack.com/hc/en-us/articles/360051222571-How-do-I-set-up-my-custom-domain-on-Substack
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Custom domain CNAMEd to a Substack publication
-      (`*.substack-custom-domains.com`). Indicates the org publishes a
-      newsletter on Substack under a branded domain. Does not indicate
-      subscriber count or paid-tier status.
+      Subdomain CNAME target terminating in Substack's documented
+      `substack-custom-domains.com` target suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      an active publication, subscriber count, or paid-tier status.
 - name: Document360
   slug: document360
   category: Productivity & Collaboration
@@ -4707,11 +4748,13 @@ fingerprints:
   - type: cname_target
     pattern: cname.tally.so
     reference: https://tally.so/help/custom-domains
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Custom domain CNAMEd to a Tally form (`cname.tally.so`).
-      Indicates the org hosts forms/surveys on Tally under a branded
-      domain. Hosting-binding signal only.
+      Subdomain CNAME target matching Tally's documented
+      `cname.tally.so` custom-domain target. Observes DNS routing on
+      the queried related host only; does not establish active hosted
+      forms, traffic, or account ownership.
 - name: Oktopost
   slug: oktopost
   category: Marketing
@@ -5016,12 +5059,13 @@ fingerprints:
   - type: cname_target
     pattern: email-messaging.com
     reference: https://www.infobip.com/docs/email/get-started-with-email/set-up-your-domain
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Email tracking or messaging CNAME into Infobip
-      (`*.email-messaging.com`), including regional tracking hosts. Indicates
-      the org routes email tracking or CPaaS messaging surface through
-      Infobip. Hosting-binding signal only.
+      Subdomain CNAME target terminating in Infobip's documented
+      `email-messaging.com` email-tracking suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      active outbound email delivery or account ownership.
 - name: Ad Legend
   slug: adlegend
   category: Marketing

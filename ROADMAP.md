@@ -46,22 +46,26 @@ the model and graph defaults stay unchanged.
 
 The December 14 waves cover DMARC qualifiers, the [Zendesk and December 14
 verified catalog rounds](docs/catalog-maintenance.md#december-14-reference-rechecks)
-(881 entries, 1,147 detections, 345 dated / 30.1 percent), [offline artifact
+(881 entries, 1,147 detections, 370 dated / 32.3 percent), [offline artifact
 checks](docs/observation-capsules.md#compare), pure-Python prefix-indexed TXT
-matching, summary-mode render skipping, and scoped SSRF-safe HTTP connection
-pooling ([performance
+matching, summary-mode render skipping, scoped SSRF-safe HTTP connection
+pooling, immutable identity-keyed `CatalogViews` batch caching, and 10,000-domain
+synthetic batch tail characterization ([performance
 checkpoint](docs/performance.md#december-14-2026-python-3152-characterization-and-prefix-indexed-matcher-checkpoint)),
-and the [coupled identity-subgraph sensitivity audit](docs/evidence-sensitivity.md#coupled-identity-subgraph-under-parameter-and-shared-response-uncertainty).
+plus the [coupled identity-subgraph and cross-channel shared-derivation
+audits](docs/evidence-sensitivity.md#cross-channel-shared-derivations-and-modern-provider-propagation).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
-[v2.28.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.28.0)
+[v2.29.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.29.0)
 passed hosted CI and artifact verification. The public Scorecard service
 could not evaluate SAST on recent revisions (upstream `ossf/scorecard#5382`).
 Follow [#464](https://github.com/pueo-labs/recon/issues/464) without lowering
 the required score.
 
-1. Review the remaining December 16 catalog queue (`cdn77`, `classy`, `clerk`,
-   `ngrok`, `salesforce`) using the
-   [maintenance procedure](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts).
+1. Review the remaining December 16 catalog queue (`clerk`, `salesforce`) using
+   the
+   [maintenance procedure](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts)
+   (their static HTML docs did not render the literal targets during the
+   December 14 check; `cdn77`, `classy`, and `ngrok` are refreshed).
    Keep private inputs local and publish only supported patterns and fixtures.
 2. Run the [first-time reader exercise](docs/roadmap.md#measure-the-first-evidence-handoff)
    on synthetic cases. Its purpose is to measure whether a new reader can

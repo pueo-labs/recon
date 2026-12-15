@@ -238,10 +238,10 @@ fingerprints:
   - type: cname_target
     pattern: vanity.classy.org
     reference: https://prosupport.gofundme.com/hc/en-us/articles/37288768004891-Set-up-domain-masking-and-favicon
-    verified: 2026-07-16
+    verified: '2026-12-14'
     tier: application
     description: >-
-      Branded fundraising subdomain pointing to the documented
-      `vanity.classy.org` domain-masking target for GoFundMe Pro,
-      previously Classy. It indicates hosted campaign pages, not campaign
-      activity or fundraising volume.
+      Subdomain CNAME target matching GoFundMe Pro (previously Classy)'s
+      documented `vanity.classy.org` domain-masking target. Observes DNS
+      routing on the queried related host only; does not establish active
+      fundraising campaigns, donation volume, or account ownership.

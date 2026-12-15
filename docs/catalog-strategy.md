@@ -55,7 +55,7 @@ complete. Its [aggregate result](../validation/2026-08-14-catalog-drift-round.md
 reports complete measurement, no decline beyond the frozen review threshold,
 no catalog promotion, and the exact catalog-driven `subdomain_txt`
 measurement-surface change. After the December 14, 2026 reference checks,
-345 of 1,147 detections carry a `verified` date (30.1 percent).
+370 of 1,147 detections carry a `verified` date (32.3 percent).
 The date records a review of the public pattern. It says nothing about
 active use at any particular organization.
 That share is the dated floor, not a reason to stamp today's date on the
@@ -239,7 +239,7 @@ and the [documented CNAME round](../validation/2026-09-05-documented-cname-revie
 and 166 dated detections of 1,113 (14.9 percent) on 2026-09-08 after
 adding documented Tailscale, PostHog, and Resend rules
 ([review](../validation/2026-09-08-documented-fingerprint-review.md)).
-As of 2026-12-14, the catalog holds 345 dated detections of 1,147 (30.1 percent)
+As of 2026-12-14, the catalog holds 370 dated detections of 1,147 (32.3 percent)
 across 881 entries and 703 unique slugs after the October through December
 first-party documentation passes and December 14 verified catalog rounds.
 An explicit `--effective-catalog` audit includes local additions and is not a

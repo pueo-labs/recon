@@ -485,11 +485,12 @@ fingerprints:
   - type: spf
     pattern: autospf.com
     reference: https://autospf.com/
+    verified: '2026-12-14'
     description: >-
-      SPF include matching AutoSPF, a flattening and lookup-count
-      management service. Indicates the domain uses an external
-      SPF management product, common in enterprise mail setups
-      with many authorized senders.
+      SPF include matching AutoSPF's documented `autospf.com` include
+      suffix (e.g. `include:_spf.autospf.com`). Observes the published
+      SPF include only; does not establish active SPF flattening,
+      outbound mail flow, or account ownership.
 - name: OnDMARC (Red Sift)
   slug: ondmarc
   category: Email & Communication

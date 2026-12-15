@@ -741,12 +741,13 @@ fingerprints:
       host were not added.
   - type: txt
     pattern: ^wpe-verification=
-    reference: https://wpengine.com/support/add-domain/
+    reference: https://wpengine.com/support/add-domain-in-user-portal/
+    verified: '2026-12-14'
     description: >-
-      WP Engine domain-verification TXT. Indicates the
-      domain is verified for use on a WP Engine
-      installation, typically a precondition for SSL
-      provisioning on the managed-WordPress site.
+      Apex TXT record carrying WP Engine's documented
+      `wpe-verification=` domain-verification prefix. Observes the
+      published TXT marker only; does not establish completed
+      verification, active WordPress hosting, or account ownership.
 - name: Pantheon
   slug: pantheon
   category: Infrastructure

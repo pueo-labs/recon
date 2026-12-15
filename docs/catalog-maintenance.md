@@ -297,6 +297,24 @@ observations, every semantic disposition was recorded in
 case-folded, lookalike, multi-hop tier, and degraded-source tests live in
 [the Wave 3 catalog tests](../tests/test_wave3_catalog_round.py).
 
+A fourth December 14 first-party documentation pass live-verified 28 rules
+across 24 slugs and five catalog files (`surface.yaml`, `verticals.yaml`,
+`infrastructure.yaml`, `verifications.yaml`, and `email.yaml`): three December
+16 due-queue refreshes (`cdn77`, `classy`, and `ngrok` `ngrok.io`) plus 25
+newly dated legacy CNAME, TXT, and SPF rules (`transcend`, `wix`, `uptimecom`,
+`ngrok` `ngrok-cname.com`, `squarespace`, `entra-app-proxy`, `workato`,
+`ultradns`, `mintlify`, `gcp-cloud-functions`, `firebase-realtime`,
+`aws-cognito`, `azure-api-management`, `ibm-cloud`, `replit`,
+`adobe-analytics-legacy`, `adobe-experience-cloud`, `substack`, `tally`,
+`infobip`, `wpengine`, `virtru`, and `autospf`), lifting verified-date coverage
+to 370 of 1,147 detections (32.3 percent). `clerk`
+(`worker.clerkprod-cloudflare.net`) and `salesforce` (`siteforce.com`) remain
+in the December 16 review queue because their static public documentation pages
+did not render those literal targets during the check. Exact semantic review
+dispositions live in [catalog-rule-reviews.json](catalog-rule-reviews.json), and
+synthetic positive, lookalike, case-folding, and degraded-source tests live in
+[the Wave 4 catalog tests](../tests/test_wave4_catalog_round.py).
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) records each

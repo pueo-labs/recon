@@ -252,7 +252,7 @@ class TestCoverageGate:
             "zoom": "https://developers.zoom.us/docs/build-flow/verify-domains/",
             "formstack": "https://help.formstack.com/hc/en-us/articles/44591944597395-How-to-Claim-Your-Domain",
             "coda": "https://help.coda.io/hc/en-us/articles/39555872211341-Add-and-verify-owned-domains",
-            "virtru": "https://support.virtru.com/hc/en-us/articles/360011815534-Prerequisites-to-Virtru-Gateway-Setup",
+            "virtru": "https://support.virtru.com/hc/en-us/articles/360011815534-Prerequisites-to-Virtru-Email-Gateway-Setup",
         }
 
         for slug, reference in expected_refs.items():

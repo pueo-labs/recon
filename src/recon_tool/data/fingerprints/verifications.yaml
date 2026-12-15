@@ -1107,12 +1107,13 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^virtru-site-verify=
-    reference: https://support.virtru.com/hc/en-us/articles/360011815534-Prerequisites-to-Virtru-Gateway-Setup
+    reference: https://support.virtru.com/hc/en-us/articles/360011815534-Prerequisites-to-Virtru-Email-Gateway-Setup
+    verified: '2026-12-14'
     description: >-
-      Virtru (email / file encryption) domain-verification TXT
-      (`virtru-site-verify=`). Indicates the domain has a Virtru
-      ownership-check record for gateway setup. Account-binding signal
-      only; it does not prove encrypted mail is actively flowing.
+      Virtru domain-verification TXT carrying the documented
+      `virtru-site-verify=` gateway-setup prefix at the apex. Observes the
+      published TXT marker only; does not establish active gateway traffic,
+      encrypted mail flow, or account ownership.
 - name: Botify
   slug: botify
   category: Business Apps
