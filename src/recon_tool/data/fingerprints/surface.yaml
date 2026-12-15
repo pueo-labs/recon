@@ -5738,3 +5738,107 @@ fingerprints:
       service hostname suffix. Observes DNS routing on the queried related
       host only; does not establish active deployments, completed domain
       verification, or account ownership.
+
+- name: GitLab
+  slug: gitlab
+  category: DevTools & Infrastructure
+  confidence: high
+  detections:
+  - type: cname_target
+    pattern: gitlab.io
+    tier: infrastructure
+    reference: https://docs.gitlab.com/user/project/pages/custom_domains_ssl_tls_certification/
+    verified: '2026-12-15'
+    description: >-
+      Subdomain CNAME target terminating in GitLab Pages' documented
+      `gitlab.io` default hosting suffix. Observes DNS routing on the queried
+      related host only; does not establish active site serving, repository
+      hosting, or account ownership.
+
+- name: Cloudflare Workers
+  slug: cloudflare-workers
+  category: Cloud
+  confidence: high
+  product_family: Cloudflare Workers
+  parent_vendor: Cloudflare
+  detections:
+  - type: cname_target
+    pattern: workers.dev
+    tier: infrastructure
+    reference: https://developers.cloudflare.com/workers/configuration/routing/workers-dev/
+    verified: '2026-12-15'
+    description: >-
+      Subdomain CNAME target terminating in Cloudflare Workers' documented
+      `workers.dev` default route suffix. Observes DNS routing on the queried
+      related host only; does not establish active worker execution, plan tier,
+      or account ownership.
+
+- name: Cloudflare R2
+  slug: cloudflare-r2
+  category: Cloud
+  confidence: high
+  product_family: Cloudflare R2
+  parent_vendor: Cloudflare
+  detections:
+  - type: cname_target
+    pattern: r2.dev
+    tier: infrastructure
+    reference: https://developers.cloudflare.com/r2/buckets/public-buckets/
+    verified: '2026-12-15'
+    description: >-
+      Subdomain CNAME target terminating in Cloudflare R2's documented
+      `r2.dev` public bucket subdomain suffix. Observes DNS routing on the
+      queried related host only; does not establish public bucket contents,
+      active traffic, or account ownership.
+
+- name: DigitalOcean App Platform
+  slug: digitalocean-app
+  category: Cloud
+  confidence: high
+  product_family: DigitalOcean App Platform
+  parent_vendor: DigitalOcean
+  detections:
+  - type: cname_target
+    pattern: ondigitalocean.app
+    tier: infrastructure
+    reference: https://docs.digitalocean.com/products/app-platform/how-to/manage-domains/
+    verified: '2026-12-15'
+    description: >-
+      Subdomain CNAME target terminating in DigitalOcean App Platform's
+      documented `ondigitalocean.app` default domain suffix. Observes DNS
+      routing on the queried related host only; does not establish active
+      deployments, traffic, or account ownership.
+
+- name: Bitbucket Pages
+  slug: bitbucket-pages
+  category: Cloud
+  confidence: high
+  parent_vendor: Atlassian
+  detections:
+  - type: cname_target
+    pattern: bitbucket.io
+    tier: infrastructure
+    reference: https://support.atlassian.com/bitbucket-cloud/docs/publishing-a-website-on-bitbucket-cloud/
+    verified: '2026-12-15'
+    description: >-
+      Subdomain CNAME target terminating in Bitbucket Cloud's documented
+      `bitbucket.io` static website suffix. Observes DNS routing on the
+      queried related host only; does not establish active site serving,
+      repository usage, or account ownership.
+
+- name: Neon
+  slug: neon
+  category: Cloud
+  confidence: high
+  parent_vendor: Neon
+  detections:
+  - type: cname_target
+    pattern: aws.neon.tech
+    tier: infrastructure
+    reference: https://neon.com/docs/connect/connect-from-any-app
+    verified: '2026-12-15'
+    description: >-
+      Subdomain CNAME target terminating in Neon's documented `aws.neon.tech`
+      database endpoint hostname suffix. Observes DNS routing on the queried
+      related host only; does not establish active database workloads, plan
+      tier, or account ownership.

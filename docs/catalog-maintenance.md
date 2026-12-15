@@ -340,6 +340,24 @@ synthetic positive, case-folding, lookalike, wildcard-echo, multi-hop tier, and
 degraded-source tests live in
 [the Wave 5 catalog tests](../tests/test_wave5_catalog_round.py).
 
+A sixth first-party documentation and regex-hardening pass on 2026-12-15 closed
+five CNAME lookalike-spoofing regex defects in `infrastructure.yaml` (`aws-elb`
+`.elb.` narrowed to anchored regional AWS ELB/NLB `\.elb\.[a-z0-9-]+\.amazonaws\.com(?:\.cn)?\.?$`,
+`aws-s3` `.s3-website-` and `.s3-website.` narrowed to anchored AWS S3 regional
+website endpoint regexes, `fastly` `fastly\.net$|fastlylb\.net$` bounded with
+`(?:^|\.)` on DNS label boundaries, and `splunk` `signalfx\.com$` switched to
+domain-shaped `signalfx.com`), live-verified and hedged `gcp-app` (`appspot.com`
+and `run.app`), and added six live-verified modern cloud and hosting targets in
+`surface.yaml`: `gitlab` (`gitlab.io`, adding a second detection type to an
+existing slug) plus five new slugs (`cloudflare-workers` `workers.dev`,
+`cloudflare-r2` `r2.dev`, `digitalocean-app` `ondigitalocean.app`,
+`bitbucket-pages` `bitbucket.io`, and `neon` `aws.neon.tech`). Verified-date
+coverage rose to 409 of 1,162 detections (35.2 percent) across 890 entries and
+711 unique slugs. Semantic review dispositions are recorded in
+[catalog-rule-reviews.json](catalog-rule-reviews.json), and positive,
+lookalike-rejection, case-folding, and degraded-source tests live in
+[the Wave 6 catalog tests](../tests/test_wave6_catalog_round.py).
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) records each

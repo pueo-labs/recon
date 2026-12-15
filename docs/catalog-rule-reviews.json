@@ -3668,6 +3668,258 @@
       "reviewed_on": "2026-12-15",
       "source_checked_on": "2026-12-15",
       "reason": "First-party WP Engine documentation checked 2026-12-15: https://wpengine.com/support/advanced-network/ prints wp.wpenginepowered.com. Updated canonical URL, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-elb",
+        "detection_type": "cname",
+        "pattern": ".elb."
+      },
+      "before": "ba8ad3b37ea9df9f6ef26787c4b28a5eb2085419697efc8ba2b7d4c13d7b4565",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "Retired unescaped regex .elb. which treated dots as wildcards and matched unrelated hostnames such as melbourne.example.invalid and telba.evil.invalid. Replaced with anchored regional AWS ELB/NLB suffix regex."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-elb",
+        "detection_type": "cname",
+        "pattern": "\\.elb\\.[a-z0-9-]+\\.amazonaws\\.com(?:\\.cn)?\\.?$"
+      },
+      "before": null,
+      "after": "710ad1f8016dae3f09bed8be505871fb521ee41d25938bbbedd7490cb6285f25",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party AWS ELB documentation checked 2026-12-15: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html prints name-id.elb.region.amazonaws.com. Narrowed .elb. to anchored regional AWS ELB hostname pattern hedged to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-s3",
+        "detection_type": "cname",
+        "pattern": ".s3-website-"
+      },
+      "before": "3fb3acd1906b3d826a88e0b758ff4c012f941a46948a512b081761307a001af1",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "Retired unescaped unanchored regex .s3-website- which matched non-AWS lookalikes such as xs3-website-y.evil.invalid. Replaced with anchored AWS S3 regional website endpoint regex."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-s3",
+        "detection_type": "cname",
+        "pattern": ".s3-website."
+      },
+      "before": "d658548cb0010ff145be8f3829553d5e5d7c41212cd3cc6fb92eea9a1d518d9e",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "Retired unescaped unanchored regex .s3-website. which matched non-AWS lookalikes such as xs3-website.evil.invalid. Replaced with anchored AWS S3 regional dot-format website endpoint regex."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-s3",
+        "detection_type": "cname",
+        "pattern": "\\.s3-website-[a-z0-9-]+\\.amazonaws\\.com(?:\\.cn)?\\.?$"
+      },
+      "before": null,
+      "after": "a419edb16721fb012af43b5930530bfb550ca39fb1f099208aba6b6550334209",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party AWS S3 WebsiteEndpoints documentation checked 2026-12-15: https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteEndpoints.html prints bucket.s3-website-region.amazonaws.com. Replaced broad .s3-website- with anchored AWS regex hedged to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-s3",
+        "detection_type": "cname",
+        "pattern": "\\.s3-website\\.[a-z0-9-]+\\.amazonaws\\.com(?:\\.cn)?\\.?$"
+      },
+      "before": null,
+      "after": "0838ede39b31e0bdc279aeece8ceaf6f6cb00075fa52e00445626d01da00d75e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party AWS S3 WebsiteEndpoints documentation checked 2026-12-15: https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteEndpoints.html prints bucket.s3-website.region.amazonaws.com. Replaced broad .s3-website. with anchored AWS regex hedged to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "fastly",
+        "detection_type": "cname",
+        "pattern": "fastly\\.net$|fastlylb\\.net$"
+      },
+      "before": "5d37fd10dbae9428375c41f1de54a5b8f04285a1ce9db0f1cc6fea7039ad233d",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "Retired prefix-unbounded regex fastly\\.net$|fastlylb\\.net$ which matched lookalike domains notfastly.net and notfastlylb.net. Replaced with DNS-label-bounded alternation."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "fastly",
+        "detection_type": "cname",
+        "pattern": "(?:^|\\.)(?:fastly|fastlylb)\\.net\\.?$"
+      },
+      "before": null,
+      "after": "dbd4e6f8419e449301704728b63ed6ae99554fe532a6cd806534ce9049c00fbb",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Fastly CNAME documentation checked 2026-12-15: https://www.fastly.com/documentation/guides/getting-started/domains/working-with-domains/working-with-cname-records-and-your-dns-provider/. Bounded alternation to DNS label boundaries so prefix lookalikes no longer match."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "gcp-app",
+        "detection_type": "cname",
+        "pattern": "appspot.com"
+      },
+      "before": "09033846c14e02a9dedb916c9d94d04beb54ea2ebcd85e19cdd3d47425460cf3",
+      "after": "87c41541ab59c197d7f1d878885b50e34f9a4eda3ac92a0589ce630c1674a149",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Google Cloud App Engine documentation checked 2026-12-15: https://docs.cloud.google.com/appengine/docs/standard/how-requests-are-routed prints PROJECT_ID.REGION_ID.r.appspot.com. Updated canonical URL, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "gcp-app",
+        "detection_type": "cname",
+        "pattern": "run.app"
+      },
+      "before": "5d0e89aa3ba1921c7faa99468e4c656d17ed6ff2ed4679f4d6beea17c9fc8d24",
+      "after": "d93b2af82fd7ed8de03f585ab25abd8f877317ea4116be73e45bd3e9009935c6",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Google Cloud Run documentation checked 2026-12-15: https://docs.cloud.google.com/run/docs/mapping-custom-domains prints generated URL ending in run.app. Updated canonical URL, dated rule, and hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "splunk",
+        "detection_type": "cname",
+        "pattern": "signalfx\\.com$"
+      },
+      "before": "7399ab5f146b98386ced0fd66a44b35084fd517bdec7c81acf469aaf7f735751",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "Retired prefix-unbounded regex signalfx\\.com$ which matched lookalike notsignalfx.com. Replaced with domain-shaped DNS-label suffix pattern signalfx.com."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "splunk",
+        "detection_type": "cname",
+        "pattern": "signalfx.com"
+      },
+      "before": null,
+      "after": "4d78fd4971bacbc778e71ee89040b15bacbaf1a4df4b0eb9ed020a5b1e380c71",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Splunk OpenTelemetry repository documentation checked 2026-12-15: https://github.com/signalfx/splunk-otel-collector/blob/main/README.md documents legacy dl.signalfx.com endpoints. Narrowed to DNS-label suffix signalfx.com, dated rule, and hedged description."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "bitbucket-pages",
+        "detection_type": "cname_target",
+        "pattern": "bitbucket.io"
+      },
+      "before": null,
+      "after": "5d3e9e505d0e6d92c99c60603d49e8c25ace7ec4af5bbd4e2bf743e84a40e98f",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Atlassian Bitbucket Cloud documentation checked 2026-12-15: https://support.atlassian.com/bitbucket-cloud/docs/publishing-a-website-on-bitbucket-cloud/ documents static website hosting at *.bitbucket.io. Added scoped cname_target rule hedged to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "cloudflare-r2",
+        "detection_type": "cname_target",
+        "pattern": "r2.dev"
+      },
+      "before": null,
+      "after": "670ff982ad5286d36c51a8b728e0b7515e201fa3f50d9e8bf7595461521c2e6d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Cloudflare R2 documentation checked 2026-12-15: https://developers.cloudflare.com/r2/buckets/public-buckets/ documents public R2 buckets via r2.dev subdomains. Added scoped cname_target rule hedged to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "cloudflare-workers",
+        "detection_type": "cname_target",
+        "pattern": "workers.dev"
+      },
+      "before": null,
+      "after": "479fc7e99c5012035121bfdf1af542c0c8975437f117202b9c4c2f0af8cedb8f",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Cloudflare Workers documentation checked 2026-12-15: https://developers.cloudflare.com/workers/configuration/routing/workers-dev/ documents default workers.dev routes. Added scoped cname_target rule hedged to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "digitalocean-app",
+        "detection_type": "cname_target",
+        "pattern": "ondigitalocean.app"
+      },
+      "before": null,
+      "after": "cc9d72e7687baffdb17f694e85c92cf2ece1488ad9f5d8755e18d0cc7918720a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party DigitalOcean App Platform documentation checked 2026-12-15: https://docs.digitalocean.com/products/app-platform/how-to/manage-domains/ documents starter domains on ondigitalocean.app. Added scoped cname_target rule hedged to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "gitlab",
+        "detection_type": "cname_target",
+        "pattern": "gitlab.io"
+      },
+      "before": null,
+      "after": "0ba8131c4a865a76ffef9c8d31a1f7f54426185f94335d2ea829733b749f7c57",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party GitLab Pages documentation checked 2026-12-15: https://docs.gitlab.com/user/project/pages/custom_domains_ssl_tls_certification/ documents default Pages domain *.gitlab.io. Added scoped cname_target rule adding a multi-path detection type to existing slug gitlab."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "neon",
+        "detection_type": "cname_target",
+        "pattern": "aws.neon.tech"
+      },
+      "before": null,
+      "after": "5f5c7bc6dd23d54addf503f58d60368a6cbe8d6b5ce3ba14a5ad464a05003526",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Neon documentation checked 2026-12-15: https://neon.com/docs/connect/connect-from-any-app prints ep-cool-darkness-a1b2c3d4-pooler.us-east-2.aws.neon.tech. Added scoped cname_target rule hedged to DNS routing only."
     }
   ]
 }
