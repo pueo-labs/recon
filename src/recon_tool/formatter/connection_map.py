@@ -7,15 +7,16 @@ machine face: no match in a lane is unresolved, not proof a product is unused.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from typing import Any
 
+from recon_tool.catalog_views import first_sentence, get_catalog_views
 from recon_tool.fingerprints import load_fingerprints
 from recon_tool.formatter.classify import (
     SERVICE_CATEGORIES_ORDER,
     categorize_services,
     service_label_parts,
 )
-from recon_tool.formatter.classify_tables import SLUG_DISPLAY_OVERRIDES
 from recon_tool.models import SurfaceAttribution, TenantInfo
 
 __all__ = [
@@ -23,6 +24,7 @@ __all__ = [
     "OTHER_HOST_CLASS",
     "build_connection_map",
     "entry_role",
+    "first_sentence",
     "host_class_prefix",
     "lane_id",
     "name_to_slug",
@@ -89,17 +91,6 @@ def lane_id(label: str) -> str:
     return "-".join(parts)
 
 
-def first_sentence(text: str) -> str:
-    """Return the first sentence of a catalog description, or empty."""
-    cleaned = " ".join(text.split())
-    if not cleaned:
-        return ""
-    for index, char in enumerate(cleaned):
-        if char == "." and (index + 1 == len(cleaned) or cleaned[index + 1] == " "):
-            return cleaned[: index + 1]
-    return cleaned
-
-
 def summaries_by_slug() -> dict[str, list[tuple[str, str]]]:
     """Catalog glosses keyed by slug: ``[(detection_type, first_sentence), ...]``.
 
@@ -107,28 +98,27 @@ def summaries_by_slug() -> dict[str, list[tuple[str, str]]]:
     description so an MX Microsoft 365 row does not inherit a niche CNAME
     gloss from a later file.
     """
-    out: dict[str, list[tuple[str, str]]] = {}
-    for fingerprint in load_fingerprints():
-        rows = out.setdefault(fingerprint.slug, [])
-        seen = {item[0] for item in rows}
-        for detection in fingerprint.detections:
-            sentence = first_sentence(detection.description)
-            if not sentence or detection.type in seen:
-                continue
-            rows.append((detection.type, sentence))
-            seen.add(detection.type)
-    return out
+    views = get_catalog_views(load_fingerprints())
+    return {slug: list(rows) for slug, rows in views.summaries_by_slug.items()}
 
 
-def summary_for_role(slug: str | None, role: str, catalog: dict[str, list[tuple[str, str]]]) -> str:
+def summary_for_role(
+    slug: str | None,
+    role: str,
+    catalog: Mapping[str, Sequence[tuple[str, str]]],
+    *,
+    by_type_catalog: Mapping[str, Mapping[str, str]] | None = None,
+) -> str:
     """Pick the gloss whose detection type matches the evidence role."""
     if not slug:
         return ""
-    rows = catalog.get(slug, [])
+    rows = catalog.get(slug, ())
     if not rows:
         return ""
     preferred = _ROLE_DETECTION_TYPES.get(role, ("txt", "mx"))
-    by_type = dict(rows)
+    by_type: Mapping[str, str] = (
+        by_type_catalog[slug] if by_type_catalog is not None and slug in by_type_catalog else dict(rows)
+    )
     for detection_type in preferred:
         sentence = by_type.get(detection_type)
         if sentence:
@@ -138,10 +128,7 @@ def summary_for_role(slug: str | None, role: str, catalog: dict[str, list[tuple[
 
 def name_to_slug() -> dict[str, str]:
     """Fingerprint display name and display-override name -> slug."""
-    mapping = {fingerprint.name: fingerprint.slug for fingerprint in load_fingerprints()}
-    for slug, name in SLUG_DISPLAY_OVERRIDES.items():
-        mapping.setdefault(name, slug)
-    return mapping
+    return dict(get_catalog_views(load_fingerprints()).display_name_to_slug)
 
 
 def entry_role(label: str) -> tuple[str, str]:
@@ -154,9 +141,11 @@ def entry_role(label: str) -> tuple[str, str]:
     return name, OBSERVED_CONTROL_ROLE
 
 
-def slug_for_name(name: str, lookup: dict[str, str] | None = None) -> str | None:
+def slug_for_name(name: str, lookup: Mapping[str, str] | None = None) -> str | None:
     """Resolve a display name to a catalog slug, including module prefixes."""
-    mapping = name_to_slug() if lookup is None else lookup
+    mapping: Mapping[str, str] = (
+        get_catalog_views(load_fingerprints()).display_name_to_slug if lookup is None else lookup
+    )
     if name in mapping:
         return mapping[name]
     for prefix in ("Google Workspace: ", "Microsoft 365: "):
@@ -178,8 +167,9 @@ def hosts_by_slug(attributions: tuple[SurfaceAttribution, ...]) -> dict[str, lis
 def _lane_entries(
     labels: list[str],
     *,
-    lookup: dict[str, str],
-    summaries: dict[str, list[tuple[str, str]]],
+    lookup: Mapping[str, str],
+    summaries: Mapping[str, Sequence[tuple[str, str]]],
+    by_type_catalog: Mapping[str, Mapping[str, str]] | None = None,
     hosts: dict[str, list[str]],
 ) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
@@ -192,7 +182,7 @@ def _lane_entries(
             "role": role,
             "hosts": list(hosts.get(slug, [])) if slug else [],
         }
-        summary = summary_for_role(slug, role, summaries)
+        summary = summary_for_role(slug, role, summaries, by_type_catalog=by_type_catalog)
         if summary:
             entry["summary"] = summary
         entries.append(entry)
@@ -251,19 +241,19 @@ def explicit_absences(info: TenantInfo) -> dict[str, str | None]:
     }
 
 
-def build_connection_map(info: TenantInfo) -> dict[str, Any]:
+def build_connection_map(info: TenantInfo, *, _observable: bool = False) -> dict[str, Any]:
     """Group every observed vendor and related-host class into lanes.
 
     Always returns every display lane in ``SERVICE_CATEGORIES_ORDER``, including
     empty ``entries`` lists. Role-unavailable matches stay. Does not invent
     product absences (no Slack, no Teams) inside a populated lane.
     """
-    from recon_tool.collection_view import collection_observable_info
+    if not _observable:
+        from recon_tool.collection_view import collection_observable_info
 
-    info = collection_observable_info(info)
-    categorized = categorize_services(info)
-    lookup = name_to_slug()
-    summaries = summaries_by_slug()
+        info = collection_observable_info(info)
+    categorized = categorize_services(info, _observable=True)
+    views = get_catalog_views(load_fingerprints())
     hosts = hosts_by_slug(info.surface_attributions)
     lanes = [
         {
@@ -271,8 +261,9 @@ def build_connection_map(info: TenantInfo) -> dict[str, Any]:
             "label": label,
             "entries": _lane_entries(
                 categorized.get(label, []),
-                lookup=lookup,
-                summaries=summaries,
+                lookup=views.display_name_to_slug,
+                summaries=views.summaries_by_slug,
+                by_type_catalog=views.summary_by_slug_and_type,
                 hosts=hosts,
             ),
         }

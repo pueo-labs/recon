@@ -29,6 +29,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from itertools import combinations
 
+from recon_tool.catalog_views import get_catalog_views
 from recon_tool.fingerprints import load_fingerprints
 from recon_tool.models import TenantInfo
 
@@ -126,10 +127,10 @@ def _bucket_hyperedges(
     return out
 
 
-def _slug_to_parent_vendor() -> dict[str, str]:
+def _slug_to_parent_vendor() -> Mapping[str, str]:
     """Return ``{slug: parent_vendor}`` for fingerprints with the
     metadata populated."""
-    return {fp.slug: fp.parent_vendor for fp in load_fingerprints() if fp.parent_vendor is not None}
+    return get_catalog_views(load_fingerprints()).slug_to_parent_vendor
 
 
 def _top_issuer_hyperedges(

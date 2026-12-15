@@ -222,6 +222,44 @@ OS CA trust-store `SSLContext` creation before any network keepalive reuse.
 Live warm-batch throughput remains to be measured separately under the live
 characterization protocol.
 
+### Batch-scale tail characterization and cached catalog views (v2.30.0)
+
+Profiling `build_ecosystem_report()`, `attach_batch_correlations()`, and
+`build_batch_summary_document()` across 100, 1,000, and 10,000 synthetic
+domains uncovered an unexpected per-domain serialization bottleneck:
+`format_tenant_dict()` rebuilt full-catalog projections (`summaries_by_slug()`
+running `first_sentence()` across all 1,147 detections, `name_to_slug()`,
+`slug_to_relationship_metadata()`, `slug_to_name`, and `slug_to_provider_group`)
+and invoked `collection_observable_info()` five times on every domain. At 1,000
+sparse synthetic domains, `build_batch_summary_document()` took 7,034.2 ms
+(~70 seconds projected at the 10,000-domain admission cap).
+
+`src/recon_tool/catalog_views.py` caches immutable `MappingProxyType` catalog
+projections keyed strictly by exact `tuple[Fingerprint, ...]` object identity
+(`is`), automatically invalidating on `reload_fingerprints()`,
+`inject_ephemeral()`, `clear_ephemeral()`, or monkeypatched catalog tuples,
+while passing internal `_observable=True` inside `format_tenant_dict()` once
+channel observability has been projected.
+
+Synthetic batch-tail characterization on Windows 11, CPython 3.15.2 (medians
+across 5 repetitions at 100 and 1,000 domains and 3 repetitions at 10,000
+domains after warm-up):
+
+| Shape | Domains | `build_ecosystem_report` | `attach_batch_correlations` | `build_batch_summary_document` |
+|---|---:|---:|---:|---:|
+| Sparse | 100 | 5.37 ms | 4.46 ms | 19.64 ms (was 769.59 ms, 39.2x faster) |
+| Sparse | 1,000 | 53.02 ms | 56.84 ms | 214.83 ms (was 7,034.20 ms, 32.7x faster) |
+| Sparse | 10,000 | 582.06 ms | 628.78 ms | 2,225.58 ms (~31.6x faster) |
+| Dense | 100 | 8.37 ms | 8.28 ms | 31.78 ms |
+| Dense | 1,000 | 75.01 ms | 137.69 ms | 369.31 ms |
+| Dense | 10,000 | 704.23 ms | 968.53 ms | 3,694.74 ms |
+
+At the 10,000-domain admission cap, both ecosystem overlap (`704.23 ms`,
+bounded at 200 emitted edges / 2,000 visits with `pair_search_complete=False`
+explicitly reported) and batch correlation (`968.53 ms`) stay sub-second, and
+full 10,000-domain summary serialization completes in 2.23 s (sparse) to
+3.69 s (dense) in pure Python.
+
 The network-free harness compared the full canonical YAML parse and validation
 path with the generated runtime path on Windows 11, CPython 3.14.4, and an AMD
 Ryzen 9 5950X. Each median is from 15 repetitions after three warm-ups. Both
@@ -426,12 +464,13 @@ and a product-shaped benchmark all justify it.
    checks, CT provider policy, and degraded-source reporting. Next step for
    this track is a live warm-batch characterization run confirming end-to-end
    keepalive gain without elevated rate-limit or failure rates.
-2. Characterize remaining batch-wide tails before raising concurrency. The
-   retained-output scheduler is fixed-size and input-ordered, summary-only
-   batch mode skips discarded per-domain renderings (v2.28.0), and ecosystem
-   overlap uses bounded indexed materialization with omitted counts. Next
-   characterize sparse and dense-correlation tails at 100, 1,000, and 10,000
-   synthetic domains.
+2. **Batch-scale sparse and dense tail characterization (characterized and
+   optimized in v2.30.0).** Profiling 100, 1,000, and 10,000 synthetic domains
+   showed sub-second ecosystem and correlation tails and led to
+   `src/recon_tool/catalog_views.py`, cutting `build_batch_summary_document()`
+   by 32x+ at 1,000 to 10,000 domains. Remaining work in this track is live
+   end-to-end network characterization (including warm-batch keepalive gain)
+   under the private live runner before considering any concurrency increase.
 
 Rust remains a possible future implementation detail only if one stable,
 coarse capability still clears ADR-0010 after these Python changes. Go still

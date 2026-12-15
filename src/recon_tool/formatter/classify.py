@@ -18,9 +18,10 @@ surface and formatter's own body keep working unchanged.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 
+from recon_tool.catalog_views import get_catalog_views
 from recon_tool.constants import SVC_DKIM_GOOGLE
 from recon_tool.fingerprints import load_fingerprints
 from recon_tool.formatter.classify_tables import (
@@ -204,9 +205,9 @@ def _self_describing_source_types(service: str) -> frozenset[str] | None:
     return None
 
 
-def _get_slug_provider_groups() -> dict[str, str]:
-    """Build a slug → provider_group mapping from loaded fingerprints."""
-    return {fp.slug: fp.provider_group for fp in load_fingerprints() if fp.provider_group is not None}
+def _get_slug_provider_groups() -> Mapping[str, str]:
+    """Build a slug -> provider_group mapping from loaded fingerprints."""
+    return get_catalog_views(load_fingerprints()).slug_to_provider_group
 
 
 def slug_to_relationship_metadata() -> dict[str, dict[str, str | None]]:
@@ -217,16 +218,8 @@ def slug_to_relationship_metadata() -> dict[str, dict[str, str | None]]:
     ``format_tenant_dict``. Slugs without any populated field are
     omitted; callers do not need to filter again.
     """
-    out: dict[str, dict[str, str | None]] = {}
-    for fp in load_fingerprints():
-        if fp.product_family is None and fp.parent_vendor is None and fp.bimi_org is None:
-            continue
-        out[fp.slug] = {
-            "product_family": fp.product_family,
-            "parent_vendor": fp.parent_vendor,
-            "bimi_org": fp.bimi_org,
-        }
-    return out
+    views = get_catalog_views(load_fingerprints())
+    return {slug: dict(meta) for slug, meta in views.slug_to_relationship_metadata.items()}
 
 
 def _get_slug_display_groups() -> dict[str, str]:  # pyright: ignore[reportUnusedFunction]
@@ -234,15 +227,14 @@ def _get_slug_display_groups() -> dict[str, str]:  # pyright: ignore[reportUnuse
     return {fp.slug: fp.display_group for fp in load_fingerprints() if fp.display_group is not None}
 
 
-def _get_name_to_slug() -> dict[str, str]:
-    """Build a service name → slug mapping from loaded fingerprints."""
-    return {fp.name: fp.slug for fp in load_fingerprints()}
+def _get_name_to_slug() -> Mapping[str, str]:
+    """Build a service name -> slug mapping from loaded fingerprints."""
+    return get_catalog_views(load_fingerprints()).name_to_slug
 
 
 def _service_provider_group(svc: str) -> str | None:
     """Return the provider_group for a service name, or None if not found."""
-    name_to_slug = _get_name_to_slug()
-    slug = name_to_slug.get(_unqualified_service_name(svc))
+    slug = _get_name_to_slug().get(_unqualified_service_name(svc))
     if slug is None:
         return None
     return _get_slug_provider_groups().get(slug)
@@ -521,12 +513,13 @@ def detect_provider(
     return _provider_slug_fallback(slugs, has_mx_records, evidence_backed_slugs)
 
 
-def provider_line(info: TenantInfo) -> str:
+def provider_line(info: TenantInfo, *, _observable: bool = False) -> str:
     """Return one evidence-aware provider summary for every output surface."""
     from recon_tool.collection_view import collection_observable_evidence, collection_observable_info
     from recon_tool.merger import compute_email_topology
 
-    info = collection_observable_info(info)
+    if not _observable:
+        info = collection_observable_info(info)
     status = SourceStatus.from_degraded_sources(info.degraded_sources)
     observable_evidence = collection_observable_evidence(info)
     primary_email_provider, email_gateway, likely_primary_email_provider = compute_email_topology(observable_evidence)
@@ -547,7 +540,7 @@ def provider_line(info: TenantInfo) -> str:
     )
 
 
-def _slug_for_service(service: str, fp_slug_map: dict[str, str]) -> str | None:
+def _slug_for_service(service: str, fp_slug_map: Mapping[str, str]) -> str | None:
     """Look up the slug for a service name, if any.
 
     Uses the fingerprint name → slug map. Prefix-stripped variants
@@ -790,7 +783,7 @@ def compact_provider_line(provider: str) -> str:
 
 
 def _categorize_pass1_slugs(
-    info: TenantInfo, slug_to_name: dict[str, str], by_cat: dict[str, list[str]]
+    info: TenantInfo, slug_to_name: Mapping[str, str], by_cat: dict[str, list[str]]
 ) -> tuple[set[str], set[str]]:
     """Pass 1: slug-authoritative classification.
 
@@ -828,7 +821,7 @@ def _categorize_pass1_slugs(
 
 def _categorize_pass2_names(
     info: TenantInfo,
-    name_to_slug: dict[str, str],
+    name_to_slug: Mapping[str, str],
     by_cat: dict[str, list[str]],
     seen_services: set[str],
     slugs_filed: set[str],
@@ -878,7 +871,12 @@ def _dedup_identity_echoes(by_cat: dict[str, list[str]]) -> None:
     by_cat["Identity"] = filtered_identity
 
 
-def _file_identity_role_vendors(info: TenantInfo, by_cat: dict[str, list[str]]) -> None:
+def _file_identity_role_vendors(
+    info: TenantInfo,
+    by_cat: dict[str, list[str]],
+    *,
+    _observable: bool = False,
+) -> None:
     """Move an identity-endpoint vendor out of Email and into Identity.
 
     ADR-0015. ``CATEGORY_BY_SLUG`` files ``microsoft365`` and
@@ -893,7 +891,7 @@ def _file_identity_role_vendors(info: TenantInfo, by_cat: dict[str, list[str]]) 
     a vendor that genuinely runs both mail and identity keeps its Email row,
     because that row is true.
     """
-    identity_vendors = set(identity_role_vendors(info))
+    identity_vendors = set(identity_role_vendors(info, _observable=_observable))
     if not identity_vendors:
         return
     kept_email: list[str] = []
@@ -921,7 +919,7 @@ def _consolidate_caa_issuers(by_cat: dict[str, list[str]]) -> None:
         by_cat["Security"] = [*non_caa, consolidated]
 
 
-def categorize_services(info: TenantInfo) -> dict[str, list[str]]:
+def categorize_services(info: TenantInfo, *, _observable: bool = False) -> dict[str, list[str]]:
     """Group TenantInfo services into display categories.
 
     Two-pass classification:
@@ -939,12 +937,13 @@ def categorize_services(info: TenantInfo) -> dict[str, list[str]]:
     """
     from recon_tool.collection_view import collection_observable_evidence, collection_observable_info
 
-    info = collection_observable_info(info)
+    if not _observable:
+        info = collection_observable_info(info)
     info = replace(info, evidence=collection_observable_evidence(info))
     try:
-        fps = load_fingerprints()
-        slug_to_name: dict[str, str] = {fp.slug: fp.name for fp in fps}
-        name_to_slug: dict[str, str] = {fp.name: fp.slug for fp in fps}
+        views = get_catalog_views(load_fingerprints())
+        slug_to_name: Mapping[str, str] = views.slug_to_name
+        name_to_slug: Mapping[str, str] = views.name_to_slug
     except Exception:
         slug_to_name = {}
         name_to_slug = {}
@@ -956,7 +955,7 @@ def categorize_services(info: TenantInfo) -> dict[str, list[str]]:
 
     seen_services, slugs_filed = _categorize_pass1_slugs(info, slug_to_name, by_cat)
     _categorize_pass2_names(info, name_to_slug, by_cat, seen_services, slugs_filed)
-    _file_identity_role_vendors(info, by_cat)
+    _file_identity_role_vendors(info, by_cat, _observable=True)
     _dedup_identity_echoes(by_cat)
     _consolidate_caa_issuers(by_cat)
 
