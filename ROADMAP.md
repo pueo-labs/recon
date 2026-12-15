@@ -51,7 +51,8 @@ lookalike-hardened CNAME regex rules), [offline artifact
 checks](docs/observation-capsules.md#compare), the opt-in resumable CertSpotter
 CT fallback queue (`recon ct-queue`, #480), opt-in local SQLite run history and
 read-only local MCP comparisons (`recon history`,
-[local run history](docs/local-run-history.md), supports #481), pure-Python
+[local run history](docs/local-run-history.md), qualified on Codex CLI `0.177.4`,
+#481), pure-Python
 prefix-indexed TXT matching, summary-mode render skipping, scoped SSRF-safe
 HTTP connection pooling, immutable identity-keyed `CatalogViews` batch caching,
 component-compiled exact Bayesian inference with safeguarded Newton-bisection
@@ -61,28 +62,23 @@ checkpoint](docs/performance.md#component-compiled-bayesian-inference-and-safegu
 plus the complete nine-node Bayesian and `fusion.py` mathematical sensitivity
 audits ([evidence sensitivity](docs/evidence-sensitivity.md#full-nine-node-credal-bounds-prior-sensitivity-and-per-slug-saturation)).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
-[v2.31.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.31.0)
-passed hosted CI and artifact verification (v2.32.0 release preparation is next).
+[v2.32.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.32.0)
+passed hosted CI and artifact verification.
 The public Scorecard service could not evaluate SAST on recent revisions
 (upstream `ossf/scorecard#5382`). Follow
 [#464](https://github.com/pueo-labs/recon/issues/464) without lowering the
 required score.
 
-1. Qualify `agents/maintainer/skills/recon-history/SKILL.md` in one external
-   third-party local client harness (such as Claude Code or Codex) against
-   synthetic capsules to close [#481](https://github.com/pueo-labs/recon/issues/481)
-   (local stdio MCP JSON-RPC qualification is complete in
-   `tests/test_local_run_history.py`).
-2. Review the remaining December 16 catalog queue (`clerk`, `salesforce`) using
+1. Review the remaining December 16 catalog queue (`clerk`, `salesforce`) using
    the
    [maintenance procedure](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts)
    (their static HTML docs did not render the literal targets during the
    December 14 check; `cdn77`, `classy`, and `ngrok` are refreshed).
    Keep private inputs local and publish only supported patterns and fixtures.
-3. Run the [first-time reader exercise](docs/roadmap.md#measure-the-first-evidence-handoff)
+2. Run the [first-time reader exercise](docs/roadmap.md#measure-the-first-evidence-handoff)
    on synthetic cases. Its purpose is to measure whether a new reader can
    tell an empty result from an unavailable source.
-4. Keep fixing reproducible defects through the
+3. Keep fixing reproducible defects through the
    [maintenance waves](docs/roadmap.md#maintenance-waves). Run
    `uv sync --locked` and `uv run python scripts/check.py` before pushing.
    Follow the [release process](docs/release-process.md) for user-visible changes.
