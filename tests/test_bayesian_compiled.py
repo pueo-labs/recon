@@ -219,18 +219,41 @@ def test_compiled_handles_empty_deterministic_large_chain_and_shared_unit_networ
     det_res = {p.name: p.posterior for p in infer(det, (), ("sig_z", "sig_p"), priors_override={}).posteriors}
     assert det_res == {"zero_root": 0.0, "det_parent": 1.0, "det_child": 1.0}
 
-    # 13-node connected chain (> _MAX_DENSE_COMPONENT_NODES=12) exercises exact VE fallback.
+    # 13-node connected DAG (> _MAX_DENSE_COMPONENT_NODES=12) exercises exact VE fallback,
+    # including a 2-parent CPT node, a prior=None root (0.5 default), multi-node evidence,
+    # and cross-component mass propagation from _ve_component_fallback.
     chain_nodes: list[Node] = [
         Node(
             name="n0",
-            description="root",
+            description="root0",
             parents=(),
             prior=0.4,
             cpt={},
             evidence=(Evidence(kind="signal", name="s0", likelihood_present=0.9, likelihood_absent=0.1),),
-        )
+        ),
+        Node(
+            name="n1",
+            description="root1_default_prior",
+            parents=(),
+            prior=None,
+            cpt={},
+            evidence=(),
+        ),
+        Node(
+            name="n2",
+            description="two_parent_child",
+            parents=("n0", "n1"),
+            prior=None,
+            cpt={
+                "n0=present,n1=present": 0.91,
+                "n0=present,n1=absent": 0.67,
+                "n0=absent,n1=present": 0.31,
+                "n0=absent,n1=absent": 0.09,
+            },
+            evidence=(Evidence(kind="signal", name="s2", likelihood_present=0.8, likelihood_absent=0.2),),
+        ),
     ]
-    for i in range(1, 13):
+    for i in range(3, 13):
         prev = f"n{i - 1}"
         chain_nodes.append(
             Node(
@@ -246,13 +269,54 @@ def test_compiled_handles_empty_deterministic_large_chain_and_shared_unit_networ
     compiled_chain = compile_network(chain, _dummy_fallback)
     assert len(compiled_chain.components) == 1
     assert compiled_chain.components[0].use_ve_fallback is True
-    # Run via public infer() so the real VE fallback computes exact chain posteriors.
+    # Run via public infer() so the real VE fallback computes exact DAG posteriors and counterfactuals.
     clear_compiled_network_cache()
-    chain_res = {p.name: p.posterior for p in infer(chain, (), ("s0",), priors_override={}).posteriors}
-    expected_n0 = (0.4 * 0.9) / (0.4 * 0.9 + 0.6 * 0.1)
+    prior_chain = {p.name: p.posterior for p in infer(chain, (), (), priors_override={}).posteriors}
+    assert prior_chain["n0"] == 0.4
+    assert prior_chain["n1"] == 0.5
+    expected_prior_n2 = 0.4 * 0.5 * 0.91 + 0.4 * 0.5 * 0.67 + 0.6 * 0.5 * 0.31 + 0.6 * 0.5 * 0.09
+    assert prior_chain["n2"] == round(expected_prior_n2, 4)
+
+    chain_inf = infer(chain, (), ("s0", "s2"), priors_override={})
+    chain_res = {p.name: p.posterior for p in chain_inf.posteriors}
+    # Hand-computed joint over (n0, n1, n2) given s0 and s2:
+    p_n0_1_n1_1 = 0.4 * 0.5 * 0.9 * (0.91 * 0.8 + 0.09 * 0.2)
+    p_n0_1_n1_0 = 0.4 * 0.5 * 0.9 * (0.67 * 0.8 + 0.33 * 0.2)
+    p_n0_0_n1_1 = 0.6 * 0.5 * 0.1 * (0.31 * 0.8 + 0.69 * 0.2)
+    p_n0_0_n1_0 = 0.6 * 0.5 * 0.1 * (0.09 * 0.8 + 0.91 * 0.2)
+    z_joint = p_n0_1_n1_1 + p_n0_1_n1_0 + p_n0_0_n1_1 + p_n0_0_n1_0
+    expected_n0 = (p_n0_1_n1_1 + p_n0_1_n1_0) / z_joint
+    expected_n1 = (p_n0_1_n1_1 + p_n0_0_n1_1) / z_joint
+    expected_n2 = (0.4 * 0.5 * 0.9 * (0.91 * 0.8 + 0.67 * 0.8) + 0.6 * 0.5 * 0.1 * (0.31 * 0.8 + 0.09 * 0.8)) / z_joint
     assert chain_res["n0"] == round(expected_n0, 4)
-    expected_n1 = expected_n0 * 0.85 + (1.0 - expected_n0) * 0.15
     assert chain_res["n1"] == round(expected_n1, 4)
+    assert chain_res["n2"] == round(expected_n2, 4)
+    assert chain_res["n3"] == round(expected_n2 * 0.85 + (1.0 - expected_n2) * 0.15, 4)
+
+    # Cross-component scale check: 13-node VE fallback component (scale=1e-200) + isolated node (scale=1e-200)
+    # must raise factor multiplication underflow via _ve_component_fallback's exact unnormalized mass.
+    extreme_nodes = list(chain_nodes)
+    extreme_nodes[0] = Node(
+        name="n0",
+        description="extreme_root",
+        parents=(),
+        prior=0.5,
+        cpt={},
+        evidence=(Evidence(kind="signal", name="s_ext_1", likelihood_present=1e-200, likelihood_absent=1e-200),),
+    )
+    extreme_nodes.append(
+        Node(
+            name="iso_ext",
+            description="isolated_extreme",
+            parents=(),
+            prior=0.5,
+            cpt={},
+            evidence=(Evidence(kind="signal", name="s_ext_2", likelihood_present=1e-200, likelihood_absent=1e-200),),
+        )
+    )
+    extreme_net = BayesianNetwork(version=1, nodes=tuple(extreme_nodes))
+    with pytest.raises(FloatingPointError, match="factor multiplication underflow"):
+        infer(extreme_net, (), ("s_ext_1", "s_ext_2"), priors_override={})
 
     # Shared correlation-group unit across two disconnected components updates both on counterfactual masking.
     shared = BayesianNetwork(

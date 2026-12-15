@@ -28,8 +28,11 @@ on:
       # so re-run the gate when they change even though they are not mutated.
       - "src/recon_tool/bayesian_models.py"
       - "src/recon_tool/bayesian_loader.py"
+      - "src/recon_tool/bayesian_compiled.py"
+      - "src/recon_tool/bayesian_interval.py"
       - "src/recon_tool/data/bayesian_network.yaml"
       - "tests/test_bayesian_unit_math.py"
+      - "tests/test_bayesian_compiled.py"
       - "tests/test_bayesian_numerical_limits.py"
       - "tests/test_bayesian_loader_edges.py"
       - "tests/test_bayesian_inference.py"
@@ -51,8 +54,11 @@ on:
       # so re-run the gate when they change even though they are not mutated.
       - "src/recon_tool/bayesian_models.py"
       - "src/recon_tool/bayesian_loader.py"
+      - "src/recon_tool/bayesian_compiled.py"
+      - "src/recon_tool/bayesian_interval.py"
       - "src/recon_tool/data/bayesian_network.yaml"
       - "tests/test_bayesian_unit_math.py"
+      - "tests/test_bayesian_compiled.py"
       - "tests/test_bayesian_numerical_limits.py"
       - "tests/test_bayesian_loader_edges.py"
       - "tests/test_bayesian_inference.py"
