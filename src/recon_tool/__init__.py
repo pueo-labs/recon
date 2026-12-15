@@ -14,7 +14,7 @@ import deal
 if not __debug__:
     deal.disable()
 
-_FALLBACK_VERSION = "2.28.0"
+_FALLBACK_VERSION = "2.29.0"
 
 
 def _source_tree_version() -> str | None:
