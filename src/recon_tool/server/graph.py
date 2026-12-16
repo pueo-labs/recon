@@ -181,7 +181,7 @@ def _format_compact_chain_json(report: ChainReport, result_limit: int) -> str:
 async def chain_lookup(
     domain: str,
     depth: Annotated[int, Field(ge=1, le=MAX_CHAIN_DEPTH, strict=True)] = 1,
-    result_limit: int = 0,
+    result_limit: Annotated[int, Field(ge=0, strict=True)] = 0,
     ctx: ToolContext | None = None,
 ) -> str:
     """Follow all `related_domains` observations; this does not establish ownership or a corporate relationship.
@@ -340,7 +340,7 @@ def _admit_cluster_domains(domains: list[str]) -> tuple[list[str], list[DomainTo
 )
 async def cluster_verification_tokens(
     domains: list[str],
-    peer_limit_per_domain: int = 0,
+    peer_limit_per_domain: Annotated[int, Field(ge=0, strict=True)] = 0,
     ctx: ToolContext | None = None,
 ) -> VerificationTokenClusterResult:
     """Cluster a list of domains by shared site-verification tokens.
@@ -455,7 +455,10 @@ async def cluster_verification_tokens(
         open_world=True,
     ),
 )
-async def get_infrastructure_clusters(domain: str, member_limit_per_cluster: int = 0) -> InfrastructureClusterEnvelope:
+async def get_infrastructure_clusters(
+    domain: str,
+    member_limit_per_cluster: Annotated[int, Field(ge=0, strict=True)] = 0,
+) -> InfrastructureClusterEnvelope:
     """Return the CT co-occurrence community-detection report for a domain.
 
     Surfaces the same ``infrastructure_clusters`` envelope that ships in
@@ -548,7 +551,11 @@ async def get_infrastructure_clusters(domain: str, member_limit_per_cluster: int
         open_world=True,
     ),
 )
-async def export_graph(domain: str, node_limit: int = 0, edge_limit: int = 0) -> GraphExportEnvelope:
+async def export_graph(
+    domain: str,
+    node_limit: Annotated[int, Field(ge=0, strict=True)] = 0,
+    edge_limit: Annotated[int, Field(ge=0, strict=True)] = 0,
+) -> GraphExportEnvelope:
     """Return the raw CT co-occurrence graph (nodes + weighted edges).
 
     Companion to ``get_infrastructure_clusters``: surfaces the underlying

@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import Awaitable, Callable
+from typing import Any, cast
 
 import pytest
 
@@ -87,10 +88,10 @@ async def test_rejected_domain_logs_one_target_free_event(
     ("invoke", "match"),
     [
         (lambda: lookup_tenant(_REJECTED_INPUT), "Invalid domain format"),
-        (lambda: lookup_tenant("example.com", format="xml"), "invalid format"),
+        (lambda: lookup_tenant("example.com", format=cast("Any", "xml")), "invalid format"),
         (lambda: chain_lookup(_REJECTED_INPUT), "Invalid domain format"),
         (lambda: explain_dag(_REJECTED_INPUT), "Invalid domain format"),
-        (lambda: explain_dag("example.com", output_format="png"), "output_format must be"),
+        (lambda: explain_dag("example.com", output_format=cast("Any", "png")), "output_format must be"),
     ],
     ids=("lookup-domain", "lookup-format", "chain-domain", "dag-domain", "dag-format"),
 )

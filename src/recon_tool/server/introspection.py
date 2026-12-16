@@ -14,8 +14,9 @@ import asyncio
 import logging
 import time
 import uuid
-from typing import cast
+from typing import Annotated, Literal, cast
 
+from pydantic import Field
 from typing_extensions import TypedDict
 
 from recon_tool.catalog_discovery import (
@@ -197,7 +198,9 @@ def _dag_collection_prefix(degraded: list[str], masked: list[str], output_format
     ),
 )
 async def get_fingerprints(
-    category: str | None = None, limit: int | None = None, offset: int = 0
+    category: str | None = None,
+    limit: Annotated[int, Field(ge=0, strict=True)] | None = None,
+    offset: Annotated[int, Field(ge=0, strict=True)] = 0,
 ) -> list[FingerprintSummary]:
     """List all loaded fingerprints with slugs, categories, and detection types.
 
@@ -283,7 +286,10 @@ def _classify_signal_layer(sig: object) -> int:
         open_world=False,
     ),
 )
-async def get_signals(category: str | None = None, layer: int | None = None) -> list[SignalSummary]:
+async def get_signals(
+    category: str | None = None,
+    layer: Literal[1, 2, 3, 4] | None = None,
+) -> list[SignalSummary]:
     """List reportable public signals with rules, layers, and conditions.
 
     Returns the public projection of signal definitions from both built-in and
@@ -773,7 +779,7 @@ async def get_posteriors(domain: str) -> PosteriorBlockResult:
         open_world=True,
     ),
 )
-async def explain_dag(domain: str, output_format: str = "text") -> str:
+async def explain_dag(domain: str, output_format: Literal["text", "dot"] = "text") -> str:
     """Render the v1.9 Bayesian evidence DAG for a domain.
 
     Produces a human-readable narrative of the inference: each node's

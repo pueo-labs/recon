@@ -748,7 +748,7 @@ async def test_history_validation_and_json_cli_edge_cases(
     with pytest.raises(ToolError, match="not found"):
         await get_history_run("run_0000000000000000")
     with pytest.raises(ToolError, match="Unsupported"):
-        await compare_history_runs(r1.run_id, r2.run_id, category="unknown")
+        await compare_history_runs(r1.run_id, r2.run_id, category=cast("Any", "unknown"))
 
     runner = CliRunner()
     assert (

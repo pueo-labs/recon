@@ -19,12 +19,14 @@ import contextlib
 import contextvars
 import os
 from collections.abc import Generator
-from typing import Any
+from typing import Annotated, Any
 
+from pydantic import Field
 from typing_extensions import TypedDict
 
 from recon_tool.history import (
     UNTRUSTED_DATA_NOTICE,
+    HistoryCompareCategory,
     HistoryCompareOptions,
     HistoryConfig,
     HistoryFactKind,
@@ -199,7 +201,7 @@ async def list_history_runs(
     domain: str | None = None,
     since: str | None = None,
     until: str | None = None,
-    limit: int = 20,
+    limit: Annotated[int, Field(ge=1, le=_MAX_MCP_LIST_LIMIT, strict=True)] = 20,
 ) -> HistoryRunListResult:
     """List saved local run receipts chronologically for domains inside RECON_HISTORY_AGENT_SCOPE.
 
@@ -296,7 +298,7 @@ async def get_history_run(
 async def compare_history_runs(
     before_run_id: str,
     after_run_id: str,
-    category: str | None = None,
+    category: HistoryCompareCategory | None = None,
     before_as_of: str | None = None,
     after_as_of: str | None = None,
 ) -> HistoryCompareResult:

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from typing import cast
+from typing import Any, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -947,7 +947,7 @@ class TestGetFingerprintsPagingConvention:
         with pytest.raises(ToolError, match="layer must be 1, 2, 3, or 4"):
             await get_signals(layer="invalid")  # type: ignore[arg-type]
         with pytest.raises(ToolError, match="layer must be 1, 2, 3, or 4"):
-            await get_signals(layer=5)
+            await get_signals(layer=cast("Any", 5))
 
     @pytest.mark.asyncio
     async def test_invalid_signal_name_rejected(self) -> None:
@@ -958,3 +958,40 @@ class TestGetFingerprintsPagingConvention:
             await explain_signal(123)  # type: ignore[arg-type]
         with pytest.raises(ToolError, match="signal_name must be a string up to 200 characters"):
             await explain_signal("a" * 201)
+
+    @pytest.mark.asyncio
+    async def test_constrained_tool_input_schemas_advertise_enums_and_bounds(self) -> None:
+        """Constrained MCP tool arguments publish explicit enum/const/bound metadata."""
+        from recon_tool.server import mcp
+
+        tools = {tool.name: tool for tool in await mcp.list_tools()}
+
+        def _props(name: str) -> dict[str, Any]:
+            schema = cast(
+                "dict[str, Any]",
+                getattr(tools[name], "input_schema", None) or getattr(tools[name], "inputSchema", {}),
+            )
+            return cast("dict[str, Any]", schema.get("properties", {}))
+
+        assert _props("lookup_tenant")["format"]["enum"] == ["text", "json", "markdown"]
+        assert _props("explain_dag")["output_format"]["enum"] == ["text", "dot"]
+
+        layer_variants = _props("get_signals")["layer"]["anyOf"]
+        assert any(v.get("enum") == [1, 2, 3, 4] for v in layer_variants)
+
+        cat_variants = _props("compare_history_runs")["category"]["anyOf"]
+        assert any(v.get("const") == "email" or v.get("enum") == ["email"] for v in cat_variants)
+
+        limit_schema = _props("list_history_runs")["limit"]
+        assert limit_schema["minimum"] == 1
+        assert limit_schema["maximum"] == 100
+
+        fp_limit_variants = _props("get_fingerprints")["limit"]["anyOf"]
+        assert any(v.get("minimum") == 0 for v in fp_limit_variants)
+        assert _props("get_fingerprints")["offset"]["minimum"] == 0
+
+        assert _props("chain_lookup")["result_limit"]["minimum"] == 0
+        assert _props("cluster_verification_tokens")["peer_limit_per_domain"]["minimum"] == 0
+        assert _props("get_infrastructure_clusters")["member_limit_per_cluster"]["minimum"] == 0
+        assert _props("export_graph")["node_limit"]["minimum"] == 0
+        assert _props("export_graph")["edge_limit"]["minimum"] == 0

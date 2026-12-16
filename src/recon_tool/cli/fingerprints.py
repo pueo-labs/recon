@@ -368,6 +368,10 @@ def fingerprints_list(
     console = get_console()
     if not fps:
         console.print("  No fingerprints match those filters.")
+        if detection_type is not None:
+            valid_types = ", ".join(sorted({d.type for fp in load_fingerprints() for d in fp.detections}))
+            console.print(f"  [dim]Available detection types: {valid_types}[/dim]")
+        console.print("  [dim]Browse categories with: recon fingerprints list[/dim]")
         return
 
     # Compact summary when the user asked for the full catalog. A table
