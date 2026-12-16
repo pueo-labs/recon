@@ -491,7 +491,7 @@ absence.
 
 Each tool carries explicit `readOnlyHint`, `destructiveHint`, `idempotentHint`,
 and `openWorldHint` annotations so a consuming agent can reason about what is
-safe to auto-approve. The complete 23-tool matrix is enforced in code and kept
+safe to auto-approve. The complete 26-tool matrix is enforced in code and kept
 in sync with this section by `tests/test_mcp_tool_annotations.py`.
 
 **Explicit state-mutation tools** change caller-visible, process-wide in-memory

@@ -288,7 +288,7 @@ percentage-point display band (`[0.6498, 0.9970]`).
 For a root node whose observed signal profile carries net likelihood ratio
 $\mathrm{LR}=P(E\mid H=1)/P(E\mid H=0)$, the posterior crosses 0.50 at the
 exact prior threshold $p_0^*=1/(1+\mathrm{LR})$. Sweeping local
-local `priors.yaml` overrides across $p_0\in[0.05,0.85]$ (cross-checked
+`priors.yaml` overrides across $p_0\in[0.05,0.85]$ (cross-checked
 against `bayesian.infer()`):
 
 | Root node and evidence profile | Default $p_0$ | $P(H\mid E)$ at $p_0=0.05$ | At default | At $p_0=0.85$ | Effective LR | Crossover $p_0^*$ |

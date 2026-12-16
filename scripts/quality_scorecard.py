@@ -323,7 +323,7 @@ def _measured_elsewhere() -> list[dict[str, str]]:
             "metric": "claim lineage and provenance completeness",
             "owner": "scripts/check_default_claim_audit.py",
             "reason": (
-                "The fail-closed audit already covers all 27 families and blocks the gate on "
+                "The fail-closed audit already covers all 30 families and blocks the gate on "
                 "any uncovered surface, so a recomputed share would report a constant."
             ),
         },
