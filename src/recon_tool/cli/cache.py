@@ -25,7 +25,10 @@ if TYPE_CHECKING:
     from recon_tool.cache_values import CacheClearResult, CacheInspection, CacheListing
     from recon_tool.ct_cache import CTCacheInfo
 
-cache_app = typer.Typer(help="Manage the CT subdomain cache and TenantInfo result cache.")
+cache_app = typer.Typer(
+    help="Manage the certificate-transparency cache and the lookup result cache.",
+    no_args_is_help=True,
+)
 
 
 def _plain_field(value: object) -> str:
@@ -260,7 +263,10 @@ def _report_clear_domain(
 
 @cache_app.command("show", short_help="Show cache metadata.")
 def cache_show(
-    domain: str = typer.Argument(None, help="Domain to inspect (omit to list all)"),
+    domain: str = typer.Argument(
+        None,
+        help="Domain to inspect. Omit for a bounded overview; add --all for every completed file.",
+    ),
     exact: bool = typer.Option(
         False,
         "--exact",
@@ -328,12 +334,15 @@ def cache_show(
 
 @cache_app.command("clear", short_help="Clear both cache layers.")
 def cache_clear(
-    domain: str = typer.Argument(None, help="Domain to clear (omit with --all for everything)"),
+    domain: str = typer.Argument(
+        None,
+        help="Domain to clear. Omit it and pass --all to clear every cached domain.",
+    ),
     all_domains: bool = typer.Option(False, "--all", help="Clear all cached data"),
     force: bool = typer.Option(False, "--force", "-f", help="Skip the confirmation prompt for --all."),
     exact: bool = typer.Option(False, "--exact", help="Clear the literal host cache key instead of its apex."),
 ) -> None:
-    """Clear the CT subdomain cache and result cache for a domain.
+    """Clear the certificate-transparency cache and the lookup result cache.
 
     --all wipes everything, so it confirms first when run interactively and
     requires --force in a non-interactive scripted context.

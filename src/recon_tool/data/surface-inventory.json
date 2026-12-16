@@ -1371,7 +1371,7 @@
         "path": [
           "cache"
         ],
-        "summary": "Manage the CT subdomain cache and TenantInfo result cache.",
+        "summary": "Manage the certificate-transparency cache and the lookup result cache.",
         "usage": "recon cache"
       },
       {
@@ -1472,7 +1472,7 @@
           "cache",
           "clear"
         ],
-        "summary": "Clear the CT subdomain cache and result cache for a domain.",
+        "summary": "Clear the certificate-transparency cache and the lookup result cache.",
         "usage": "recon cache clear"
       },
       {

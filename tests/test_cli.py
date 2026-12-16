@@ -67,6 +67,22 @@ class TestHelp:
         assert "Start with recon DOMAIN" in collapsed
         assert "run recon with no arguments for examples" in collapsed
 
+    @pytest.mark.parametrize(
+        ("group", "commands"),
+        [
+            ("cache", ("show", "clear")),
+            ("fingerprints", ("list", "search", "show", "new", "test", "check")),
+            ("signals", ("list", "search", "show")),
+        ],
+    )
+    def test_bare_catalog_and_cache_groups_show_their_menus(self, group: str, commands: tuple[str, ...]) -> None:
+        result = runner.invoke(app, [group])
+        plain = _strip_ansi(result.output)
+        assert result.exit_code == 2
+        assert "Missing command." not in plain
+        for command in commands:
+            assert command in plain
+
     def test_lookup_help(self) -> None:
         result = runner.invoke(app, ["lookup", "--help"])
         assert result.exit_code == 0

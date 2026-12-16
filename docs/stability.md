@@ -27,7 +27,7 @@ For the JSON output contract in full field-by-field detail, see
 | `recon mcp` | Stable | stdio transport only. |
 | `recon delta <domain>` | Stable | Auto-cache diff (v0.10.2). Diff panel + `--json`. |
 | `recon cache show [domain]` | Stable | Payload-free result and CT cache metadata; overview mode opens the first 100 completed JSON files per layer and reports exact totals, while `--all` explicitly inspects every completed JSON file. `--exact` selects literal-host keys. Missing, expired, inspection-failure, and temporary-residue states remain distinct. |
-| `recon cache clear [domain \| --all]` | Stable | Clears both CT subdomain cache and TenantInfo result cache (v1.0.2+); confirmed clear-all also removes interrupted-write artifacts. `--exact` selects a literal-host key. |
+| `recon cache clear [domain \| --all]` | Stable | Clears both the certificate-transparency cache and the lookup result cache (v1.0.2+); confirmed clear-all also removes interrupted-write artifacts. `--exact` selects a literal-host key. |
 | `recon fingerprints list` | Stable | v1.1+. Per-category summary by default; `--category`, `--type`, `--all`, `--json`. Explicit empty filters are validation errors. |
 | `recon fingerprints search <query>` | Stable | v1.1+. Search slug / name / category / detection pattern. |
 | `recon fingerprints show <slug>` | Stable | v1.1+. Full entry definition, including synthetic-slug provenance. |

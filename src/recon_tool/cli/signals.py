@@ -19,7 +19,10 @@ from recon_tool.cli.catalog_rendering import print_field, print_indented
 from recon_tool.exit_codes import EXIT_VALIDATION
 from recon_tool.formatter import get_console, render_error
 
-signals_app = typer.Typer(help="Inspect the built-in signal catalog.")
+signals_app = typer.Typer(
+    help="Inspect the built-in signal catalog.",
+    no_args_is_help=True,
+)
 
 
 def _signal_summary(signal: Any, label: str) -> dict[str, Any]:

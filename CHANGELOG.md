@@ -26,6 +26,39 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.32.2] - 2026-12-16
+
+### Fixed
+
+- Show the command menu for bare `recon cache`, `recon fingerprints`, and
+  `recon signals`, matching `history`, `capsule`, and `ct-queue`. Describe the
+  cache overview as bounded, and name `--all` as the switch that inspects or
+  clears every completed entry (`src/recon_tool/cli/cache.py`,
+  `src/recon_tool/cli/fingerprints.py`, `src/recon_tool/cli/signals.py`).
+- Reject more catalog lookalikes (`src/recon_tool/data/fingerprints/security.yaml`,
+  #504): `zscaler` requires every configured token, `snyk` is anchored to
+  `^snyk-site-verification=`, and `workspace-one` CNAMEs use label-boundary
+  suffixes. Refresh nine due-queue rules and date six previously unreviewed
+  verification tokens. Verified-date coverage is 418 of 1,162 detections
+  (36.0 percent).
+- Say "or" for disjunctive composite signals, keep the current email-security
+  score line inside the briefing cap, preserve the reserved-name note in
+  `--plain` when the display name is omitted, and render
+  `Unavailable (collection failed)` when every default lookup source fails
+  (#502).
+- Name the accepted values when `recon fingerprints list` or
+  `recon signals list` filters match nothing (#503).
+
+### Changed
+
+- Publish explicit JSON Schema enums, consts, and integer bounds for
+  constrained MCP tool inputs, including history limits, fingerprint paging,
+  chain and cluster limits, and graph export limits (#503).
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.32.1] - 2026-12-15
 
 ### Fixed
