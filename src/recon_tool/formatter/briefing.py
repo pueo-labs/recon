@@ -115,7 +115,7 @@ def build_briefing(info: TenantInfo, *, confidence_mode: str, detailed: bool) ->
     record_total = len(info.insights)
     if info.insights:
         score_line, ordered = briefing_insights(info, confidence_mode)
-        shown, curated_overflow = cap_insights(ordered, verbose=False)
+        shown, curated_overflow = cap_insights(ordered, verbose=False, has_score_line=score_line is not None)
         insights_display = tuple(([score_line] if score_line is not None else []) + shown)
 
     def _label(detailed_form: str) -> str:
@@ -331,7 +331,7 @@ def briefing_insights(
     sparse: list[str] = []
     other: list[str] = []
     for line in curated:
-        if line.startswith("Email security ") and score_line is None:
+        if line.startswith(("Email security:", "Email security ")) and score_line is None:
             score_line = line
         elif _is_sparse_insight(line):
             sparse.append(line)
@@ -340,15 +340,18 @@ def briefing_insights(
     return score_line, sparse + other
 
 
-def cap_insights(ordered: list[str], verbose: bool) -> tuple[list[str], int]:
+def cap_insights(ordered: list[str], verbose: bool, *, has_score_line: bool = False) -> tuple[list[str], int]:
     """Cap the insight list for the default view; ``verbose`` shows all.
 
     Returns ``(displayed, withheld_count)`` so the caller can say how many it
-    is not showing rather than silently truncating.
+    is not showing rather than silently truncating. When a promoted score line
+    occupies the first slot, the remainder cap leaves the combined Insights
+    block within ``_INSIGHT_DISPLAY_LIMIT``.
     """
-    if verbose or len(ordered) <= _INSIGHT_DISPLAY_LIMIT:
+    limit = _INSIGHT_DISPLAY_LIMIT - (1 if has_score_line else 0)
+    if verbose or len(ordered) <= limit:
         return ordered, 0
-    return ordered[:_INSIGHT_DISPLAY_LIMIT], len(ordered) - _INSIGHT_DISPLAY_LIMIT
+    return ordered[:limit], len(ordered) - limit
 
 
 # ── Confidence vs model support ─────────────────────────────────────────────

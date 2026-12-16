@@ -245,6 +245,59 @@ class TestSignalObservationContract:
         assert any("Email-security vendor indicator" in insight for insight in insights)
         assert not any("gateway" in insight.lower() or "active" in insight.lower() for insight in insights)
 
+    def test_disjunctive_composite_signals_use_or_wording_and_canonicalize_legacy(self):
+        """Composite `requires.any` signals must not claim all named categories matched."""
+        from recon_tool.signals import load_signals
+
+        # Zero AI slugs matched: Digital Transformation fires on 4 collab/cloud slugs alone.
+        insights = build_insights_with_signals(
+            services=set(),
+            slugs={"slack", "notion", "miro", "vercel"},
+            auth_type=None,
+            dmarc_policy=None,
+            domain_count=0,
+        )
+        assert any(
+            line.startswith("Multiple AI, collaboration, or cloud-platform indicators observed:") for line in insights
+        )
+        assert not any("AI, collaboration, and cloud-platform" in line for line in insights)
+
+        legacy_pairs = [
+            (
+                "AI, collaboration, and cloud-platform indicators co-observed",
+                "Digital Transformation",
+                "Multiple AI, collaboration, or cloud-platform indicators observed",
+            ),
+            (
+                "CRM, sales-engagement, and marketing-platform indicators co-observed",
+                "Sales-Led Growth",
+                "Multiple CRM, sales-engagement, or marketing-platform indicators observed",
+            ),
+            (
+                "Analytics, engagement, and support-platform indicators co-observed",
+                "Product-Led Growth",
+                "Multiple analytics, engagement, or support-platform indicators observed",
+            ),
+            (
+                "Identity, network-security, and endpoint-vendor indicators co-observed",
+                "Zero Trust Pattern Observed",
+                "Multiple identity, network-security, or endpoint-vendor indicators observed",
+            ),
+            (
+                "Developer, collaboration, and analytics-platform indicators co-observed",
+                "Startup Tool Mix",
+                "Multiple developer, collaboration, or analytics-platform indicators observed",
+            ),
+        ]
+        for old_label, rule_id, new_label in legacy_pairs:
+            assert signal_observation_label(rule_id) == new_label
+            assert signal_rule_names_from_observation(f"{old_label}: Slack") == (rule_id,)
+            assert canonicalize_signal_observation(f"{old_label}: Slack") == f"{new_label}: Slack"
+
+        signals_by_name = {s.name: s for s in load_signals()}
+        assert "enterprise SSO" not in signals_by_name["Google Federated Identity"].description
+        assert "mandatory email transport encryption" not in signals_by_name["Google MTA-STS Enforcing"].description
+
 
 class TestReloadFingerprints:
     def test_reload_clears_caches(self):

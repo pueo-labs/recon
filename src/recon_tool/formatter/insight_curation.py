@@ -81,28 +81,47 @@ def _collapse_identical_signal_indicators(curated: list[str]) -> list[str]:
     return [replacements.get(index, line) for index, line in enumerate(curated) if index not in drop_indices]
 
 
-def _collapse_dual_provider_family(curated: list[str]) -> list[str]:
+def collapse_dual_provider_family(curated: list[str]) -> list[str]:
     """Keep at most one wording when dual Microsoft/Google provider lines overlap."""
     dual_family_prefixes = (
         "Dual Email Provider:",
         "Dual Email Delivery Path:",
         "Secondary Email Provider Observed:",
     )
+    dual_family_rules = frozenset(
+        {
+            "Dual Email Provider",
+            "Dual Email Delivery Path",
+            "Secondary Email Provider Observed",
+        }
+    )
+
+    def _is_dual_line(line: str) -> bool:
+        if any(line.startswith(pfx) for pfx in dual_family_prefixes):
+            return True
+        return any(rule in dual_family_rules for rule in signal_rule_names_from_observation(line))
+
     has_canonical_dual = any(
-        line.startswith("Dual provider:") or "Google + Microsoft coexistence" in line for line in curated
+        line.startswith(("Dual provider:", "Provider indicators co-observed:"))
+        or "Google + Microsoft coexistence" in line
+        for line in curated
     )
     if has_canonical_dual:
-        return [line for line in curated if not any(line.startswith(pfx) for pfx in dual_family_prefixes)]
-    family_lines = [line for line in curated if any(line.startswith(pfx) for pfx in dual_family_prefixes)]
+        return [line for line in curated if not _is_dual_line(line)]
+    family_lines = [line for line in curated if _is_dual_line(line)]
     if len(family_lines) < 2:
         return curated
     pref_order = (
-        "Dual Email Delivery Path:",
-        "Dual Email Provider:",
-        "Secondary Email Provider Observed:",
+        "Dual Email Delivery Path",
+        "Dual Email Provider",
+        "Secondary Email Provider Observed",
     )
+
+    def _matches_rule(line: str, rule: str) -> bool:
+        return line.startswith(f"{rule}:") or rule in signal_rule_names_from_observation(line)
+
     chosen = next(
-        (line for pfx in pref_order for line in family_lines if line.startswith(pfx)),
+        (line for rule in pref_order for line in family_lines if _matches_rule(line, rule)),
         None,
     )
     return [line for line in curated if line not in family_lines or line == chosen]
@@ -149,6 +168,7 @@ def curate_insights(insights: tuple[str, ...], *, collapse_same_indicators: bool
         "Device-management vendor indicator",
         "Infrastructure:",
         "PKI:",
+        "CAA issuer authorization observed:",
         "Google Workspace modules:",  # module list also belongs in Services
         "Google Workspace module indicators observed:",
     )
@@ -159,9 +179,7 @@ def curate_insights(insights: tuple[str, ...], *, collapse_same_indicators: bool
     # service list. Keep insights that synthesize (scores, topology,
     # tier inference, migration patterns, security observations).
     restatement_prefixes = (
-        # These all follow the "Label: slug1, slug2" pattern where the
-        # slugs are already visible in the categorized Services section.
-        # They add zero interpretation - just a differently-worded list.
+        # Legacy raw-name prefixes retained for cached TenantInfo entries.
         "Multi-Cloud:",
         "Dev & Engineering Heavy:",
         "Heavy Outbound Stack:",
@@ -183,11 +201,33 @@ def curate_insights(insights: tuple[str, ...], *, collapse_same_indicators: bool
         "Email delivery path:",
         "Secondary Email Provider Observed:",
     )
+    # Current claim-safe signal rules whose wording only restates the Services
+    # block or Provider/Auth header. AI indicator signals stay outside this set
+    # so co-firing AI rules collapse to one distinct slot on capped views.
+    restatement_signal_rules = frozenset(
+        {
+            "Multi-Cloud",
+            "Dev & Engineering Heavy",
+            "Heavy Outbound Stack",
+            "Modern Collaboration",
+            "Google Cloud Investment",
+            "Google-Native Identity",
+            "Dual Email Provider",
+            "Dual Email Delivery Path",
+            "Google MTA-STS Enforcing",
+            "Enterprise Security Stack",
+            "Digital Transformation",
+            "Email Gateway Topology",
+            "Secondary Email Provider Observed",
+        }
+    )
     curated: list[str] = []
     for line in insights:
         if any(line.startswith(pfx) for pfx in drop_prefixes):
             continue
         if any(line.startswith(pfx) for pfx in restatement_prefixes):
+            continue
+        if any(rule in restatement_signal_rules for rule in signal_rule_names_from_observation(line)):
             continue
         lower = line.lower()
         if "mid-size organization" in lower or "domains in tenant" in lower:
@@ -195,7 +235,7 @@ def curate_insights(insights: tuple[str, ...], *, collapse_same_indicators: bool
         curated.append(line)
 
     # ── Collapse overlapping signal families ──────────────────────────
-    curated = _collapse_dual_provider_family(curated)
+    curated = collapse_dual_provider_family(curated)
 
     # ── Email security aux-note dedup ──────────────────────────────
     # The score line ("Email security: <inventory>") already

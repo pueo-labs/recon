@@ -119,6 +119,53 @@ def test_plain_bounds_a_long_display_name_before_the_qualifier() -> None:
     assert line.endswith(" [truncated; see --json] (unverified)")
 
 
+def test_plain_preserves_reserved_name_note_when_display_name_is_empty() -> None:
+    """Reserved special-use domains must keep reserved_name_note on --plain even without display_name."""
+    info = TenantInfo(
+        tenant_id=None,
+        display_name="",
+        default_domain="empty.invalid",
+        queried_domain="empty.invalid",
+        confidence=ConfidenceLevel.LOW,
+        sources=("dns_records",),
+        services=(),
+        slugs=(),
+        domain_count=0,
+        dns_name_status="nxdomain",
+    )
+    lines = format_tenant_plain(info).splitlines()
+    assert lines[:2] == [
+        "queried_domain: empty.invalid",
+        f"reserved_name_note: {RESERVED_NAME_STATEMENT}",
+    ]
+    for surface, text in _human_surfaces(info).items():
+        assert RESERVED_NAME_STATEMENT in text, surface
+
+
+def test_total_collection_failure_reports_unavailable_provider_across_surfaces() -> None:
+    """All-source failure must not claim 'no known provider pattern matched'."""
+    info = TenantInfo(
+        tenant_id=None,
+        display_name="",
+        default_domain="outage.invalid",
+        queried_domain="outage.invalid",
+        confidence=ConfidenceLevel.LOW,
+        sources=(),
+        degraded_sources=("dns_records", "oidc_discovery", "user_realm", "google_identity", "cert_transparency"),
+        services=(),
+        slugs=(),
+        domain_count=0,
+    )
+    for surface, text in _human_surfaces(info).items():
+        expected = (
+            r"Unavailable \(collection failed\)"
+            if surface in {"markdown", "mcp_markdown"}
+            else "Unavailable (collection failed)"
+        )
+        assert expected in text, surface
+        assert "no known provider pattern matched" not in text, surface
+
+
 def test_domain_fallback_display_name_carries_no_qualifier() -> None:
     """The queried-domain fallback is not provider-reported, so nothing marks it."""
     info = _info("example.co.uk", display_name="example.co.uk")

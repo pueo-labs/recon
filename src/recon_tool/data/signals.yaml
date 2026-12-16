@@ -92,7 +92,7 @@ signals:
   - name: Digital Transformation
     category: Composite
     confidence: medium
-    description: AI, collaboration, and cloud-platform indicators co-observed
+    description: Four or more AI, collaboration, or cloud-platform indicators observed; active cross-category adoption is not inferred
     requires:
       any: [openai, anthropic, slack, notion, miro, figma, atlassian, vercel, netlify, databricks, snowflake]
     min_matches: 4
@@ -100,7 +100,7 @@ signals:
   - name: Sales-Led Growth
     category: Composite
     confidence: medium
-    description: CRM, sales-engagement, and marketing-platform indicators co-observed
+    description: Three or more CRM, sales-engagement, or marketing-platform indicators observed; go-to-market motion is not inferred
     requires:
       any: [salesforce, salesforce-mc, hubspot, outreach, salesloft, 6sense, pardot, eloqua, marketo, gong, apollo, drift, clearbit, demandbase, intercom, braze, iterable]
     min_matches: 3
@@ -108,7 +108,7 @@ signals:
   - name: Product-Led Growth
     category: Composite
     confidence: medium
-    description: Analytics, engagement, and support-platform indicators co-observed
+    description: Three or more analytics, engagement, or support-platform indicators observed; product strategy is not inferred
     requires:
       any: [mixpanel, amplitude, heap, pendo, hotjar, segment, intercom, zendesk, freshdesk, optimizely, walkme, customerio, braze]
     min_matches: 3
@@ -177,7 +177,7 @@ signals:
   - name: Startup Tool Mix
     category: Composite
     confidence: medium
-    description: Developer, collaboration, and analytics-platform indicators co-observed; company stage is not inferred
+    description: Four or more developer, collaboration, or analytics-platform indicators observed; company stage is not inferred
     requires:
       any: [vercel, netlify, github, gitlab, slack, notion, figma, linear, amplitude, mixpanel, segment, intercom]
     min_matches: 4
@@ -225,7 +225,7 @@ signals:
   - name: Google Federated Identity
     category: Identity
     confidence: high
-    description: Google Workspace with external identity provider — enterprise SSO
+    description: Google Workspace identity discovery routed to an external identity provider; sign-in scope is not inferred
     requires:
       any: [google-federated]
     min_matches: 1
@@ -233,7 +233,7 @@ signals:
   - name: Google MTA-STS Enforcing
     category: Security
     confidence: high
-    description: MTA-STS policy set to enforce — mandatory email transport encryption
+    description: MTA-STS policy mode enforce observed; enforcement by third-party senders is not verified
     requires:
       any: [mta-sts-enforce]
     min_matches: 1
