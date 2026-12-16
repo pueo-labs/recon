@@ -215,7 +215,7 @@ and per-domain rows never leave the private workspace.
 
 ### Maintenance waves
 
-Completed maintenance waves through December 14:
+Completed maintenance waves through December 15:
 
 - Partial Microsoft identity evidence visibility ([#437](https://github.com/pueo-labs/recon/issues/437)),
   provider-drift fixture-refusal separation ([#426](https://github.com/pueo-labs/recon/issues/426)),
@@ -243,18 +243,34 @@ Completed maintenance waves through December 14:
   capsules and review bundles reject ambiguous JSON. The
   [OpenSSF follow-up](https://github.com/pueo-labs/recon/issues/464) tracks
   the unavailable public SAST result separately from hosted CI.
+- December 15 shipped pure-Python performance improvements (prefix-indexed TXT
+  matching, summary-mode render skipping, scoped SSRF-safe HTTP connection
+  pooling, cached `CatalogViews`, component-compiled exact Bayesian inference,
+  safeguarded Newton-bisection Beta PPF caching, and 10,000-domain batch tail
+  characterization), the full nine-node Bayesian and `fusion.py` mathematical
+  sensitivity audits, the opt-in resumable CertSpotter CT fallback queue
+  (`recon ct-queue`, #480), opt-in local SQLite run history with read-only
+  local MCP tools (`recon history`, qualified on Codex CLI `0.177.4`, #481),
+  the `v2.32.1` polish batch (#490 through #495), and the post-`v2.32.1`
+  claim-truth, insight-curation, renderer-caveat, MCP input-schema, CLI
+  discovery-hint, and Wave 7 catalog passes (#502 through #504; 418 of 1,162
+  detections dated / 36.0 percent).
 
 Next waves:
 
-1. **Run the December 16 catalog reference batch and remaining unreviewed files.**
-   Review the next scheduled dated rules and continue through the remaining
-   never-reviewed rules in `productivity.yaml`, `security.yaml`, `surface.yaml`,
+1. **Run the December 25 catalog reference batch and remaining unreviewed files.**
+   Recheck the nine `2026-07-25` detections (`elevenlabs`, `recruitee`,
+   `trendmicro`, `cisco-intersight`, `infoblox`, `quovadis`, `bigcommerce`,
+   `gitbook`, and `ibm-cloud`), revisit `clerk` if its static docs publish the
+   literal CNAME target, and continue through the remaining never-reviewed
+   rules in `productivity.yaml`, `security.yaml`, `surface.yaml`,
    `verifications.yaml`, and `verticals.yaml`. The keyed random audit helper
    exists. Decide how to allocate the review budget before scheduling it.
-2. **Complete the first-time reader handoff exercise.** Walk a first-time
-   reader from README through the panel, `--explain`, and CLI/MCP
-   `NamespaceReviewBundle` artifacts on the three synthetic cases (match,
-   empty, unavailable) and record any comprehension or navigation friction.
+2. **Complete a live human first-time reader handoff exercise.** Walk a
+   first-time reader from README through the panel, `--explain`, and CLI/MCP
+   `NamespaceReviewBundle` artifacts on the synthetic cases (match, empty,
+   partial failure, unavailable) and record any comprehension or navigation
+   friction.
 3. **Continue black-box defect and supply-chain maintenance.** Keep runtime
    and build locks, MCP dual-SDK pins, and renderer parity green before
    considering any new surface.
@@ -281,10 +297,18 @@ reported the match, no-match, and unavailable cases. CLI review and the MCP
 review tool agreed on `dns_records` states `observed_value`,
 `observed_empty`, and `unavailable`. The DMARC claim appeared in the
 explained baseline with an evidence ID. The failed case returned source
-opportunities with no successful baseline. The
-[getting-started guide](getting-started.md#namespace-review-bundles) now shows
+opportunities with no successful baseline. The [getting-started guide](getting-started.md#namespace-review-bundles) now shows
 where to find those fields and how the source roles relate to lookup health.
-This was a synthetic replay. A first-time reader exercise remains open.
+A follow-up synthetic 4-scenario replay on 2026-12-15 (dual-provider match,
+NXDOMAIN, partial failure, and total collection failure across panel, `--plain`,
+`--md`, and MCP text) caught and fixed five concrete defects in PR #502: false
+conjunction wording on five disjunctive composite signals, stale curation rules
+that missed current claim-safe Services restatements and CAA dumps, broken
+`Email security:` promotion in `briefing_insights`, missing `reserved_name_note`
+in `--plain` when `display_name` is empty, and `Unknown (no known provider
+pattern matched)` rendering on total collection failure instead of
+`Unavailable (collection failed)`. A live human first-time reader exercise
+remains open.
 
 Use the [Internet.nl report explanation](https://internet.nl/faqs/report/) as
 a reference for helping readers interpret individual checks. For
@@ -311,7 +335,7 @@ evidence is still needed to identify the negotiated key agreement.
 
 Rank and urgency are different axes. Priority 1 remains the standing highest
 trust priority because output truthfulness outranks features; its current
-29-family audit is complete at the 2026-09-13 checkpoint. Priority 2 adopted
+30-family audit is complete through the 2026-12-15 local run history review. Priority 2 adopted
 MCP v2 on 2026-07-31 and retains rollback, production-floor, and locked-baseline
 pins as blocking checks. Priority 3's
 v2.11 decision and v2.12 compatibility transition are complete, and v2.13's
@@ -354,7 +378,7 @@ The stability soak that began with v2.18.0 continues after v2.19.6. Fix
 compatibility, rendering, or provenance defects found through real operator use;
 collect role-specific feedback before considering a set-level extension; keep
 set membership caller-supplied; continue the monthly fingerprint-freshness and
-per-release black-box renderer loops; and keep the 29-family claim audit, all three
+per-release black-box renderer loops; and keep the 30-family claim audit, all three
 MCP SDK pins, the full test gate, and release provenance blocking. Further
 feature work requires a named operator handoff that the stable surfaces
 cannot solve.
@@ -387,7 +411,7 @@ priority 1. Version milestones through v3.0:
 | [2. MCP protocol characterization](#2-keep-final-mcp-v2-compatibility-green-after-adoption) | The 2026-07-28 specification is a breaking release and the SDK moves regardless of recon, so compatibility must stay explicit. | Production adopted `mcp>=2.0.0,<3` on 2026-07-31. Exact `1.28.1`, `2.0.0`, and `2.3.0` rows remain blocking. | Keep deterministic ordering, conforming schemas, live stdio behavior, and all three exact pins green. |
 | [3. Product-quality baseline](#3-establish-a-reproducible-product-quality-baseline) | Depends on a stable claim taxonomy from priority 1. Measuring still-incomplete claim families would measure a definition that is changing. | v2.11 stopped a structurally non-identifying design before target contact. v2.12 classifies fusion as an advanced diagnostic and starts the explicit-flag transition while preserving the stable v2 default. | Keep the identifiability gate and ADR-0013 transition contract blocking. Any future fusion study needs a new identifiable candidate and preregistration. |
 | [4. Catalog quality loop](#turn-catalog-quality-into-the-detection-improvement-loop) | The shipped claim, compatibility, quality-decision, and capsule contracts make independent catalog measurement interpretable. | Shipped in v2.14. Convenience, unseen-vertical, rank, regional, vendor-seed, and prior-sample drift rounds are complete with aggregate results and explicit dispositions. Drift records no threshold breach, no unavailable or unmeasured row, one disclosed measurement-surface change, and no catalog promotion. | Keep the frozen round contracts and regression gates reproducible; backfill review dates only in independently reviewed families. |
-| [4. Optional cloud access and scale-out](#4-optional-operator-hosted-access-and-scale-out) | Useful accessibility and scale polish for some operators, but lower priority than the core evidence, compatibility, and catalog-quality tracks. | Draft stateless remote adapter, container, and Cloud Run Terraform pass local artifact checks but are not yet provider-validated. Local remains the default. | One operator proof plus bounded load, cost, rotation, retention, and rollback evidence. Each additional provider needs named demand and its own validation context. |
+| [5. Optional cloud access and scale-out](#4-optional-operator-hosted-access-and-scale-out) | Useful accessibility and scale polish for some operators, but lower priority than the core evidence, compatibility, and catalog-quality tracks. | Draft stateless remote adapter, container, and Cloud Run Terraform pass local artifact checks but are not yet provider-validated. Local remains the default. | One operator proof plus bounded load, cost, rotation, retention, and rollback evidence. Each additional provider needs named demand and its own validation context. |
 
 Everything blocked behind these, and the gate that unblocks each, is in
 [ROADMAP.md](../ROADMAP.md#what-is-deliberately-not-next). The phased execution
@@ -603,8 +627,8 @@ Completed checkpoints:
 - Reject the unproven `mcp>=1.0` floor and raise it to the fully characterized
   stable v1.28.1 release.
 
-The same compatibility boundary passes 23 tools, six resources, zero
-resource templates, one prompt, 44 schema documents, representative structured
+The same compatibility boundary passes 26 tools, six resources, zero
+resource templates, one prompt, 52 schema documents, representative structured
 success and error results, concurrent catalog reloads, real stdio calls, and
 the live doctor on all three supported exact pins. Stable v2 additionally proves
 `server/discover`, worker-thread synchronous handlers, and conservative
@@ -1414,7 +1438,7 @@ variants, success and unsupported-claim measures, discovery and result bytes,
 client-context treatment, launch and recovery behavior, privacy rules, and
 stop rules. It pins the exact Agent Plugins and Agent Skills source revisions
 and canonical schema digests. Its protected-main prerequisite passed. The
-generated `agents/agent-plugin/` candidate preserves all 23 tools and both
+generated `agents/agent-plugin/` candidate preserves all 26 tools and both
 skills, omits client-only and experimental frontmatter, and passes a
 network-free canonical gate over the byte-pinned schemas, exact package layout,
 launch shape, file bounds, path containment, version parity, and qualified claim

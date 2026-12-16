@@ -145,8 +145,9 @@ reflex worth catching in the review:
    prompt: "Which binding's *semantic* claim changed? If none,
    why is the new number more accurate than the old one?"
 3. **"Added priors override YAML to compensate for posterior
-   miscalibration."** The priors-override mechanism
-   (`~/.recon/priors.yaml`) is for operator base-rate adjustments,
+   miscalibration."** The priors-override mechanism (`priors.yaml` in recon's
+   resolved config directory, e.g. XDG config dir or legacy
+   `~/.recon/priors.yaml`) is for operator base-rate adjustments,
    e.g., *I'm only looking at financial-sector domains, so raise
    the m365 prior*. It is not a place to silently fix engine
    miscalibration without changing the shipped CPT. If the
@@ -210,8 +211,9 @@ that record. Two readings to hold while using it:
   *undocumented* gap is.
 - The prior answers "an arbitrary domain someone points recon at."
   Operators whose scope skews (an M365-heavy consultancy, a
-  fintech-only portfolio) are expected to override via
-  `~/.recon/priors.yaml`; that override path exists precisely so the
+  fintech-only portfolio) are expected to override via `priors.yaml` in the
+  resolved config directory (XDG config dir or legacy `~/.recon/priors.yaml`);
+  that override path exists precisely so the
   shipped priors can stay population-shaped rather than corpus-shaped.
 
 | Node | Prior | Status | Observed (2026-06 corpus, ~5.2k domains) | Elicitation note |

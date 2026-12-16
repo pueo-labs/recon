@@ -253,7 +253,8 @@ The [full-network and fusion audit](../validation/full_network_sensitivity.py)
 completes exact finite sensitivity coverage across all remaining nodes of the
 nine-node Bayesian network (`cdn_fronting`, `aws_hosting`,
 `email_gateway_present`, and `email_security_modern_provider`), sweeps local
-operator prior overrides (`~/.recon/priors.yaml`) across all six root nodes,
+operator prior overrides (`priors.yaml` in recon's resolved config directory,
+XDG config dir or legacy `~/.recon/priors.yaml`) across all six root nodes,
 and derives closed-form saturation and cross-source equivalence thresholds for
 `recon_tool.fusion.compute_slug_posteriors()`.
 
@@ -287,7 +288,7 @@ percentage-point display band (`[0.6498, 0.9970]`).
 For a root node whose observed signal profile carries net likelihood ratio
 $\mathrm{LR}=P(E\mid H=1)/P(E\mid H=0)$, the posterior crosses 0.50 at the
 exact prior threshold $p_0^*=1/(1+\mathrm{LR})$. Sweeping local
-`~/.recon/priors.yaml` overrides across $p_0\in[0.05,0.85]$ (cross-checked
+local `priors.yaml` overrides across $p_0\in[0.05,0.85]$ (cross-checked
 against `bayesian.infer()`):
 
 | Root node and evidence profile | Default $p_0$ | $P(H\mid E)$ at $p_0=0.05$ | At default | At $p_0=0.85$ | Effective LR | Crossover $p_0^*$ |
