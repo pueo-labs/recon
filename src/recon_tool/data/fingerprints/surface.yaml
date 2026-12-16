@@ -780,7 +780,7 @@ fingerprints:
   - type: cname_target
     pattern: siteforce.com
     reference: https://help.salesforce.com/s/articleView?id=platform.siteforce_domains.htm
-    verified: 2026-07-16
+    verified: '2026-12-15'
     tier: application
     description: >-
       Subdomain CNAMEs into Salesforce's `siteforce.com` namespace,

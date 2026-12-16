@@ -190,7 +190,7 @@ fingerprints:
   - type: cname
     pattern: ^cdn\.webflow\.com\.?$
     reference: https://help.webflow.com/hc/en-us/articles/33961239562387-Manually-connect-a-custom-domain
-    verified: 2026-07-17
+    verified: '2026-12-15'
     description: >-
       Exact Webflow custom-domain CNAME target. Webflow instructs
       operators to point the relevant host to `cdn.webflow.com`;
@@ -198,7 +198,7 @@ fingerprints:
   - type: subdomain_txt
     pattern: _webflow:^one-time-verification=
     reference: https://help.webflow.com/hc/en-us/articles/33961239562387-Manually-connect-a-custom-domain
-    verified: 2026-07-17
+    verified: '2026-12-15'
     description: >-
       Webflow custom-domain ownership token at `_webflow`. The
       published token shows a Webflow verification step occurred;
@@ -1135,7 +1135,7 @@ fingerprints:
   - type: caa
     pattern: ssl.com
     reference: https://www.ssl.com/how-to/configure-caa-records-to-authorize-ssl-com/
-    verified: 2026-07-17
+    verified: '2026-12-15'
     description: >-
       CAA record authorizing SSL.com to issue certificates.
       It does not establish that a certificate was issued or
@@ -1148,7 +1148,7 @@ fingerprints:
   - type: caa
     pattern: globalsign.com
     reference: https://support.globalsign.com/customer/portal/articles/2851274-how-to-add-dns-caa-record-to-a-dns-zone-file
-    verified: 2026-07-17
+    verified: '2026-12-15'
     description: >-
       CAA record authorizing GlobalSign to issue certificates.
       It does not establish that a certificate was issued or
@@ -1161,7 +1161,7 @@ fingerprints:
   - type: caa
     pattern: godaddy.com
     reference: https://www.godaddy.com/help/edit-a-caa-record-27289
-    verified: 2026-07-17
+    verified: '2026-12-15'
     description: >-
       CAA record authorizing GoDaddy to issue certificates.
       It does not establish that a certificate was issued or
@@ -1174,7 +1174,7 @@ fingerprints:
   - type: caa
     pattern: entrust.net
     reference: https://www.entrust.com/sites/default/files/documentation/licensingandagreements/entrust-certificate-services-cps-3-29.pdf
-    verified: 2026-07-17
+    verified: '2026-12-15'
     description: >-
       CAA record authorizing Entrust to issue certificates.
       It does not establish that a certificate was issued or

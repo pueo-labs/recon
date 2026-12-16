@@ -12,14 +12,14 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^atlassian-domain-verification=
-    reference: https://support.atlassian.com/atlassian-account/
+    reference: https://support.atlassian.com/user-management/docs/verify-a-domain-to-manage-accounts/
+    verified: '2026-12-15'
     description: >-
-      Atlassian Cloud organization domain-verification TXT.
-      Indicates the domain is administratively bound to an
-      Atlassian Cloud org (Jira, Confluence, Bitbucket, Atlassian
-      Guard, and so on; products share the org-level
-      verification). Common in setups with SSO federation and
-      Atlassian Guard (formerly Atlassian Access).
+      Atlassian Cloud organization domain-verification TXT prefix.
+      Atlassian's domain-verification guide specifies publishing
+      `atlassian-domain-verification=<token>` at the apex. Observes
+      that verification record; does not establish which Atlassian
+      products are active, whether SSO is enforced, or current org use.
 - name: Slack
   slug: slack
   category: Productivity & Collaboration
@@ -102,12 +102,14 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^monday-domain-verification=
-    reference: https://support.monday.com/hc/en-us
+    reference: https://support.monday.com/hc/en-us/articles/16912384912914-Claim-your-business-domain-on-monday-com
+    verified: '2026-12-15'
     description: >-
-      Monday.com domain-verification TXT (monday.com is a
-      work-management platform with workflow automation).
-      Indicates the domain is registered with a monday.com
-      account, typically for SSO federation.
+      Monday.com business-domain claim TXT prefix. The monday.com
+      domain-claim guide instructs publishing a TXT record prefixed
+      with `monday-domain-verification=`. Observes that verification
+      record; does not establish active workspaces, seat counts, or
+      SSO enforcement.
   - type: txt
     pattern: ^monday-verification
     reference: https://support.monday.com/hc/en-us
@@ -243,15 +245,14 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^ZOOM_verify_
-    reference: https://support.zoom.us/hc/en-us
+    reference: https://support.zoom.us/hc/en-us/articles/203395207-Getting-started-with-associated-domains
+    verified: '2026-12-15'
     description: >-
-      Zoom domain-verification TXT (the `ZOOM_verify_` prefix).
-      Indicates the domain is registered with a Zoom account,
-      typically for Zoom SSO federation, Zoom Phone custom
-      domains, or managed-domain claim. Does not indicate
-      whether Zoom Meetings, Phone, Webinars, or Workplace is
-      in use; the verification covers the broader Zoom
-      account.
+      Zoom domain-verification TXT prefix (`ZOOM_verify_`). Zoom's
+      associated-domains and developer verification guides specify a
+      TXT record beginning with `ZOOM_verify_`. Observes that record;
+      does not establish which Zoom products are active or whether
+      managed-domain controls or SSO are enforced.
 - name: Dropbox
   slug: dropbox
   category: Productivity & Collaboration
