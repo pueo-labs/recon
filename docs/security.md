@@ -214,7 +214,7 @@ fingerprint injection can supply arbitrary regex patterns.
   orders of magnitude below the 4096-character cap. The caps bound cost for
   patterns the heuristic accepts as linear, not for an admitted exponential one.
 - All patterns compile-validated via `re.compile` before use
-- Same checks run on `~/.recon/signals.yaml` via `_validate_signal` in `signals.py`
+- Same checks run on custom `signals.yaml` (resolved config directory: `RECON_CONFIG_DIR`, existing legacy `~/.recon/`, or XDG config dir) via `_validate_signal` in `signals.py`
 - Custom entries are **additive only** - cannot override built-ins (design invariant)
 
 ### SSRF via malicious HTTP redirects
