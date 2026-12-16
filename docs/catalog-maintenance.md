@@ -358,6 +358,28 @@ coverage rose to 409 of 1,162 detections (35.2 percent) across 890 entries and
 lookalike-rejection, case-folding, and degraded-source tests live in
 [the Wave 6 catalog tests](../tests/test_wave6_catalog_round.py).
 
+A seventh first-party documentation and regex-hardening pass on 2026-12-15
+refreshed nine December 16 and December 17 due-queue rules (`salesforce`
+`siteforce.com`, `easydmarc` `_d.easydmarc.pro`, `valimail-legacy-spf`
+`_nspf.vali.email`, `webflow` `cdn.webflow.com` and `_webflow`
+`one-time-verification=`, and CAA issuers `ssl-com-caa`, `globalsign-caa`,
+`godaddy-caa`, and `entrust-caa`), live-verified and hedged six never-reviewed
+TXT verification rules in `productivity.yaml` and `security.yaml`
+(`atlassian`, `monday`, `zoom`, `knowbe4`, `hibp`, and `duo`), and closed four
+matching defects in `security.yaml`: `zscaler` switched to `match_mode: all` so
+its bare `zscaler` token cannot false-positive standalone on unrelated TXT
+records, `snyk` `snyk-site-verification=` was anchored to
+`^snyk-site-verification=`, and `workspace-one`'s end-only CNAME regexes
+(`workspaceoneaccess\.com$` and `vmwareidentity\.com$`) were replaced with
+label-boundary domain-shaped suffixes (`workspaceoneaccess.com` and
+`vmwareidentity.com`). `clerk` (`worker.clerkprod-cloudflare.net`) remains
+unrefreshed because Clerk's public production deployment page does not print
+that literal target. Verified-date coverage rose to 418 of 1,162 detections
+(36.0 percent) across 890 entries and 711 unique slugs. Exact semantic review
+dispositions live in [catalog-rule-reviews.json](catalog-rule-reviews.json),
+and positive, lookalike-rejection, case-folding, and degraded-source tests live
+in [the Wave 7 catalog tests](../tests/test_wave7_catalog_round.py).
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) records each

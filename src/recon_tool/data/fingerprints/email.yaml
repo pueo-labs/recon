@@ -550,7 +550,7 @@ fingerprints:
   - type: spf
     pattern: _d.easydmarc.pro
     reference: https://support.easydmarc.com/knowledge-base/faq
-    verified: 2026-07-17
+    verified: '2026-12-15'
     description: >-
       EasyDMARC EasySPF managed include suffix. The include
       delegates SPF evaluation to an EasyDMARC-controlled host;
@@ -622,7 +622,7 @@ fingerprints:
   - type: spf
     pattern: _nspf.vali.email
     reference: https://support.valimail.com/en/articles/9143142-valimail-spf-macro-syntax
-    verified: 2026-07-17
+    verified: '2026-12-15'
     description: >-
       Legacy Valimail Instant SPF include suffix. Valimail
       documents that this form is no longer needed, so the

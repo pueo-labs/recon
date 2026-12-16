@@ -3920,6 +3920,328 @@
       "reviewed_on": "2026-12-15",
       "source_checked_on": "2026-12-15",
       "reason": "First-party Neon documentation checked 2026-12-15: https://neon.com/docs/connect/connect-from-any-app prints ep-cool-darkness-a1b2c3d4-pooler.us-east-2.aws.neon.tech. Added scoped cname_target rule hedged to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "easydmarc",
+        "detection_type": "spf",
+        "pattern": "_d.easydmarc.pro"
+      },
+      "before": "85df2a4dd5e96def5cc5362f76fb53067803f38d0580e0bc0a7e96a2a5c69cd9",
+      "after": "0d26844899928fa13db37e104ed00c740ebfa48ddeaca84f87f2d4f311ab992b",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party EasyDMARC EasySPF docs checked 2026-12-15: documents dynamic SPF include include:_spf.<domain>_<id>._d.easydmarc.pro. Refreshed December 17 queue verification date."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "valimail-legacy-spf",
+        "detection_type": "spf",
+        "pattern": "_nspf.vali.email"
+      },
+      "before": "af22dd1a54fe352f73f3d5ac02b14ae6774f6d88a47afdd2f1a8cc6f1365c061",
+      "after": "cf340f507a2a56d434bc603e5faeab9c3680230c56e8323ef8ca7df0a5b02906",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Valimail SPF macro syntax docs checked 2026-12-15 (https://support.valimail.com/en/articles/9143142-valimail-spf-macro-syntax): documents legacy pre-2021 include:<domain>._nspf.vali.email compatibility form. Refreshed December 17 queue verification date."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "entrust-caa",
+        "detection_type": "caa",
+        "pattern": "entrust.net"
+      },
+      "before": "c7f70e95d255b7fe6adf4792d50c3fe7c9779e6abc8cf104d79023f0846926ee",
+      "after": "75d918e47b61878ae0f268d8d830c0898dc6436b2240b6a425290f1ab233b026",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Entrust CAA docs checked 2026-12-15: confirms canonical CAA issuer identifier entrust.net. Refreshed December 17 queue verification date."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "globalsign-caa",
+        "detection_type": "caa",
+        "pattern": "globalsign.com"
+      },
+      "before": "b8e3a358ee427ffd9c8a30394290ccb41170933f7372084425eb02052b569bc2",
+      "after": "638a1ccec75bc6ce585d2b1a66f287e67f0b225c132043a4b1be8c85abb8f083",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party GlobalSign CAA docs checked 2026-12-15 (https://support.globalsign.com/customer/portal/articles/2851274-how-to-add-dns-caa-record-to-a-dns-zone-file): confirms official CAA issuer domain globalsign.com. Refreshed December 17 queue verification date."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "godaddy-caa",
+        "detection_type": "caa",
+        "pattern": "godaddy.com"
+      },
+      "before": "aa2698e892c27802dbf26fb7f462753f047e3f34896e20247fcb8bf9f886e5be",
+      "after": "ab4944ea472307937c1e81f7f6be62d4fa7109577274a59bebf40bf17bc5dae3",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party GoDaddy CAA docs checked 2026-12-15 (https://www.godaddy.com/help/edit-a-caa-record-27289): confirms official CAA issuer domain godaddy.com. Refreshed December 17 queue verification date."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ssl-com-caa",
+        "detection_type": "caa",
+        "pattern": "ssl.com"
+      },
+      "before": "be0f583976e5d5b44c8741bb0e631e62bdff28b6209da3778ecee5a81a71d55a",
+      "after": "b1ecb412a42d33e8434b33682aecca17b4cb3267810aacfd68e520c43162bd48",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party SSL.com CAA docs checked 2026-12-15 (https://www.ssl.com/how-to/configure-caa-records-to-authorize-ssl-com/): confirms official CAA issuer domain ssl.com. Refreshed December 17 queue verification date."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "webflow",
+        "detection_type": "cname",
+        "pattern": "^cdn\\.webflow\\.com\\.?$"
+      },
+      "before": "a02d1fdf2d257ee8a2bdd88e419c9a435dde4acee59c4a5e0e4ba731240af84c",
+      "after": "2518ae0d74e98714fe1dd1f0b953ee67622c7b60a1dcba9caa08376cf9e6d692",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Webflow custom-domain docs checked 2026-12-15 (https://help.webflow.com/hc/en-us/articles/33961239562387-Manually-connect-a-custom-domain): prints CNAME target cdn.webflow.com. Refreshed December 17 queue verification date."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "webflow",
+        "detection_type": "subdomain_txt",
+        "pattern": "_webflow:^one-time-verification="
+      },
+      "before": "5bad3798125b9c902cefc80c948698103eca7018625794274d4fc686dbdc92ec",
+      "after": "318484157f703f1d09c65ac88b213c0f7faa45c41eda9acb3b0dc9482ebfcf4f",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Webflow custom-domain docs checked 2026-12-15 (https://help.webflow.com/hc/en-us/articles/33961239562387-Manually-connect-a-custom-domain): prints TXT host _webflow with value prefix one-time-verification=. Refreshed December 17 queue verification date."
+    },
+    {
+      "rule": {
+        "source": "productivity.yaml",
+        "slug": "atlassian",
+        "detection_type": "txt",
+        "pattern": "^atlassian-domain-verification="
+      },
+      "before": "6ecf5ffd37f58b5ae3cc909bd1134625817541a0c394e0f602a79d7cc218be01",
+      "after": "85ba0fb148fe75c9df9aa151462c3d3c3e8d52d7dde2340ed6c346e330b021da",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Atlassian Support checked 2026-12-15 (https://support.atlassian.com/user-management/docs/verify-a-domain-to-manage-accounts/): prints atlassian-domain-verification=<token> DNS TXT verification prefix. Updated canonical URL, hedged description, and set verified date."
+    },
+    {
+      "rule": {
+        "source": "productivity.yaml",
+        "slug": "monday",
+        "detection_type": "txt",
+        "pattern": "^monday-domain-verification="
+      },
+      "before": "881d44b942257db0d2bf8125319a2c4d51172139564e2d91d182d6dabd698fbb",
+      "after": "605b71c794a2d947105f07d8076e33fe2f7746c8c291edf3f6fe69d6a5f0cf79",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party monday.com Support checked 2026-12-15 (https://support.monday.com/hc/en-us/articles/16912384912914-Claim-your-business-domain-on-monday-com): prints monday-domain-verification= DNS TXT verification prefix. Updated canonical URL, hedged description, and set verified date."
+    },
+    {
+      "rule": {
+        "source": "productivity.yaml",
+        "slug": "zoom",
+        "detection_type": "txt",
+        "pattern": "^ZOOM_verify_"
+      },
+      "before": "55ccd3c626f735c2f93881109375254c8d70ffb4bb7df17dd1e84751dd42fe0e",
+      "after": "c433f98cc98426947c21bb02b66cabcde039d1ca487165d4074b62ad35006e4e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Zoom docs checked 2026-12-15 (https://support.zoom.us/hc/en-us/articles/203395207-Getting-started-with-associated-domains and https://developers.zoom.us/docs/integrations/create/): prints ZOOM_verify_ DNS TXT prefix. Updated canonical URL, hedged description, and set verified date."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "duo",
+        "detection_type": "txt",
+        "pattern": "^duo_sso_verification="
+      },
+      "before": "379afb9d953d0448c6d454e2ff56ea4bb3feaf290d57047c2b206f5e0e7b158f",
+      "after": "7336d58069336e0749c866fedfe68c3725f0eccafaf4671ec2928055c9619c52",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Cisco Duo SSO docs checked 2026-12-15 (https://duo.com/docs/sso): confirms duo_sso_verification= DNS TXT permitted-domain verification prefix. Hedged description and set verified date."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "hibp",
+        "detection_type": "txt",
+        "pattern": "^have-i-been-pwned-verification="
+      },
+      "before": "da017f4705e9017bef11e0c111b2f571745b3aee0adba14f0b2ca3207c7ddac3",
+      "after": "7912a9e0db82c318760b02d2b532fc5f4f4c2f4acf688826dfca02f281ed971f",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Have I Been Pwned Domain Search docs checked 2026-12-15 (https://haveibeenpwned.com/DomainSearch): confirms have-i-been-pwned-verification= root DNS TXT verification prefix. Hedged description and set verified date."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "knowbe4",
+        "detection_type": "txt",
+        "pattern": "^knowbe4-site-verification="
+      },
+      "before": "270ccaa143cf98082959b76bfe449e8b8066b8218523286f9509d23f28d884ff",
+      "after": "f0449cb98c4d9e05fc97668740b1ef309ed7ad73451fdf49eca04de670bccd9a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party KnowBe4 KSAT Allowed Domains support docs checked 2026-12-15: confirms knowbe4-site-verification= root DNS TXT verification prefix. Hedged description and set verified date."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "snyk",
+        "detection_type": "txt",
+        "pattern": "^snyk-site-verification="
+      },
+      "before": null,
+      "after": "5f8b35e1cc8c601e4ef16215f6edf317b22e0e7701f67b63107fecd92811f11b",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Snyk domain-verification docs checked 2026-12-15 (https://docs.snyk.io/): supports DNS TXT site-verification token; anchored pattern at start of TXT value and hedged description."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "snyk",
+        "detection_type": "txt",
+        "pattern": "snyk-site-verification="
+      },
+      "before": "759b07ff2978e7804c3a6b9912e83d1455662c30523a22462b71caf9a5b4296a",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "Replaced unanchored substring TXT rule snyk-site-verification= with anchored ^snyk-site-verification= to reject mid-string TXT notes."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "workspace-one",
+        "detection_type": "cname",
+        "pattern": "vmwareidentity.com"
+      },
+      "before": null,
+      "after": "7e90d684369d2f658cd5b0cb35d50483eb203ade4b8bd745b081367d6b192a07",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Broadcom/Omnissa Workspace ONE Access docs checked 2026-12-15 (https://docs.omnissa.com/category/Workspace_ONE_Access): confirms legacy vmwareidentity.com tenant namespace; switched to label-boundary domain-shaped suffix matching and hedged to DNS delegation only."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "workspace-one",
+        "detection_type": "cname",
+        "pattern": "vmwareidentity\\.com$"
+      },
+      "before": "e8f5c8c5d29adcbe245a34fb9772c81713f8c57c95d1781dbcb6112d2e8ff88f",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "Replaced unanchored end-only regex vmwareidentity\\.com$ (which matched lookalikes such as evilvmwareidentity.com) with label-boundary domain-shaped suffix vmwareidentity.com."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "workspace-one",
+        "detection_type": "cname",
+        "pattern": "workspaceoneaccess.com"
+      },
+      "before": null,
+      "after": "0cfc8b5fb1f1f1f4a041d9d40d6895236632ba7568012ec9e69c8258c8fa3544",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Broadcom/Omnissa Workspace ONE Access docs checked 2026-12-15 (https://docs.omnissa.com/category/Workspace_ONE_Access): confirms workspaceoneaccess.com tenant namespace; switched to label-boundary domain-shaped suffix matching and hedged to DNS delegation only."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "workspace-one",
+        "detection_type": "cname",
+        "pattern": "workspaceoneaccess\\.com$"
+      },
+      "before": "21f5a4c292d827339f0106201ad6bcbcee473145fc6a2f0e94e7900aa2f50e45",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "Replaced unanchored end-only regex workspaceoneaccess\\.com$ (which matched lookalikes such as evilworkspaceoneaccess.com) with label-boundary domain-shaped suffix workspaceoneaccess.com."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "zscaler",
+        "detection_type": "txt",
+        "pattern": "^zscaler-domain-verification="
+      },
+      "before": "a8ae19440bc362531e561c25c386cf15035d6a0d70c2a34e20ea611ba7a71b80",
+      "after": "b9abcd4395d6aa051ebf68bee2bf75ac46c135909060ceb288c2824600f1aa86",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": null,
+      "reason": "Tightened Zscaler fingerprint to match_mode=all so the corroborating bare 'zscaler' pattern cannot false-positive standalone on unrelated TXT notes; hedged description. Kept undated because public Zscaler docs do not print the literal prefix verbatim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "zscaler",
+        "detection_type": "txt",
+        "pattern": "zscaler"
+      },
+      "before": "258b7c12abf2dd9ddd30f54128ab4e087b91d1c8b4369b59af59138e6e88dcdd",
+      "after": "7168fc89b9e523592bde342c0e5765a77d456e80f1699a715f4ccc4e45b460be",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": null,
+      "reason": "Tightened Zscaler fingerprint to match_mode=all (mirroring CrowdStrike) so bare 'zscaler' acts solely as corroboration alongside ^zscaler-domain-verification= rather than matching arbitrary TXT comments."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "salesforce",
+        "detection_type": "cname_target",
+        "pattern": "siteforce.com"
+      },
+      "before": "0b180afe974c86584a071f8ee4e3d90f3a4053c456347717126261dd00d76f78",
+      "after": "96c6618f7f85472cabb52999782fddf63905c562f8fb393766be8c808bb50309",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-15",
+      "source_checked_on": "2026-12-15",
+      "reason": "First-party Salesforce Help checked 2026-12-15 (https://help.salesforce.com/s/articleView?id=platform.siteforce_domains.htm): documents [CustomDomain].[18-char-OrgID].live.siteforce.com custom-domain CNAME targets under siteforce.com. Refreshed December 16 queue verification date."
     }
   ]
 }

@@ -37,13 +37,13 @@ fingerprints:
   - type: txt
     pattern: ^knowbe4-site-verification=
     reference: https://www.knowbe4.com/products/security-awareness-training
+    verified: '2026-12-15'
     description: >-
-      KnowBe4 domain-verification TXT (KnowBe4 is a security-
-      awareness and phishing-simulation training vendor).
-      Indicates the domain is registered with a KnowBe4 account,
-      typically so that simulated-phishing campaigns can send
-      from a tenant-owned domain. Does not by itself prove
-      active training rollout.
+      KnowBe4 allowed-domain verification TXT prefix
+      (`knowbe4-site-verification=`). KnowBe4's allowed-domain
+      verification workflow publishes this TXT prefix at the root
+      domain. Observes that verification record; does not establish
+      active training campaigns or current subscription status.
   - type: spf
     pattern: _spf.psm.knowbe4.com
     reference: https://www.knowbe4.com/products/phisher
@@ -312,25 +312,23 @@ fingerprints:
   slug: zscaler
   category: Security & Compliance
   confidence: high
+  match_mode: all
   detections:
   - type: txt
     pattern: ^zscaler-domain-verification=
     reference: https://help.zscaler.com/zia
     description: >-
-      Zscaler domain-verification TXT (Zscaler is a Secure
-      Service Edge / SASE vendor providing ZIA and ZPA).
-      Indicates the domain is registered with a Zscaler
-      tenant. Does not distinguish ZIA (Internet Access) from
-      ZPA (Private Access) deployments.
+      Zscaler domain-verification TXT prefix. Observes a DNS TXT
+      record starting with `zscaler-domain-verification=`. Does not
+      distinguish ZIA from ZPA or establish active deployment.
   - type: txt
     pattern: zscaler
     reference: https://help.zscaler.com/zia
     description: >-
-      Catch-all TXT pattern containing the literal string
-      "zscaler", for legacy or non-standard verification
-      records. Lower specificity than the prefixed form;
-      subject to false positives on TXT records that mention
-      Zscaler in unrelated contexts.
+      Corroborating TXT pattern containing the literal string
+      "zscaler" paired under `match_mode: all` with the anchored
+      `^zscaler-domain-verification=` prefix so unrelated TXT notes
+      mentioning Zscaler cannot match standalone.
 - name: Wiz Security
   slug: wiz
   category: Security & Compliance
@@ -369,11 +367,13 @@ fingerprints:
   - type: txt
     pattern: ^have-i-been-pwned-verification=
     reference: https://haveibeenpwned.com/DomainSearch
+    verified: '2026-12-15'
     description: >-
-      Have I Been Pwned domain-verification TXT (Troy Hunt's
-      breach-notification service). Indicates the domain owner
-      has claimed domain-level breach monitoring on the
-      service.
+      Have I Been Pwned domain-search verification TXT prefix.
+      HIBP's domain-search verification documents publishing
+      `have-i-been-pwned-verification=<token>` at the apex.
+      Observes that verification record; does not establish active
+      monitoring or notification configuration.
 - name: Duo Security
   slug: duo
   category: Security & Compliance
@@ -382,13 +382,12 @@ fingerprints:
   - type: txt
     pattern: ^duo_sso_verification=
     reference: https://duo.com/docs/sso
+    verified: '2026-12-15'
     description: >-
-      Duo Security SSO domain-verification TXT (Duo is a
-      Cisco-owned MFA and zero-trust-access vendor). Indicates
-      the domain is registered with Duo SSO, typically as part
-      of a Single Sign-On deployment. Does not prove MFA is
-      enforced on user accounts; the SSO tenant claim is
-      administrative.
+      Cisco Duo SSO permitted-domain verification TXT prefix.
+      Duo's SSO documentation specifies publishing a TXT record
+      prefixed with `duo_sso_verification=`. Observes that record;
+      does not establish active SSO routing or MFA enforcement.
 - name: Okta
   slug: okta
   category: Security & Compliance
@@ -809,13 +808,15 @@ fingerprints:
       registered with a Snyk tenant, typically for SSO or
       web-asset-scanning authorization.
   - type: txt
-    pattern: snyk-site-verification=
+    pattern: ^snyk-site-verification=
     reference: https://docs.snyk.io/
+    verified: '2026-12-15'
     description: >-
-      Alternative Snyk site-verification TXT format used for
-      web-asset scanning authorization. Same administrative-
-      binding semantics; web-asset scanning requires this
-      verification to confirm ownership before scanning.
+      Anchored Snyk web-asset site-verification TXT prefix. Snyk's
+      domain-verification guide supports a DNS TXT verification
+      token for web-asset scanning authorization. Observes that
+      prefixed record; does not establish active scanning or
+      subscription status.
 - name: Sonatype
   slug: sonatype
   category: Security & Compliance
@@ -896,22 +897,26 @@ fingerprints:
   confidence: medium
   detections:
   - type: cname
-    pattern: workspaceoneaccess\.com$
+    pattern: workspaceoneaccess.com
     reference: https://docs.omnissa.com/category/Workspace_ONE_Access
+    verified: '2026-12-15'
     description: >-
-      CNAME terminating in workspaceoneaccess.com, VMware
-      Workspace ONE Access (formerly VMware Identity Manager,
-      acquired by Broadcom in 2023). Indicates the domain
-      delegates an identity subdomain to Workspace ONE.
+      Domain-shaped CNAME suffix terminating at
+      `workspaceoneaccess.com` (Workspace ONE Access cloud tenant
+      namespace). Uses DNS label-boundary matching so prefix and
+      suffix lookalikes do not match. Observes DNS delegation only;
+      does not establish active sign-in traffic or current vendor
+      contract status.
   - type: cname
-    pattern: vmwareidentity\.com$
+    pattern: vmwareidentity.com
     reference: https://docs.omnissa.com/category/Workspace_ONE_Access
+    verified: '2026-12-15'
     description: >-
-      CNAME terminating in vmwareidentity.com, the legacy
-      VMware Identity Manager domain that predates the
-      Workspace ONE rebrand. Functionally equivalent to the
-      `workspaceoneaccess.com` form; some tenants still use
-      the legacy CNAME.
+      Domain-shaped CNAME suffix terminating at legacy
+      `vmwareidentity.com` (legacy VMware Identity Manager cloud
+      namespace). Uses DNS label-boundary matching so prefix and
+      suffix lookalikes do not match. Observes DNS delegation only;
+      does not establish active sign-in traffic or current use.
 - name: QuoVadis
   slug: quovadis
   category: Security
