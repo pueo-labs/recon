@@ -93,7 +93,7 @@ Summary: Look up multiple domains from a file.
 ## `recon cache`
 
 Kind: group
-Summary: Manage the CT subdomain cache and TenantInfo result cache.
+Summary: Manage the certificate-transparency cache and the lookup result cache.
 Children: `clear`, `show`
 
 No parameters.
@@ -260,7 +260,7 @@ Summary: Check for and install the latest recon release.
 ## `recon cache clear`
 
 Kind: command
-Summary: Clear the CT subdomain cache and result cache for a domain.
+Summary: Clear the certificate-transparency cache and the lookup result cache.
 
 | Name | Kind | Tokens | Required | Type | Default | Choices |
 |---|---|---|---|---|---|---|

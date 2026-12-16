@@ -26,7 +26,10 @@ from recon_tool.formatter import get_console, get_err_console, render_error
 from recon_tool.formatter.theme import ERROR, SUCCESS, WARNING, spinner_kwargs
 from recon_tool.validator import strip_control_chars, validate_domain
 
-fingerprints_app = typer.Typer(help="Inspect the built-in fingerprint catalog.")
+fingerprints_app = typer.Typer(
+    help="Inspect the built-in fingerprint catalog.",
+    no_args_is_help=True,
+)
 HUMAN_SEARCH_PREVIEW_LIMIT = 10
 _MAX_CORPUS_FILE_BYTES = 1024 * 1024
 _MAX_CORPUS_LINE_BYTES = 1024
