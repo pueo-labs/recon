@@ -101,6 +101,7 @@ def test_list_category_filter_with_no_matches_exits_cleanly() -> None:
 
     assert result.exit_code == 0
     assert "No signals match those filters" in result.output
+    assert "recon signals list" in result.output
 
 
 @pytest.mark.parametrize("value", ["", "   "])

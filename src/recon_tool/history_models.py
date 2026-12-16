@@ -21,6 +21,7 @@ __all__ = [
     "UNTRUSTED_DATA_NOTICE",
     "VALID_HISTORY_FACT_KINDS",
     "VALID_HISTORY_SOURCE_ROLES",
+    "HistoryCompareCategory",
     "HistoryCompareOptions",
     "HistoryComparison",
     "HistoryConfig",
@@ -64,6 +65,8 @@ HistorySourceRole = Literal[
     "user_realm",
 ]
 VALID_HISTORY_SOURCE_ROLES: tuple[str, ...] = get_args(HistorySourceRole)
+
+HistoryCompareCategory = Literal["email"]
 
 HISTORY_DB_NAME = "history.sqlite3"
 DEFAULT_MAX_RUNS = 1000

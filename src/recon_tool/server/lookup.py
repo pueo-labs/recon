@@ -15,7 +15,7 @@ import logging
 import time
 import uuid
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
     from recon_tool.formatter.briefing import BriefingView
@@ -179,7 +179,7 @@ def _lookup_tenant_cut_lines(label: str, joined: str, note: str | None) -> list[
 )
 async def lookup_tenant(
     domain: str,
-    format: str = "text",
+    format: Literal["text", "json", "markdown"] = "text",
     explain: bool = False,
     ctx: ToolContext | None = None,
 ) -> str:

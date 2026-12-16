@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import json
 from dataclasses import replace
+from typing import Any, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -344,7 +345,7 @@ class TestErrors:
     @pytest.mark.asyncio
     async def test_invalid_format(self) -> None:
         with pytest.raises(ToolError, match="invalid format"):
-            await lookup_tenant("example.com", format="xml")
+            await lookup_tenant("example.com", format=cast("Any", "xml"))
 
     @pytest.mark.asyncio
     @patch(RESOLVE_PATH, new_callable=AsyncMock)

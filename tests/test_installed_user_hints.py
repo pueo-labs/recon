@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from typing import Literal
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -46,7 +47,9 @@ def test_sparse_guidance_is_a_complete_url_in_cli_and_json(structured: bool) -> 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("output_format", ["text", "json", "markdown"])
-async def test_mcp_guidance_uses_the_same_installed_user_url(output_format: str) -> None:
+async def test_mcp_guidance_uses_the_same_installed_user_url(
+    output_format: Literal["text", "json", "markdown"],
+) -> None:
     info = merge_results([SourceResult(source_name="dns_records")], "example.com")
     with patch("recon_tool.server.lookup.cache_get", return_value=(info, [])):
         result = await lookup_tenant("example.com", format=output_format)
