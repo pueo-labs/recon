@@ -133,6 +133,21 @@ def test_list_filter_with_no_matches_exits_cleanly() -> None:
 
     assert result.exit_code == 0
     assert "No fingerprints match those filters" in result.output
+    assert "recon fingerprints list" in result.output
+
+
+def test_list_unknown_detection_type_prints_available_types() -> None:
+    result = runner.invoke(app, ["fingerprints", "list", "--type", "zzz-no-such-type"])
+
+    assert result.exit_code == 0
+    assert "No fingerprints match those filters" in result.output
+    assert "Available detection types:" in result.output
+    assert "txt" in result.output
+    assert "recon fingerprints list" in result.output
+
+    json_result = runner.invoke(app, ["fingerprints", "list", "--type", "zzz-no-such-type", "--json"])
+    assert json_result.exit_code == 0
+    assert json.loads(json_result.stdout) == []
 
 
 @pytest.mark.parametrize(

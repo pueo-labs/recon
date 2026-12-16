@@ -89,6 +89,7 @@ def signals_list(
     console = get_console()
     if not sigs:
         console.print("  No signals match those filters.")
+        console.print("  [dim]Browse the public signal catalog: recon signals list[/dim]")
         return
     console.print()
     print_indented(console, f"{len(sigs)} signal{'s' if len(sigs) != 1 else ''}", indent=2, style="bold")

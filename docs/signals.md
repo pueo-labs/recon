@@ -12,8 +12,10 @@ for why this distinction matters.
   depend on other signals firing (`requires_signals`). No third pass, no
   absence engine firing by default: `expected_counterparts` is available for
   user customisation but no built-in signal uses it.
-- **Additive only:** custom signals in `~/.recon/signals.yaml` extend; they
-  cannot override built-ins.
+- **Additive only:** custom signals in `signals.yaml` inside recon's resolved
+  config directory (`RECON_CONFIG_DIR`, existing legacy `~/.recon/`, or the XDG
+  config base; run `recon doctor` to print the active path) extend; they cannot
+  override built-ins.
 
 ## Design rules
 
@@ -37,8 +39,10 @@ doesn't ship.
 
 ## Custom signals
 
-Drop a `signals.yaml` in `~/.recon/`. Invalid entries are skipped with a
-warning. Example:
+Drop a `signals.yaml` in recon's resolved config directory (`recon doctor`
+prints the active path; fresh installs use the XDG config dir, while existing
+legacy `~/.recon/` installs continue to read `~/.recon/signals.yaml`). Invalid
+entries are skipped with a warning. Example:
 
 ```yaml
 signals:

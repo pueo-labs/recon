@@ -418,7 +418,7 @@ first-class conflict coverage.
 }
 ```
 
-`chain` is the matched subsequence of hops, not the full original CNAME chain. Each motif fires on observable structure only, never an ownership claim. The built-in motif catalog is [`src/recon_tool/data/motifs.yaml`](../src/recon_tool/data/motifs.yaml) in the source tree and can be extended via `~/.recon/motifs.yaml` (additive only).
+`chain` is the matched subsequence of hops, not the full original CNAME chain. Each motif fires on observable structure only, never an ownership claim. The built-in motif catalog is [`src/recon_tool/data/motifs.yaml`](../src/recon_tool/data/motifs.yaml) in the source tree and can be extended via `motifs.yaml` in recon's resolved config directory (`RECON_CONFIG_DIR`, existing legacy `~/.recon/`, or XDG config dir; additive only).
 
 Every built-in marker declares `match_mode: dns_suffix`. Its patterns must be
 valid ASCII hostnames; a hop matches an exact name or a child at a DNS-label

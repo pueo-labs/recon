@@ -13,6 +13,7 @@ branch coverage (B4).
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import Any, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -178,7 +179,7 @@ class TestExplainDag:
     async def test_invalid_format_rejected(self, mock_resolve: AsyncMock) -> None:
         mock_resolve.return_value = (_info("gamma.invalid"), SAMPLE_RESULTS)
         with pytest.raises(ToolError, match="output_format must be"):
-            await explain_dag("gamma.invalid", "svg")
+            await explain_dag("gamma.invalid", cast("Any", "svg"))
 
     @pytest.mark.asyncio
     async def test_validation_failure(self) -> None:

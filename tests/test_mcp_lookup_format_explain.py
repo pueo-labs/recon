@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from dataclasses import replace
+from typing import Literal
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -37,7 +38,10 @@ def _isolated_server_state() -> Iterator[None]:
 @pytest.mark.parametrize("explain", [False, True])
 @pytest.mark.parametrize("degraded", [False, True])
 async def test_lookup_explain_is_observable_in_every_accepted_format(
-    monkeypatch: pytest.MonkeyPatch, output_format: str, explain: bool, degraded: bool
+    monkeypatch: pytest.MonkeyPatch,
+    output_format: Literal["text", "json", "markdown"],
+    explain: bool,
+    degraded: bool,
 ) -> None:
     info = replace(SAMPLE_INFO, degraded_sources=("dns:dmarc",) if degraded else ())
     resolve = AsyncMock(return_value=(info, SAMPLE_RESULTS))
@@ -82,7 +86,9 @@ def _record(status: ExplanationLineageStatus) -> ExplanationRecord:
 @pytest.mark.parametrize("output_format", ["text", "markdown", "json"])
 @pytest.mark.parametrize("lineage", list(ExplanationLineageStatus))
 async def test_lookup_formats_preserve_each_lineage_qualification(
-    monkeypatch: pytest.MonkeyPatch, output_format: str, lineage: ExplanationLineageStatus
+    monkeypatch: pytest.MonkeyPatch,
+    output_format: Literal["text", "json", "markdown"],
+    lineage: ExplanationLineageStatus,
 ) -> None:
     monkeypatch.setattr("recon_tool.server.app.resolve_tenant", AsyncMock(return_value=(SAMPLE_INFO, SAMPLE_RESULTS)))
     record = _record(lineage)

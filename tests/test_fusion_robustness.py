@@ -15,7 +15,7 @@ import json
 import time
 from dataclasses import replace
 from pathlib import Path
-from typing import Unpack
+from typing import Any, Unpack, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -445,7 +445,7 @@ class TestMCPErrorPaths:
         from recon_tool.server import explain_dag
 
         with pytest.raises(ToolError, match="output_format"):
-            asyncio.run(explain_dag("alpha.invalid", output_format="png"))
+            asyncio.run(explain_dag("alpha.invalid", output_format=cast("Any", "png")))
 
 
 # ── Build a tiny network in-memory for inference smoke ────────────────

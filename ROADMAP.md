@@ -46,8 +46,9 @@ the model and graph defaults stay unchanged.
 
 The December 14-15 waves cover DMARC qualifiers, the [December 14-15 verified
 catalog rounds](docs/catalog-maintenance.md#december-15-reference-rechecks-and-expansion)
-(890 entries, 1,162 detections, 409 dated / 35.2 percent, including five
-lookalike-hardened CNAME regex rules), [offline artifact
+(890 entries, 1,162 detections, 418 dated / 36.0 percent, including nine
+lookalike-hardened CNAME/TXT rules and the December 16-17 first-party refresh),
+[offline artifact
 checks](docs/observation-capsules.md#compare), the opt-in resumable CertSpotter
 CT fallback queue (`recon ct-queue`, #480), opt-in local SQLite run history and
 read-only local MCP comparisons (`recon history`,
@@ -61,27 +62,28 @@ Beta PPF caching (33x single-domain / 48x 100-domain inference speedup), and
 checkpoint](docs/performance.md#component-compiled-bayesian-inference-and-safeguarded-beta-ppf-v2310)),
 plus the complete nine-node Bayesian and `fusion.py` mathematical sensitivity
 audits ([evidence sensitivity](docs/evidence-sensitivity.md#full-nine-node-credal-bounds-prior-sensitivity-and-per-slug-saturation)),
-and the post-`v2.32.0` polish batch (#490 through #495: `python3` POSIX consumer
-verification, unified partial `user_realm` classification, resolved XDG path
-docs, validated history filters, deduplicated default-briefing AI insights, and
-line-numbered `ct-queue` admission/next-step errors).
+the `v2.32.1` polish batch (#490 through #495), and the post-`v2.32.1`
+claim-truth, renderer-caveat, MCP input-schema, CLI discovery-hint, and Wave 7
+catalog passes (#502 through #504).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
-[v2.32.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.32.0)
+[v2.32.1 release](https://github.com/pueo-labs/recon/releases/tag/v2.32.1)
 passed hosted CI and artifact verification.
 The public Scorecard service could not evaluate SAST on recent revisions
 (upstream `ossf/scorecard#5382`). Follow
 [#464](https://github.com/pueo-labs/recon/issues/464) without lowering the
 required score.
 
-1. Review the remaining December 16 catalog queue (`clerk`, `salesforce`) using
-   the
-   [maintenance procedure](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts)
-   (their static HTML docs did not render the literal targets during the
-   December 14 check; `cdn77`, `classy`, and `ngrok` are refreshed).
+1. Continue the catalog freshness queue using the
+   [maintenance procedure](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts):
+   recheck the nine `2026-07-25` detections (due December 25), revisit `clerk`
+   (`worker.clerkprod-cloudflare.net`) if Clerk publishes that literal target,
+   and continue auditing never-reviewed rules in `productivity.yaml`,
+   `security.yaml`, `surface.yaml`, `verifications.yaml`, and `verticals.yaml`.
    Keep private inputs local and publish only supported patterns and fixtures.
-2. Run the [first-time reader exercise](docs/roadmap.md#measure-the-first-evidence-handoff)
-   on synthetic cases. Its purpose is to measure whether a new reader can
-   tell an empty result from an unavailable source.
+2. Run a live human [first-time reader exercise](docs/roadmap.md#measure-the-first-evidence-handoff)
+   on synthetic cases (the December 15 synthetic 4-scenario replay closed five
+   renderer and curation defects in #502; live human comprehension remains
+   unmeasured).
 3. Keep fixing reproducible defects through the
    [maintenance waves](docs/roadmap.md#maintenance-waves). Run
    `uv sync --locked` and `uv run python scripts/check.py` before pushing.
@@ -132,7 +134,7 @@ The ordered work is:
    drift round remains a measurement contract, not a source of automatic
    catalog promotion.
 3. Run renderer parity review on every release that changes human output.
-4. Keep the 29-family claim audit, all three MCP SDK pins, full test gate, release
+4. Keep the 30-family claim audit, all three MCP SDK pins, full test gate, release
    provenance, and channel parity blocking.
 5. Use concrete bug reports and reproducible operator examples to justify any
    new composition surface.
@@ -198,7 +200,9 @@ silent-failure, and contract-preserving fixes.
 | v2.20 | Shipped | Installation and update recovery, accessible prose, and the native Omarchy panel |
 | v2.21 | Shipped; maintenance continues | Collection truth, the Python 3.15 toolchain, and the interface rules from the October issue sweep |
 | v2.22 through v2.26 | Shipped | Collection isolation, catalog tooling, typing, operator fixes and the encrypted DNS view |
-| v2.27 | Shipped, maintenance continues | Registry publication, catalog reviews, evidence sensitivity and offline artifact integrity |
+| v2.27 | Shipped | Registry publication, catalog reviews, evidence sensitivity and offline artifact integrity |
+| v2.28 through v2.31 | Shipped | Pure-Python TXT/batch/Bayesian performance work, nine-node sensitivity audits, and verified catalog waves |
+| v2.32 | Shipped, maintenance continues | Opt-in resumable CertSpotter CT fallback queue, local SQLite run history with read-only local MCP tools, and claim-truth, renderer, schema, and catalog polish |
 | v3.0, conditional | Not scheduled | Exists only if a genuine claim or observation contract change cannot remain additive; otherwise v2 remains current |
 
 The fusion omitted-choice change is claim-neutral compatibility debt. The
