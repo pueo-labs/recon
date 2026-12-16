@@ -176,8 +176,8 @@
 </text><text class="recon-demo-r7" x="24.4" y="630" textLength="707.6" clip-path="url(#recon-demo-line-25)">login.example.com,&#160;support.example.com,&#160;status.example.com</text><text class="recon-demo-r5" x="1000.4" y="630" textLength="12.2" clip-path="url(#recon-demo-line-25)">
 </text><text class="recon-demo-r5" x="1000.4" y="654.4" textLength="12.2" clip-path="url(#recon-demo-line-26)">
 </text><text class="recon-demo-r6" x="0" y="678.8" textLength="97.6" clip-path="url(#recon-demo-line-27)">Insights</text><text class="recon-demo-r5" x="1000.4" y="678.8" textLength="12.2" clip-path="url(#recon-demo-line-27)">
-</text><text class="recon-demo-r7" x="24.4" y="703.2" textLength="744.2" clip-path="url(#recon-demo-line-28)">Federated&#160;identity&#160;observed;&#160;identity-vendor&#160;indicators:&#160;Okta</text><text class="recon-demo-r5" x="1000.4" y="703.2" textLength="12.2" clip-path="url(#recon-demo-line-28)">
-</text><text class="recon-demo-r7" x="24.4" y="727.6" textLength="902.8" clip-path="url(#recon-demo-line-29)">Email&#160;security:&#160;observed&#160;controls:&#160;DMARC&#160;reject,&#160;DKIM,&#160;SPF&#160;strict,&#160;MTA-STS</text><text class="recon-demo-r5" x="1000.4" y="727.6" textLength="12.2" clip-path="url(#recon-demo-line-29)">
+</text><text class="recon-demo-r6" x="24.4" y="703.2" textLength="902.8" clip-path="url(#recon-demo-line-28)">Email&#160;security:&#160;observed&#160;controls:&#160;DMARC&#160;reject,&#160;DKIM,&#160;SPF&#160;strict,&#160;MTA-STS</text><text class="recon-demo-r5" x="1000.4" y="703.2" textLength="12.2" clip-path="url(#recon-demo-line-28)">
+</text><text class="recon-demo-r7" x="24.4" y="727.6" textLength="744.2" clip-path="url(#recon-demo-line-29)">Federated&#160;identity&#160;observed;&#160;identity-vendor&#160;indicators:&#160;Okta</text><text class="recon-demo-r5" x="1000.4" y="727.6" textLength="12.2" clip-path="url(#recon-demo-line-29)">
 </text><text class="recon-demo-r5" x="1000.4" y="752" textLength="12.2" clip-path="url(#recon-demo-line-30)">
 </text>
     </g>

@@ -852,7 +852,7 @@ def _render_insights(info: TenantInfo, verbose: bool, confidence_mode: str) -> T
     if score_line is not None:
         _append_wrapped_lines(ins, score_line, max_width, "bold")
 
-    display_insights, overflow_count = cap_insights(ordered_insights, verbose)
+    display_insights, overflow_count = cap_insights(ordered_insights, verbose, has_score_line=score_line is not None)
 
     for insight in display_insights:
         _append_wrapped_lines(ins, insight, max_width, "dim")

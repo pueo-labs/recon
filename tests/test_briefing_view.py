@@ -282,3 +282,58 @@ def test_metadata_conditioned_signal_never_collapses_into_slug_signal() -> None:
         "Identity-vendor indicator with complex SPF delegation observed: Okta",
     )
     assert curate_insights(lines) == list(lines)
+
+
+def test_email_security_colon_line_promotes_first_within_five_line_cap() -> None:
+    """Current 'Email security:' wording promotes ahead of other insights without exceeding the 5-line cap."""
+    from recon_tool.formatter.briefing import briefing_insights
+
+    insights = (
+        "Federated identity observed; identity-vendor indicators: Okta",
+        "Certificate issuance concentrated at one issuer",
+        "Email security: observed controls: DMARC reject, DKIM",
+        "Legacy protocol indicator observed",
+        "Tenant region reported as NA",
+        "CDN fronting observed at the apex",
+    )
+    info = _rich(insights=insights)
+    score_line, ordered = briefing_insights(info, "hedged")
+    assert score_line == "Email security: observed controls: DMARC reject, DKIM"
+    assert score_line not in ordered
+
+    view = build_briefing(info, confidence_mode="hedged", detailed=False)
+    assert view.insights_display[0] == "Email security: observed controls: DMARC reject, DKIM"
+    assert len(view.insights_display) == 5
+    assert view.insights_note() == "1 more, use --plain --full to see all"
+
+
+def test_curate_insights_drops_current_claim_safe_restatements_and_caa_dump() -> None:
+    """Claim-safe labels that only restate Services or Provider rows are curated out of default views."""
+    from recon_tool.formatter.insight_curation import collapse_dual_provider_family, curate_insights
+
+    lines = (
+        "Federated identity observed; identity-vendor indicators: Okta",
+        "Email security: observed controls: DMARC reject, DKIM",
+        "CAA issuer authorization observed: Let's Encrypt",
+        "Multiple security-vendor indicators observed: Proofpoint, Okta",
+        "Collaboration-platform indicators observed: Slack, Notion, Miro",
+        "Multiple AI, collaboration, or cloud-platform indicators observed: Slack, Notion, Miro, Vercel",
+        "Email-security vendor and primary-provider indicators co-observed: Proofpoint",
+        "Microsoft 365 and Google Workspace indicators co-observed: Microsoft 365, Google Workspace",
+        "Secondary email-service indicator co-observed with an MX-based primary: Google Workspace",
+        "AI-platform indicators observed: OpenAI",
+    )
+    assert curate_insights(lines) == [
+        "Federated identity observed; identity-vendor indicators: Okta",
+        "Email security: observed controls: DMARC reject, DKIM",
+        "AI-platform indicators observed: OpenAI",
+    ]
+
+    # Dual-provider family collapse also handles current claim-safe labels directly.
+    collapsed = collapse_dual_provider_family(
+        [
+            "Secondary email-service indicator co-observed with an MX-based primary: Google Workspace",
+            "Microsoft 365 and Google Workspace indicators co-observed: Microsoft 365, Google Workspace",
+        ]
+    )
+    assert collapsed == ["Microsoft 365 and Google Workspace indicators co-observed: Microsoft 365, Google Workspace"]

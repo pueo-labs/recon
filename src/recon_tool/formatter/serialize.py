@@ -677,17 +677,25 @@ def _with_plain_caveats(data: dict[str, Any], info: TenantInfo) -> dict[str, Any
     The same two caveats the panel, ``--md`` and MCP text carry
     (``formatter/caveats.py``). The display name is bounded before the
     qualifier is appended, so the shared display bound can never cut the
-    ``(unverified)`` word off.
+    ``(unverified)`` word off. When ``display_name`` is omitted on a sparse
+    or empty record, ``reserved_name_note`` still follows ``queried_domain``.
     """
     reserved = reserved_name_statement(info)
     out: dict[str, Any] = {}
+    placed_reserved = False
     for key, value in data.items():
         if key != "display_name":
             out[key] = value
+            if key == "queried_domain" and reserved is not None and "display_name" not in data:
+                out["reserved_name_note"] = reserved
+                placed_reserved = True
             continue
         out[key] = _qualified_plain_display_name(value) if display_name_is_reported(info) else value
         if reserved is not None:
             out["reserved_name_note"] = reserved
+            placed_reserved = True
+    if reserved is not None and not placed_reserved:
+        out["reserved_name_note"] = reserved
     return out
 
 

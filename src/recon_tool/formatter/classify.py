@@ -516,6 +516,7 @@ def detect_provider(
 def provider_line(info: TenantInfo, *, _observable: bool = False) -> str:
     """Return one evidence-aware provider summary for every output surface."""
     from recon_tool.collection_view import collection_observable_evidence, collection_observable_info
+    from recon_tool.formatter.collection_status import project_collection_status
     from recon_tool.merger import compute_email_topology
 
     if not _observable:
@@ -529,7 +530,7 @@ def provider_line(info: TenantInfo, *, _observable: bool = False) -> str:
         else any(evidence.source_type.upper() == "MX" for evidence in observable_evidence)
     )
     evidence_backed_slugs = frozenset(evidence.slug for evidence in observable_evidence if evidence.slug)
-    return detect_provider(
+    result = detect_provider(
         info.services,
         info.slugs,
         primary_email_provider=primary_email_provider,
@@ -538,6 +539,13 @@ def provider_line(info: TenantInfo, *, _observable: bool = False) -> str:
         has_mx_records=has_mx_records,
         evidence_backed_slugs=evidence_backed_slugs,
     )
+    if (
+        result == "Unknown (no known provider pattern matched)"
+        and not info.sources
+        and project_collection_status(info).all_sources_unavailable
+    ):
+        return "Unavailable (collection failed)"
+    return result
 
 
 def _slug_for_service(service: str, fp_slug_map: Mapping[str, str]) -> str | None:

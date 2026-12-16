@@ -158,7 +158,7 @@ observations:
     condition:
       slugs_any: [slack, notion, miro, atlassian, figma, dropbox, clickup, asana, monday, loom, canva, zoom, airtable, github, gitlab, vercel, netlify, salesforce, hubspot, zendesk, intercom, datadog, newrelic]
       slugs_min: 6
-    template: "Broad public SaaS indicator set observed: {matched_count} catalog matches across collaboration, development, and business categories"
+    template: "Broad public SaaS indicator set observed: {matched_count} catalog matches from collaboration, development, or business categories"
 
   - name: ai_tooling_detected
     category: saas_footprint

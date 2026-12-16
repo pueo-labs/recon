@@ -60,17 +60,17 @@ _SIGNAL_OBSERVATION_LABELS: dict[str, str] = {
     ),
     "Edge Layering": "Multiple edge-vendor catalog indicators co-observed; source roles may differ",
     "Observability & SRE": "Observability-vendor indicators observed",
-    "Digital Transformation": "AI, collaboration, and cloud-platform indicators co-observed",
-    "Sales-Led Growth": "CRM, sales-engagement, and marketing-platform indicators co-observed",
-    "Product-Led Growth": "Analytics, engagement, and support-platform indicators co-observed",
+    "Digital Transformation": "Multiple AI, collaboration, or cloud-platform indicators observed",
+    "Sales-Led Growth": "Multiple CRM, sales-engagement, or marketing-platform indicators observed",
+    "Product-Led Growth": "Multiple analytics, engagement, or support-platform indicators observed",
     "Multi-Layer Security Tooling": "Multiple security-category vendor indicators observed",
     "Security Gap \N{EM DASH} Gateway Without DMARC Enforcement": (
         "Email-security vendor indicator with no effective DMARC enforcement observed"
     ),
     "Heavy Outbound Stack": "Multiple email-sender vendor indicators observed",
     "File Collaboration Sprawl": "File-sharing platform indicators co-observed",
-    "Zero Trust Pattern Observed": "Identity, network-security, and endpoint-vendor indicators co-observed",
-    "Startup Tool Mix": "Developer, collaboration, and analytics-platform indicators co-observed",
+    "Zero Trust Pattern Observed": "Multiple identity, network-security, or endpoint-vendor indicators observed",
+    "Startup Tool Mix": "Multiple developer, collaboration, or analytics-platform indicators observed",
     "Dual Email Provider": "Microsoft 365 and Google Workspace indicators co-observed",
     "Google-Native Identity": "Google service and identity indicators co-observed",
     "High-Security Posture (CSE)": "Google Workspace CSE indicator observed",
@@ -106,6 +106,18 @@ _NONREPORTABLE_SIGNAL_NAMES = frozenset(
 )
 
 
+# Historical claim-safe labels superseded when disjunctive (`requires.any`)
+# composite signals were tightened from "and" to "or" wording. Recognized so
+# cached TenantInfo records still resolve to stable rule IDs and canonicalize.
+_LEGACY_SIGNAL_OBSERVATION_LABELS: dict[str, str] = {
+    "AI, collaboration, and cloud-platform indicators co-observed": "Digital Transformation",
+    "CRM, sales-engagement, and marketing-platform indicators co-observed": "Sales-Led Growth",
+    "Analytics, engagement, and support-platform indicators co-observed": "Product-Led Growth",
+    "Identity, network-security, and endpoint-vendor indicators co-observed": "Zero Trust Pattern Observed",
+    "Developer, collaboration, and analytics-platform indicators co-observed": "Startup Tool Mix",
+}
+
+
 def signal_observation_label(rule_name: str) -> str | None:
     """Return claim-safe public copy for a stable signal rule identifier.
 
@@ -129,6 +141,9 @@ def signal_rule_names_from_observation(observation: str) -> tuple[str, ...]:
     matching_labels = tuple(rule_name for rule_name, label in _SIGNAL_OBSERVATION_LABELS.items() if label == prefix)
     if matching_labels:
         return matching_labels
+    legacy_rule = _LEGACY_SIGNAL_OBSERVATION_LABELS.get(prefix)
+    if legacy_rule is not None:
+        return (legacy_rule,)
     if prefix in _NONREPORTABLE_SIGNAL_NAMES:
         return ()
     if any(signal.name == prefix for signal in load_signals()):

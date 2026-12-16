@@ -52,9 +52,9 @@ High-signal related domains
   status.example.com
 
 Insights
-  Federated identity observed;
-  identity-vendor indicators: Okta
   Email security: observed controls:
   DMARC reject, DKIM, SPF strict,
   MTA-STS
+  Federated identity observed;
+  identity-vendor indicators: Okta
 
