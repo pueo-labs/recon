@@ -202,8 +202,9 @@ spend effort on PRs that will be closed:
   [ADR-0011](docs/adr/0011-public-metadata-collection-boundary.md).
 - **Anything requiring credentials or API keys.** No OAuth, no PAT, no
   paid APIs (SecurityTrails, Censys, Shodan, etc.).
-- **Aggregated local database.** Per-domain JSON files only. No SQLite/DuckDB
-  store.
+- **Aggregated local database.** Per-domain JSON files and an opt-in local
+  SQLite run-history store (`recon history`) only; no aggregated target
+  intelligence database or DuckDB analytical warehouse.
 - **Bundled ML models, embeddings, or large data files.** ASN / GeoIP /
   fingerprint embeddings are all out.
 - **Plugin systems that run user code.** YAML-only extensibility.

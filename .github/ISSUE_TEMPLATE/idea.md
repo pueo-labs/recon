@@ -2,7 +2,7 @@
 name: Idea / feature request
 about: Propose something larger than a fingerprint (new flag, MCP tool, CLI command, etc.)
 title: "[Idea] "
-labels: idea
+labels: enhancement
 ---
 
 > **Before filing:** most "I want recon to do X" ideas are better solved

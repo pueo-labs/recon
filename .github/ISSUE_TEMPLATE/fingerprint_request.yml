@@ -2,7 +2,7 @@ name: Fingerprint request
 description: Propose a provider pattern using public provider evidence and fictional fixtures
 title: "[Fingerprint] "
 labels:
-  - fingerprint
+  - enhancement
 body:
   - type: markdown
     attributes:

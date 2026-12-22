@@ -312,18 +312,18 @@ def test_ci_workflow_runs_fast_local_core_guards() -> None:
 def test_dependency_update_automation_is_configured_low_noise_for_scorecard_checks() -> None:
     config = _load_yaml(".github/dependabot.yml")
     updates = config["updates"]
-    ecosystems = {entry["package-ecosystem"]: entry for entry in updates}
+    entries = {(entry["package-ecosystem"], entry["directory"]): entry for entry in updates}
 
-    assert set(ecosystems) == {"uv", "github-actions"}
-    for entry in ecosystems.values():
-        assert entry["schedule"] == {"interval": "monthly"}
+    assert set(entries) == {
+        ("uv", "/"),
+        ("github-actions", "/"),
+        ("docker", "/deploy/container"),
+        ("docker", "/.clusterfuzzlite"),
+    }
+    for entry in entries.values():
+        assert entry["schedule"] == {"interval": "daily"}
         assert entry["open-pull-requests-limit"] <= 2
-        assert entry["ignore"] == [
-            {
-                "dependency-name": "*",
-                "update-types": ["version-update:semver-major"],
-            }
-        ]
+        assert "ignore" not in entry
 
 
 def test_codeowners_routes_repository_changes_to_maintainer() -> None:

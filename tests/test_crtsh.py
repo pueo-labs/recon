@@ -160,6 +160,43 @@ class TestCrtshProvider:
         assert "sub2500.example.com" not in subdomains
         assert cert_summary is not None
         assert cert_summary.cert_count == MAX_SUBDOMAINS * 10
+        assert provider.last_query_complete is False
+
+    @pytest.mark.asyncio
+    async def test_small_complete_response_sets_last_query_complete(self):
+        """A small crt.sh payload below all truncation limits is complete."""
+        provider = CrtshProvider()
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = [{"name_value": "dev.example.com"}]
+
+        mock_client = AsyncMock()
+        mock_client.get = AsyncMock(return_value=mock_response)
+
+        with patch("recon_tool.sources.cert_providers.http_client") as mock_http:
+            mock_http.return_value.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_http.return_value.__aexit__ = AsyncMock(return_value=False)
+            await provider.query("example.com")
+
+        assert provider.last_query_complete is True
+
+    @pytest.mark.asyncio
+    async def test_entry_limit_exceeded_marks_last_query_incomplete(self):
+        """More than _MAX_CRTSH_ENTRIES rows marks crt.sh output incomplete even with few names."""
+        provider = CrtshProvider()
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = [{} for _ in range(MAX_SUBDOMAINS * 20 + 1)]
+
+        mock_client = AsyncMock()
+        mock_client.get = AsyncMock(return_value=mock_response)
+
+        with patch("recon_tool.sources.cert_providers.http_client") as mock_http:
+            mock_http.return_value.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_http.return_value.__aexit__ = AsyncMock(return_value=False)
+            await provider.query("example.com")
+
+        assert provider.last_query_complete is False
 
     @pytest.mark.asyncio
     async def test_handles_http_error(self):

@@ -736,7 +736,7 @@ async def _query_cert_providers(ctx: dns_base.DetectionCtx, domain: str) -> tupl
         ctx.ct_subdomain_count = len(subdomains)
         ctx.ct_attempt_outcome = "live_success"
         logger.debug("cert intel from %s for %s: %d subdomains", provider.name, domain, len(subdomains))
-        provider_complete = True if provider.name == "crt.sh" else bool(getattr(provider, "last_query_complete", False))
+        provider_complete = bool(getattr(provider, "last_query_complete", provider.name == "crt.sh"))
         ct_cache_store(
             CTCacheRecord(
                 domain=domain,

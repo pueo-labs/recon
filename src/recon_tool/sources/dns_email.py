@@ -359,13 +359,37 @@ async def detect_mx(ctx: dns_base.DetectionCtx, domain: str) -> None:
         )
 
 
+def _is_exchange_dkim_target(host: str) -> bool:
+    """Return whether a normalized DKIM CNAME target matches Exchange Online.
+
+    Supports both legacy ``*.protection.outlook.com`` / ``*.onmicrosoft.com``
+    targets and the May 2025+ ``*._domainkey.<tenant>.<partition>-v1.dkim.mail.microsoft``
+    format while rejecting bare suffixes and lookalike labels.
+    """
+    if host_has_suffix(host, "protection.outlook.com") or host_has_suffix(host, "onmicrosoft.com"):
+        return True
+    if not host_has_suffix(host, "dkim.mail.microsoft"):
+        return False
+    parts = host.split("._domainkey.")
+    if len(parts) != 2 or not parts[0] or "." in parts[0]:
+        return False
+    tail = parts[1]
+    if not tail.endswith(".dkim.mail.microsoft"):
+        return False
+    prefix = tail.removesuffix(".dkim.mail.microsoft")
+    labels = prefix.split(".")
+    if len(labels) < 2 or not all(labels):
+        return False
+    return bool(re.fullmatch(r"[a-z0-9-]+-v[0-9]+", labels[-1]))
+
+
 def _apply_exchange_dkim(ctx: dns_base.DetectionCtx, selector_groups: tuple[list[str], list[str]]) -> None:
     """Attribute Exchange Online DKIM and capture the onmicrosoft.com tenant domain."""
     for selector_results in selector_groups:
         for cname in selector_results:
             cl = cname.lower()
             host = cl.rstrip(".")
-            if host_has_suffix(host, "protection.outlook.com") or host_has_suffix(host, "onmicrosoft.com"):
+            if _is_exchange_dkim_target(host):
                 ctx.add(SVC_DKIM_EXCHANGE, "microsoft365", source_type="DKIM", raw_value=cname)
                 ctx.m365 = True
                 if host_has_suffix(host, "onmicrosoft.com"):
