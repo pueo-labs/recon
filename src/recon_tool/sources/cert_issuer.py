@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import replace
 
+from recon_tool.json_limits import is_json_object, is_object_list
 from recon_tool.models import CertSummary
-from recon_tool.validator import strip_control_chars
+from recon_tool.validator import is_safe_dns_name, strip_control_chars
 
 # Exact display aliases, not certificate or organization authentication.
 # https://www.ssl.com/repository/ and https://www.sectigo.com/legal
@@ -81,3 +83,41 @@ def normalize_cert_summary(summary: CertSummary | None) -> CertSummary | None:
         return None
     labels = tuple(dict.fromkeys(issuer_display_name(name) for name in summary.top_issuers))
     return replace(summary, top_issuers=labels)
+
+
+def _crtsh_entry_sans_count(entry: Mapping[str, object], max_sans_per_cert: int) -> tuple[int, bool]:
+    name_value = entry.get("name_value")
+    if not isinstance(name_value, str):
+        return 0, False
+    if len(name_value) > max_sans_per_cert * 256:
+        return max_sans_per_cert, True
+    parts = name_value.split("\n", max_sans_per_cert)
+    truncated = len(parts) > max_sans_per_cert
+    count = sum(1 for raw in parts[:max_sans_per_cert] if (stripped := raw.strip()) and is_safe_dns_name(stripped))
+    return count, truncated
+
+
+def crtsh_payload_truncated(
+    payload: object,
+    *,
+    limits: tuple[int, int, int, int, int],
+) -> bool:
+    """Return whether a crt.sh JSON payload exceeded upstream or local caps."""
+    server_row_limit, max_entries, max_raw_names, max_cert_entries, max_sans_per_cert = limits
+    if not is_object_list(payload):
+        return True
+    if len(payload) >= server_row_limit or len(payload) > max_entries:
+        return True
+    cert_count = 0
+    raw_count = 0
+    for entry in payload:
+        if not is_json_object(entry):
+            continue
+        cert_count += 1
+        if cert_count > max_cert_entries:
+            return True
+        san_count, entry_truncated = _crtsh_entry_sans_count(entry, max_sans_per_cert)
+        raw_count += san_count
+        if entry_truncated or raw_count > max_raw_names:
+            return True
+    return False

@@ -115,3 +115,29 @@ The original product-quality ablation was [cancelled before collection](../docs/
 claim-robustness envelope proposed in `docs/correlation.md` addresses explicit
 model sets and evidence transformations rather than reinterpreting this display
 band.
+
+## Post-#453 re-measurement (2026-12-22)
+
+Following [#453](https://github.com/pueo-labs/recon/pull/453) (which replaced the
+discontinuous normal-approximation fallback `_mean_centered_interval` for
+boundary-skewed Betas with continuous exact Beta quantiles in
+`src/recon_tool/bayesian_interval.py`, and scoped cross-source conflicts per
+affected node) and [#462](https://github.com/pueo-labs/recon/pull/462), the
+recorded 10 worlds x 300 samples sweep (`seed=1729`, `delta=0.20`) was rerun
+against `v2.32.2` (`dcb1754a`) to resolve
+[#508](https://github.com/pueo-labs/recon/issues/508):
+
+| node | n | fired | cov | cov\|f | width |
+|---|---:|---:|---:|---:|---:|
+| `federated_identity` | 3000 | 760 | 0.973 | 0.895 | 0.441 |
+| `email_security_policy_enforcing` | 3000 | 2100 | 0.994 | 0.992 | 0.163 |
+| all other 7 nodes | 3000 | varies | 1.000 | 1.000 | - |
+
+Differential comparison against the pre-`#453` `_mean_centered_interval`
+fallback on the exact same 3,000 draws confirms the cause: when `federated_sso_hub`
+fires, `(1 - posterior) * n_eff < 1.0`, so the old branch substituted a wider
+mean-centered normal band (`mean_width=0.456`, `cov=1.000`, `cov|f=1.000`),
+whereas the continuous exact Beta quantile produces `mean_width=0.441`,
+`cov=0.973`, `cov|f=0.895`. Both remain well above the nominal 0.80 display
+width and the 0.80 gated test floor in `tests/test_interval_coverage.py`. No
+model weights or interval semantics changed.

@@ -624,8 +624,9 @@ The repository also runs supply-chain posture checks outside the release flow:
   per run. Its runtime dependency file is a hash-pinned export from `uv.lock`,
   and `scripts/check_clusterfuzzlite_requirements.py` gates that export against
   stale dependency data.
-- Dependency update automation checks `uv` and GitHub Actions dependencies on a
-  low-noise monthly schedule.
+- Dependency update automation checks `uv`, GitHub Actions, and Docker
+  (`/deploy/container` and `/.clusterfuzzlite`) dependencies on a daily
+  schedule, grouping minor/patch bumps while opening major updates for review.
 - Workflow actions are pinned to full commit SHAs, with the readable version kept
   in a trailing comment. `scripts/check_workflow_pins.py` gates this locally and
   in CI.

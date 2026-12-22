@@ -3,8 +3,8 @@
 """User Realm discovery source for tenant display name, auth type, and domains.
 
 Queries two public Microsoft endpoints (no auth required):
-1. GetUserRealm — returns FederationBrandName + NameSpaceType (Federated/Managed)
-2. Autodiscover GetFederationInformation — returns all tenant domains
+1. GetUserRealm - returns FederationBrandName + NameSpaceType (Federated/Managed)
+2. Autodiscover GetFederationInformation - returns federated tenant domains (the list may be incomplete)
 """
 
 from __future__ import annotations

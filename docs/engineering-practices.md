@@ -219,9 +219,11 @@ they resolve PyPI's latest.
 Automation, not memory, keeps things fresh. It is the direct mitigation for an
 assistant's lack of time-sense:
 
-- **Dependency update automation** over the `uv` and `github-actions`
-  ecosystems, monthly and grouped with a low PR limit, so runtime dependencies
-  and workflow actions do not silently rot.
+- **Dependency update automation** over the `uv`, `github-actions`, and `docker`
+  (`/deploy/container` and `/.clusterfuzzlite`) ecosystems, daily and with a
+  low PR limit, grouping minor/patch bumps while letting major updates open for
+  review, so runtime dependencies, container base images, and workflow actions do
+  not silently rot.
 - **Security alerts interrupt normal roadmap work.** Inspect the advisory and
   dependency path, update the lock or constraint to the patched version, and run
   `pip-audit` before resuming feature or docs work.
@@ -232,7 +234,7 @@ assistant's lack of time-sense:
   it with the maintainer's identity. Keep commit-metadata checks enabled. Link
   the checked replacement before closing the original proposal; do not merge
   or cherry-pick its automated commits. Security updates take this same path
-  immediately rather than waiting for the monthly schedule.
+  immediately rather than waiting for the scheduled pull request.
 - **Unstable dependency PRs are reproduced locally.** Apply the resolver update
   on top of current `main`, regenerate any derived requirement exports, run the
   failing gate with the new toolchain, then keep the smallest compatibility fix

@@ -28,7 +28,7 @@ from recon_tool.rate_limit import (
     ct_rate_limiter_certspotter,
     ct_rate_limiter_crtsh,
 )
-from recon_tool.sources.cert_issuer import issuer_display_name
+from recon_tool.sources.cert_issuer import crtsh_payload_truncated, issuer_display_name
 from recon_tool.validator import is_safe_dns_name
 
 # CT SAN values are attacker-controlled: anyone can log a certificate for
@@ -116,6 +116,8 @@ MAX_SUBDOMAINS = 100
 _MAX_CRTSH_ENTRIES = MAX_SUBDOMAINS * 20
 _MAX_CRTSH_RAW_NAMES = MAX_SUBDOMAINS * 10
 _MAX_CRTSH_CERT_SUMMARY_ENTRIES = MAX_SUBDOMAINS * 10
+# crt.sh's own certwatch_db web API truncates queries above 10,000 rows.
+_CRTSH_SERVER_ROW_LIMIT = 10_000
 
 # Hostnames cap out at 253 chars. A pathological crt.sh ``name_value``
 # field could in principle list millions of newline-delimited names,
@@ -668,6 +670,8 @@ def _parse_certspotter_issuance(
 class CrtshProvider:
     """CertIntelProvider backed by crt.sh certificate transparency logs."""
 
+    last_query_complete: bool = False
+
     @property
     def name(self) -> str:
         return "crt.sh"
@@ -682,6 +686,7 @@ class CrtshProvider:
         Gated by the global CT semaphore so corpus-scale batch
         concurrency does not blow past per-IP rate limits.
         """
+        self.last_query_complete = False
         url = f"https://crt.sh/?q=%.{domain}&output=json"
         # Adaptive rate limiter. The limiter handles its own breaker
         # and multiplicative pacing (MIMD); on success we mark the call as a probe that
@@ -727,6 +732,7 @@ class CrtshProvider:
                 raise httpx.HTTPError(msg) from exc
             limiter.on_success()
 
+        raw_payload: object = data
         if not isinstance(data, list):
             return [], None, None
 
@@ -734,6 +740,16 @@ class CrtshProvider:
         # in _extract_crtsh_entries so the query method stays a thin
         # fetch-then-parse driver.
         raw_names, cert_entries = _extract_crtsh_entries(data)
+        self.last_query_complete = not crtsh_payload_truncated(
+            raw_payload,
+            limits=(
+                _CRTSH_SERVER_ROW_LIMIT,
+                _MAX_CRTSH_ENTRIES,
+                _MAX_CRTSH_RAW_NAMES,
+                _MAX_CRTSH_CERT_SUMMARY_ENTRIES,
+                _MAX_SANS_PER_CERT,
+            ),
+        )
         subdomains = filter_subdomains(raw_names, domain)
 
         now = datetime.now(UTC)
