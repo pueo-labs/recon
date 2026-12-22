@@ -555,7 +555,7 @@ async def resolve_tenant(
     """
     from recon_tool.collection_limits import admit_namespace
     from recon_tool.http import shared_http_transport
-    from recon_tool.network_policy import current_policy
+    from recon_tool.network_policy import current_policy, shared_dns_transport
 
     admit_namespace(domain)
     # A bound but unusable view (disabled, or invalid saved settings) refuses
@@ -571,10 +571,11 @@ async def resolve_tenant(
         pool = default_pool()
 
     async def _run_resolution() -> tuple[TenantInfo, list[SourceResult]]:
-        if client is not None:
-            return await _resolve_tenant_inner(domain, pool, client, skip_ct=skip_ct, active_probes=active_probes)
-        async with shared_http_transport():
-            return await _resolve_tenant_inner(domain, pool, None, skip_ct=skip_ct, active_probes=active_probes)
+        async with shared_dns_transport():
+            if client is not None:
+                return await _resolve_tenant_inner(domain, pool, client, skip_ct=skip_ct, active_probes=active_probes)
+            async with shared_http_transport():
+                return await _resolve_tenant_inner(domain, pool, None, skip_ct=skip_ct, active_probes=active_probes)
 
     try:
         info, all_results = await asyncio.wait_for(
