@@ -522,6 +522,7 @@ def collection_observable_result(result: SourceResult) -> SourceResult:
         dmarc_policy=result.dmarc_policy if status.channel_available("dmarc") else None,
         dmarc_pct=result.dmarc_pct if status.channel_available("dmarc") else None,
         dmarc_testing=result.dmarc_testing if status.channel_available("dmarc") else False,
+        dmarc_np=result.dmarc_np if status.channel_available("dmarc") else None,
         spf_include_count=result.spf_include_count if status.channel_available("apex_txt") else 0,
         mta_sts_mode=result.mta_sts_mode if status.channel_available("mta_sts") else None,
         site_verification_tokens=(result.site_verification_tokens if status.channel_available("apex_txt") else ()),

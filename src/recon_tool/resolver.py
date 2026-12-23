@@ -92,6 +92,9 @@ def _inventory_only_related_result(result: SourceResult) -> SourceResult:
         infrastructure_clusters=None,
         source_unavailable=False,
         dns_name_status=None,
+        dns_unavailable_reasons=(),
+        dns_record_ttls=(),
+        partial_failure=None,
     )
 
 
@@ -626,7 +629,9 @@ async def _collect_deadline_results(
     for source, task in tasks:
         if task in done and not task.cancelled():
             result = task.result()
-            if source.name == "dns_records" and "detector:cert_intel" in result.degraded_sources:
+            if source.name == "dns_records" and any(
+                marker.startswith("detector:") for marker in result.degraded_sources
+            ):
                 deadline_cut = True
             results.append(result)
             continue

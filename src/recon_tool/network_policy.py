@@ -195,6 +195,8 @@ class _DoHClientPool:
     _clients: dict[tuple[str, str | None], httpx2.AsyncClient] = field(
         default_factory=dict[tuple[str, str | None], httpx2.AsyncClient]
     )
+    _retired: list[httpx2.AsyncClient] = field(default_factory=list[httpx2.AsyncClient])
+    _closed: bool = False
 
     def get_client(self, url: str, bootstrap_address: str | None) -> httpx2.AsyncClient:
         key = (url, bootstrap_address)
@@ -213,17 +215,25 @@ class _DoHClientPool:
     ) -> httpx2.AsyncClient:
         key = (url, bootstrap_address)
         current = self._clients.get(key)
+        if self._closed:
+            with suppress(Exception):
+                await failed.aclose()
+            return current if current is not None else failed
         if current is not None and current is not failed:
             return current
         fresh = _build_doh_client(bootstrap_address)
         self._clients[key] = fresh
-        with suppress(Exception):
-            await failed.aclose()
+        # Retire the failed client until pool close so concurrent sibling queries
+        # still referencing it finish cleanly instead of hitting a closed client.
+        if failed not in self._retired:
+            self._retired.append(failed)
         return fresh
 
     async def aclose(self) -> None:
-        clients = list(self._clients.values())
+        self._closed = True
+        clients = [*self._clients.values(), *self._retired]
         self._clients.clear()
+        self._retired.clear()
         for client in clients:
             with suppress(Exception):
                 await client.aclose()
@@ -286,6 +296,13 @@ class _PooledDoHNameserver(dns.nameserver.DoHNameserver):
         client = pool.get_client(self.url, self.bootstrap_address)
         try:
             return await self._send_with_client(client, *args, **kwargs)
+        except RuntimeError:
+            if not client.is_closed:
+                raise
+            fresh = pool.get_client(self.url, self.bootstrap_address)
+            if fresh is client:
+                fresh = await pool.replace_client(self.url, self.bootstrap_address, failed=client)
+            return await self._send_with_client(fresh, *args, **kwargs)
         except _DOH_RECONNECT_ERRORS:
             fresh = await pool.replace_client(self.url, self.bootstrap_address, failed=client)
             return await self._send_with_client(fresh, *args, **kwargs)

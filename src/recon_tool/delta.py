@@ -445,20 +445,24 @@ def compute_delta(previous_json: dict[str, Any], current: TenantInfo) -> DeltaRe
     # Email security score comparison
     changed_email_security_score: tuple[int | None, int | None] | None = None
     prev_score = _optional_int_field(previous_json, "email_security_score", minimum=0, maximum=5)
-    if prev_score is None and previous_info is not None:
+    if (
+        prev_score is None
+        and previous_info is not None
+        and ("evidence" in previous_json or "services" in previous_json)
+    ):
         # The score is derived, not stored, so the cache export has no such key
         # and only the `--compare` export shape carries one. Reading the key
         # alone made this field permanently null for `recon delta`, which the
         # command's own help promises to report. Derive it from the same
-        # projected snapshot the other comparisons use.
+        # projected snapshot the other comparisons use when prior records exist.
         prev_score = compute_email_security_score(previous_info)
     curr_score = compute_email_security_score(observable_current)
-    if any(
+    if prev_score is None or any(
         previous_source_status.channel_unavailable(channel) or current_source_status.channel_unavailable(channel)
         for channel in _EMAIL_SCORE_CHANNELS
     ):
         suppressed_fields.add("changed_email_security_score")
-    elif prev_score is not None and prev_score != curr_score:
+    elif prev_score != curr_score:
         changed_email_security_score = (prev_score, curr_score)
 
     incomplete_comparison = None

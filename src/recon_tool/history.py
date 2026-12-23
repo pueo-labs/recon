@@ -387,9 +387,9 @@ def import_capsule(
                     digest,
                     domain,
                     recorded_at,
-                    str(collection["started_at"]),
-                    str(collection["ended_at"]),
-                    str(collection["as_of"]),
+                    utc_text(parse_utc_time(str(collection["started_at"]), "collection.started_at")),
+                    utc_text(parse_utc_time(str(collection["ended_at"]), "collection.ended_at")),
+                    utc_text(parse_utc_time(str(collection["as_of"]), "collection.as_of")),
                     origin,
                     str(collection["vantage"]),
                     1 if bool(options["ct_enabled"]) else 0,
@@ -458,20 +458,46 @@ def import_capsule_file(
 
 
 def _reconstruct_cached_source_results(info: TenantInfo) -> list[SourceResult]:
-    """Build conservative SourceResult proxies for cached lookups without fabricating observations."""
-    rebuilt: list[SourceResult] = []
-    for src_name in info.sources:
-        rebuilt.append(
-            SourceResult(
-                source_name=src_name,
-                tenant_id=info.tenant_id if src_name == "oidc_discovery" else None,
-                display_name=info.display_name if src_name == "user_realm" else None,
-                auth_type=info.auth_type if src_name == "user_realm" else None,
-                m365_detected=bool(info.tenant_id) and src_name in {"oidc_discovery", "user_realm", "dns_records"},
-                dmarc_policy=info.dmarc_policy if src_name == "dns_records" else None,
-            )
-        )
+    """Build conservative partial SourceResult proxies for cached lookups."""
+    role_degraded: dict[str, set[str]] = {src: {"cache_reconstructed"} for src in info.sources}
+    other_degraded: list[str] = []
     for deg in info.degraded_sources:
+        if deg in {"dns", "dns_records", "ct", "crt.sh", "certspotter"} or deg.startswith(
+            ("dns:", "detector:", "resolver:", "http:")
+        ):
+            role_degraded.setdefault("dns_records", set()).add(deg)
+        elif deg == "identity:oidc":
+            role_degraded.setdefault("oidc_discovery", set()).add(deg)
+        elif deg.startswith("identity:"):
+            role_degraded.setdefault("user_realm", set()).add(deg)
+        elif deg in role_degraded:
+            role_degraded[deg].add(deg)
+        else:
+            other_degraded.append(deg)
+    rebuilt = [
+        SourceResult(
+            source_name=src_name,
+            tenant_id=info.tenant_id if src_name == "oidc_discovery" else None,
+            display_name=info.display_name if src_name == "user_realm" else None,
+            auth_type=info.auth_type if src_name == "user_realm" else None,
+            m365_detected=bool(info.tenant_id) and src_name in {"oidc_discovery", "user_realm", "dns_records"},
+            dmarc_policy=info.dmarc_policy if src_name == "dns_records" else None,
+            degraded_sources=tuple(sorted(role_degraded[src_name])),
+            partial_failure="reconstructed from result cache",
+        )
+        for src_name in info.sources
+    ]
+    for role, markers in role_degraded.items():
+        if role not in info.sources:
+            rebuilt.append(
+                SourceResult(
+                    source_name=role,
+                    error="degraded during cached lookup",
+                    source_unavailable=True,
+                    degraded_sources=tuple(sorted(markers)),
+                )
+            )
+    for deg in other_degraded:
         rebuilt.append(SourceResult(source_name=deg, error="degraded during cached lookup", source_unavailable=True))
     return rebuilt
 

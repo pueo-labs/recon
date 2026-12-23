@@ -946,6 +946,8 @@ class DNSSource:
                     await asyncio.wait_for(_classify_related_surface(ctx, domain), timeout=remaining - 0.30)
                 except TimeoutError:
                     ctx.degraded_sources.add("detector:surface_classifier")
+            elif ctx.related_domains:
+                ctx.degraded_sources.add("detector:surface_classifier")
 
         # Post-process: enforce match_mode: all - remove partial matches
         ctx.enforce_match_mode_all()

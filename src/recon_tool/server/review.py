@@ -33,7 +33,7 @@ class ReviewBundleResult(TypedDict):
     """Top-level structured result; the resource publishes the exact schema."""
 
     record_type: Literal["review_bundle"]
-    schema_version: Literal["1.0"]
+    schema_version: Literal["1.0", "1.1"]
     generated_at: str
     generator: dict[str, Any]
     interpretation_context: dict[str, Any]

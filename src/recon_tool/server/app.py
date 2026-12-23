@@ -433,6 +433,9 @@ def _start_shared_resolution(
 
     def _cleanup(_done: asyncio.Task[tuple[TenantInfo, list[SourceResult]]]) -> None:
         in_flight_pop(key, entry)
+        if not _done.cancelled():
+            with contextlib.suppress(Exception):
+                _done.exception()
 
     task.add_done_callback(_cleanup)
     return entry
