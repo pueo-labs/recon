@@ -767,11 +767,13 @@ class DNSSource:
             )
         )
         if ledger.all_unavailable and not ctx.services and not ct_contributed:
+            reasons = ledger.unavailable_reasons()
+            detail = f"reasons: {', '.join(reasons)}" if reasons else "timeout or no usable nameserver"
             return SourceResult(
                 source_name="dns_records",
                 error=(
                     f"DNS resolution unavailable for {domain}: none of {ledger.attempted} DNS queries "
-                    "received a usable resolver response (timeout or no usable nameserver)"
+                    f"received a usable resolver response ({detail})"
                 ),
                 degraded_sources=tuple(sorted(ctx.degraded_sources)),
                 source_unavailable=True,

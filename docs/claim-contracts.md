@@ -35,14 +35,18 @@ The current rules are:
 - empty, malformed, multiple-record, unavailable, time-unknown, stale, or
   scalar-only observations establish neither sign.
 
-Empty and invalid results are intentionally unresolved in v1. The current DNS
-adapter returns the same empty list for `NXDOMAIN`, `NoAnswer`, and a
-safety-suppressed private canonical target. It retains neither the response's
-authority section nor DNSSEC denial validation. RFC 2308 authority semantics,
-RFC 4035 authenticated denial, and RFC 9824 compact denial therefore cannot be
-reconstructed after collection. Treating this operational empty result as an
-authoritative or authenticated absence certificate would overstate the stored
-evidence.
+Empty and invalid results remain intentionally unresolved in v1 claim
+contracts. On the host resolver path, the DNS adapter returns an empty list for
+`NXDOMAIN`, `NoAnswer`, and a safety-suppressed private canonical target without
+retaining authority sections or trustworthy DNSSEC validation (RFC 4035 section
+4.9.3). On the TLS-authenticated caller-safe view (`#512` Stage 1), the
+resolver requests EDNS0 (with `DO` off) and sets `RD|AD`, and
+`DnsQueryLedger` internally retains bounded response metadata (rcode, numeric EDE
+info codes without upstream free text, caller-safe `AD` flag, stale markers,
+and answer/SOA `minimum_ttl` values) alongside each outcome. Authority sections
+and RFC 9824 compact-denial bitmaps remain outside the adapter, and promotion of
+retained metadata into capsules or authenticated-empty claim states waits for
+Stage 2 (provenance-envelope ADR) and Stage 3 (gated claim promotion).
 
 ## Four Orthogonal Axes
 

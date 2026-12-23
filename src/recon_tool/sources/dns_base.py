@@ -12,13 +12,19 @@ from __future__ import annotations
 
 import contextvars
 import logging
-from collections.abc import Generator
+from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 import dns.asyncresolver
+import dns.edns
 import dns.exception
+import dns.flags
+import dns.message
+import dns.rcode
+import dns.rdatatype
+import dns.rdtypes.ANY.SOA
 import dns.resolver
 from dns.rdtypes.txtbase import TXTBase
 
@@ -34,7 +40,7 @@ from recon_tool.models import (
     UnclassifiedCnameChain,
     UnclassifiedDnsObservation,
 )
-from recon_tool.network_policy import HOST_RESOLVER, selected_resolver
+from recon_tool.network_policy import HOST_RESOLVER, current_policy, selected_resolver
 from recon_tool.sources.dns_tables import (
     is_public_dns_name,
     is_public_ptr_canonical_name,
@@ -79,6 +85,179 @@ _default_resolver = HOST_RESOLVER
 DnsQueryOutcome = Literal["answer", "no_answer", "nxdomain", "unavailable"]
 _CLEAN_OUTCOMES: frozenset[str] = frozenset({"answer", "no_answer", "nxdomain"})
 
+DnsUnavailableReason = Literal[
+    "no_reachable_authority",
+    "network_error",
+    "dnssec_bogus",
+    "dnssec_indeterminate",
+    "signature_expired",
+    "stale_answer",
+    "servfail",
+    "refused",
+    "timeout",
+]
+
+_EDE_UNAVAILABLE_REASON: dict[int, DnsUnavailableReason] = {
+    5: "dnssec_indeterminate",
+    6: "dnssec_bogus",
+    7: "signature_expired",
+    22: "no_reachable_authority",
+    23: "network_error",
+}
+_STALE_EDE_CODES = frozenset({3, 19})
+_RCODE_UNAVAILABLE_REASON: dict[int, DnsUnavailableReason] = {
+    int(dns.rcode.SERVFAIL): "servfail",
+    int(dns.rcode.REFUSED): "refused",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class DnsQueryMetadata:
+    """Bounded protocol metadata for one DNS query (never record values or EDE text)."""
+
+    rcode: int | None = None
+    ede_codes: tuple[int, ...] = ()
+    ad: bool | None = None
+    stale: bool = False
+    minimum_ttl: int | None = None
+    unavailable_reason: DnsUnavailableReason | None = None
+
+
+def _caller_safe_ad_trusted() -> bool:
+    """Return True only when the active view is a TLS-authenticated caller-safe resolver."""
+    policy = current_policy()
+    return policy.mode == "caller-safe" and policy.available
+
+
+def _extract_ede_codes(messages: Sequence[dns.message.Message]) -> tuple[int, ...]:
+    codes: list[int] = []
+    for msg in messages:
+        for opt in cast("Sequence[object]", cast("Any", msg).options):
+            if isinstance(opt, dns.edns.EDEOption):
+                codes.append(int(opt.code))
+            elif (
+                isinstance(opt, dns.edns.GenericOption) and opt.otype == dns.edns.OptionType.EDE and len(opt.data) >= 2
+            ):
+                codes.append(int.from_bytes(opt.data[:2], "big"))
+    return tuple(dict.fromkeys(codes))
+
+
+def _soa_minimum_ttl(messages: Sequence[dns.message.Message]) -> int | None:
+    soa_ttls: list[int] = []
+    cname_ttls: list[int] = []
+    for msg in messages:
+        for rrset in msg.authority:
+            if rrset.rdtype == dns.rdatatype.SOA:
+                for rdata in cast("Sequence[object]", rrset):
+                    if isinstance(rdata, dns.rdtypes.ANY.SOA.SOA):
+                        soa_ttls.append(min(int(rrset.ttl), int(rdata.minimum)))
+        for rrset in msg.answer:
+            if rrset.rdtype == dns.rdatatype.CNAME:
+                cname_ttls.append(int(rrset.ttl))
+    if not soa_ttls:
+        return None
+    return min(soa_ttls + cname_ttls)
+
+
+def _message_ad(messages: Sequence[dns.message.Message], *, trusted_ad: bool) -> bool | None:
+    if not trusted_ad or not messages:
+        return None
+    return all(bool(int(msg.flags) & int(dns.flags.AD)) for msg in messages)
+
+
+def _map_unavailable_reason(
+    ede_codes: tuple[int, ...], rcode: int | None, *, is_timeout: bool
+) -> DnsUnavailableReason | None:
+    for code in ede_codes:
+        mapped = _EDE_UNAVAILABLE_REASON.get(code)
+        if mapped is not None:
+            return mapped
+    if any(code in _STALE_EDE_CODES for code in ede_codes):
+        return "stale_answer"
+    if rcode is not None:
+        mapped_rcode = _RCODE_UNAVAILABLE_REASON.get(rcode)
+        if mapped_rcode is not None:
+            return mapped_rcode
+    if is_timeout:
+        return "timeout"
+    return None
+
+
+def _metadata_from_answer(answers: object) -> DnsQueryMetadata:
+    if not isinstance(answers, dns.resolver.Answer):
+        return DnsQueryMetadata()
+    trusted_ad = _caller_safe_ad_trusted()
+    msg_obj = cast("object", answers.response)
+    messages: tuple[dns.message.Message, ...] = (msg_obj,) if isinstance(msg_obj, dns.message.Message) else ()
+    chaining = cast("object", answers.chaining_result)
+    minimum_ttl = int(chaining.minimum_ttl) if isinstance(chaining, dns.message.ChainingResult) else None
+    ede_codes = _extract_ede_codes(messages)
+    rcode = int(messages[0].rcode()) if messages else None
+    return DnsQueryMetadata(
+        rcode=rcode,
+        ede_codes=ede_codes,
+        ad=_message_ad(messages, trusted_ad=trusted_ad),
+        stale=any(code in _STALE_EDE_CODES for code in ede_codes),
+        minimum_ttl=minimum_ttl,
+    )
+
+
+def _extract_negative_messages(exc: dns.exception.DNSException) -> tuple[dns.message.Message, ...]:
+    kwargs = cast("Mapping[str, object]", cast("Any", exc).kwargs)
+    if isinstance(exc, dns.resolver.NoAnswer):
+        resp = kwargs.get("response")
+        return (resp,) if isinstance(resp, dns.message.Message) else ()
+    raw_responses = kwargs.get("responses")
+    if isinstance(raw_responses, Mapping):
+        typed_map = cast("Mapping[object, object]", raw_responses)
+        return tuple(msg for msg in typed_map.values() if isinstance(msg, dns.message.Message))
+    return ()
+
+
+def _metadata_from_negative(exc: dns.exception.DNSException) -> DnsQueryMetadata:
+    messages = _extract_negative_messages(exc)
+    if not messages:
+        return DnsQueryMetadata()
+    trusted_ad = _caller_safe_ad_trusted()
+    ede_codes = _extract_ede_codes(messages)
+    return DnsQueryMetadata(
+        rcode=int(messages[-1].rcode()),
+        ede_codes=ede_codes,
+        ad=_message_ad(messages, trusted_ad=trusted_ad),
+        stale=any(code in _STALE_EDE_CODES for code in ede_codes),
+        minimum_ttl=_soa_minimum_ttl(messages),
+    )
+
+
+def _extract_error_messages(exc: dns.resolver.NoNameservers) -> tuple[dns.message.Message, ...]:
+    kwargs = cast("Mapping[str, object]", cast("Any", exc).kwargs)
+    raw_errors = kwargs.get("errors")
+    if not isinstance(raw_errors, Sequence) or isinstance(raw_errors, (str, bytes)):
+        return ()
+    found: list[dns.message.Message] = []
+    for entry in cast("Sequence[object]", raw_errors):
+        if isinstance(entry, Sequence) and not isinstance(entry, (str, bytes)):
+            for elem in cast("Sequence[object]", entry):
+                if isinstance(elem, dns.message.Message):
+                    found.append(elem)
+    return tuple(found)
+
+
+def _metadata_from_unavailable(exc: BaseException, *, is_timeout: bool = False) -> DnsQueryMetadata:
+    messages: tuple[dns.message.Message, ...] = (
+        _extract_error_messages(exc) if isinstance(exc, dns.resolver.NoNameservers) else ()
+    )
+    ede_codes = _extract_ede_codes(messages)
+    rcode = int(messages[-1].rcode()) if messages else None
+    reason = _map_unavailable_reason(ede_codes, rcode, is_timeout=is_timeout)
+    return DnsQueryMetadata(
+        rcode=rcode,
+        ede_codes=ede_codes,
+        ad=_message_ad(messages, trusted_ad=_caller_safe_ad_trusted()),
+        stale=any(code in _STALE_EDE_CODES for code in ede_codes),
+        unavailable_reason=reason,
+    )
+
 
 def _normalize_dns_name(name: str) -> str:
     return name.strip().rstrip(".").lower()
@@ -98,10 +277,24 @@ class DnsQueryLedger:
     """
 
     outcomes: list[tuple[str, str, DnsQueryOutcome]] = field(default_factory=list[tuple[str, str, DnsQueryOutcome]])
+    metadata: list[tuple[str, str, DnsQueryOutcome, DnsQueryMetadata]] = field(
+        default_factory=list[tuple[str, str, DnsQueryOutcome, DnsQueryMetadata]]
+    )
 
-    def record(self, name: str, rdtype: str, outcome: DnsQueryOutcome) -> None:
-        """Append one query outcome."""
-        self.outcomes.append((_normalize_dns_name(name), rdtype.upper(), outcome))
+    def record(
+        self,
+        name: str,
+        rdtype: str,
+        outcome: DnsQueryOutcome,
+        *,
+        metadata: DnsQueryMetadata | None = None,
+    ) -> None:
+        """Append one query outcome and its protocol metadata."""
+        norm_name = _normalize_dns_name(name)
+        norm_type = rdtype.upper()
+        meta = metadata if metadata is not None else DnsQueryMetadata()
+        self.outcomes.append((norm_name, norm_type, outcome))
+        self.metadata.append((norm_name, norm_type, outcome, meta))
 
     @property
     def attempted(self) -> int:
@@ -118,6 +311,18 @@ class DnsQueryLedger:
         """True when at least one query ran and none received a usable response."""
         return self.attempted > 0 and self.clean_responses == 0
 
+    def unavailable_reasons(self) -> tuple[DnsUnavailableReason, ...]:
+        """Return deduplicated, sorted typed unavailable reasons observed in this lookup."""
+        reasons: set[DnsUnavailableReason] = set()
+        for _, _, outcome, meta in self.metadata:
+            if outcome == "unavailable" and meta.unavailable_reason is not None:
+                reasons.add(meta.unavailable_reason)
+        return tuple(sorted(reasons))
+
+    def has_stale_answers(self) -> bool:
+        """Return True if any recorded response carried an EDE stale marker (3 or 19)."""
+        return any(meta.stale for _, _, _, meta in self.metadata)
+
     def name_status(self, name: str) -> Literal["nxdomain"] | None:
         """Return ``"nxdomain"`` when every clean response for ``name`` was NXDOMAIN.
 
@@ -130,6 +335,26 @@ class DnsQueryLedger:
         clean = [outcome for owner, _, outcome in self.outcomes if owner == target and outcome in _CLEAN_OUTCOMES]
         if clean and all(outcome == "nxdomain" for outcome in clean):
             return "nxdomain"
+        return None
+
+    def authenticated_empty(self, name: str) -> Literal["nxdomain", "no_answer"] | None:
+        """Return authenticated empty class for ``name`` when caller-safe AD backs every probe.
+
+        Stays fail-closed (`None`) when any query for ``name`` returned an
+        answer, failed as unavailable, mixed NXDOMAIN with NOERROR, or lacked a
+        caller-safe ``AD=True`` bit.
+        """
+        target = _normalize_dns_name(name)
+        entries = [(outcome, meta) for owner, _, outcome, meta in self.metadata if owner == target]
+        if not entries or any(outcome in {"answer", "unavailable"} for outcome, _ in entries):
+            return None
+        if not all(meta.ad is True for _, meta in entries):
+            return None
+        classes = {outcome for outcome, _ in entries}
+        if classes == {"nxdomain"}:
+            return "nxdomain"
+        if classes == {"no_answer"}:
+            return "no_answer"
         return None
 
 
@@ -154,10 +379,16 @@ def dns_query_ledger() -> Generator[DnsQueryLedger]:
         _ACTIVE_LEDGER.reset(token)
 
 
-def _record_outcome(domain: str, rdtype: str, outcome: DnsQueryOutcome) -> None:
+def _record_outcome(
+    domain: str,
+    rdtype: str,
+    outcome: DnsQueryOutcome,
+    *,
+    metadata: DnsQueryMetadata | None = None,
+) -> None:
     ledger = _ACTIVE_LEDGER.get()
     if ledger is not None:
-        ledger.record(domain, rdtype, outcome)
+        ledger.record(domain, rdtype, outcome, metadata=metadata)
 
 
 # Query types that are exempt from the canonical-name leak guard below.
@@ -229,7 +460,7 @@ async def safe_resolve(
                     )
                     # Still a NOERROR response: the name resolved, and only
                     # its private canonical target is withheld.
-                    _record_outcome(domain, rdtype, "answer")
+                    _record_outcome(domain, rdtype, "answer", metadata=_metadata_from_answer(answers))
                     return []
         records = [
             b"".join(rdata.strings).decode("utf-8", errors="replace")
@@ -237,25 +468,30 @@ async def safe_resolve(
             else parse_rdata(rdata.to_text())
             for rdata in answers  # pyright: ignore[reportGeneralTypeIssues]
         ]
-        _record_outcome(domain, rdtype, "answer")
+        _record_outcome(domain, rdtype, "answer", metadata=_metadata_from_answer(answers))
         return records
     except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer) as exc:
-        _record_outcome(domain, rdtype, "nxdomain" if isinstance(exc, dns.resolver.NXDOMAIN) else "no_answer")
+        _record_outcome(
+            domain,
+            rdtype,
+            "nxdomain" if isinstance(exc, dns.resolver.NXDOMAIN) else "no_answer",
+            metadata=_metadata_from_negative(exc),
+        )
         return []
-    except dns.resolver.NoNameservers:
-        _record_outcome(domain, rdtype, "unavailable")
+    except dns.resolver.NoNameservers as exc:
+        _record_outcome(domain, rdtype, "unavailable", metadata=_metadata_from_unavailable(exc))
         if degraded_sources is not None and degraded_name is not None:
             degraded_sources.add(degraded_name)
         logger.debug("DNS %s lookup had no usable nameserver for %s", rdtype, domain)
         return []
-    except dns.exception.Timeout:
-        _record_outcome(domain, rdtype, "unavailable")
+    except dns.exception.Timeout as exc:
+        _record_outcome(domain, rdtype, "unavailable", metadata=_metadata_from_unavailable(exc, is_timeout=True))
         if degraded_sources is not None and degraded_name is not None:
             degraded_sources.add(degraded_name)
         logger.debug("DNS %s lookup timed out for %s (%.1fs)", rdtype, domain, timeout)
         return []
     except Exception as exc:
-        _record_outcome(domain, rdtype, "unavailable")
+        _record_outcome(domain, rdtype, "unavailable", metadata=_metadata_from_unavailable(exc))
         if degraded_sources is not None and degraded_name is not None:
             degraded_sources.add(degraded_name)
         logger.debug("DNS %s lookup failed for %s: %s", rdtype, domain, exc)
