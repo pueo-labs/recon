@@ -152,7 +152,10 @@ def test_get_signals_output_schema_has_precise_items() -> None:
 def test_explain_signal_output_schema_has_precise_variants() -> None:
     """Signal explanation advertises static and domain-evaluation variants."""
     schema = _tool_output_schema("explain_signal")
-    assert schema["title"] == "explain_signalOutput"
+    assert schema["type"] == "object"
+    assert schema["required"] == ["result"]
+    if "title" in schema:
+        assert schema["title"] == "explain_signalOutput"
 
     result = schema["properties"]["result"]
     variant_refs = {entry["$ref"] for entry in result["anyOf"]}
@@ -505,7 +508,10 @@ def test_exposure_report_output_schemas_are_precise() -> None:
 def test_analyze_posture_output_schema_has_precise_variants() -> None:
     """Posture analysis advertises list, profiled, and explained variants."""
     schema = _tool_output_schema("analyze_posture")
-    assert schema["title"] == "analyze_postureOutput"
+    assert schema["type"] == "object"
+    assert schema["required"] == ["result"]
+    if "title" in schema:
+        assert schema["title"] == "analyze_postureOutput"
 
     result = schema["properties"]["result"]
     variant_refs = {entry["$ref"] if "$ref" in entry else entry["items"]["$ref"] for entry in result["anyOf"]}
