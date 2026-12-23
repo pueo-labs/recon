@@ -24,6 +24,7 @@ import certifi
 import dns.asyncbackend
 import dns.asyncquery
 import dns.asyncresolver
+import dns.flags
 import dns.message
 import dns.nameserver
 import dns.resolver
@@ -354,6 +355,10 @@ def collection_scope(policy: CollectionPolicy) -> Generator[None]:
     resolver = None
     if policy.mode == "caller-safe" and policy.available:
         resolver = dns.asyncresolver.Resolver(configure=False)
+        # Request EDNS0 (without DO) and set RD|AD on the TLS-authenticated
+        # caller-safe view so validating resolvers can return EDE codes and AD.
+        resolver.use_edns(edns=0, ednsflags=0, payload=1232)
+        resolver.flags = int(dns.flags.RD | dns.flags.AD)
         resolver.nameservers = [
             _PooledDoHNameserver(
                 f"https://{policy.tls_name}/dns-query",
