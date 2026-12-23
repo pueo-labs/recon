@@ -98,6 +98,19 @@ DnsUnavailableReason = Literal[
     "refused",
     "timeout",
 ]
+DNS_UNAVAILABLE_REASONS: frozenset[str] = frozenset(
+    {
+        "no_reachable_authority",
+        "network_error",
+        "dnssec_bogus",
+        "dnssec_indeterminate",
+        "signature_expired",
+        "stale_answer",
+        "servfail",
+        "refused",
+        "timeout",
+    }
+)
 
 _EDE_UNAVAILABLE_REASON: dict[int, DnsUnavailableReason] = {
     5: "dnssec_indeterminate",
@@ -385,6 +398,28 @@ class DnsQueryLedger:
     def has_stale_answers(self) -> bool:
         """Return True if any recorded response carried an EDE stale marker (3 or 19)."""
         return any(meta.stale for _, _, _, meta in self.metadata)
+
+    def record_type_min_ttls(self, domain: str) -> tuple[tuple[str, int], ...]:
+        """Return sorted minimum TTLs by normalized channel key across clean queries."""
+        target = _normalize_dns_name(domain)
+        dmarc_owner = f"_dmarc.{target}"
+        mta_sts_owner = f"_mta-sts.{target}"
+        ttls: dict[str, int] = {}
+        for owner, rdtype, outcome, meta in self.metadata:
+            if outcome not in _CLEAN_OUTCOMES or meta.minimum_ttl is None or meta.minimum_ttl < 0:
+                continue
+            channel: str | None = None
+            if owner == target and rdtype in {"TXT", "MX", "NS", "CNAME", "A"}:
+                channel = rdtype
+            elif owner == dmarc_owner and rdtype == "TXT":
+                channel = "DMARC"
+            elif owner == mta_sts_owner and rdtype == "TXT":
+                channel = "MTA_STS"
+            if channel is None:
+                continue
+            prev = ttls.get(channel)
+            ttls[channel] = meta.minimum_ttl if prev is None else min(prev, meta.minimum_ttl)
+        return tuple(sorted(ttls.items()))
 
     def name_status(self, name: str) -> Literal["nxdomain"] | None:
         """Return ``"nxdomain"`` when every clean response for ``name`` was NXDOMAIN.

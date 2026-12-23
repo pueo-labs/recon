@@ -29,6 +29,7 @@ from recon_tool.capsule import (
     project_source_observations,
     utc_text,
     validate_collection_vantage,
+    validate_source_opportunity_rows,
 )
 from recon_tool.collection_view import (
     collection_observable_evidence,
@@ -42,7 +43,8 @@ from recon_tool.json_limits import decode_artifact_json, is_positive_timeout, lo
 from recon_tool.models import EvidenceRecord, SourceResult, TenantInfo
 from recon_tool.validator import strip_control_chars, validate_domain
 
-REVIEW_BUNDLE_SCHEMA_VERSION = "1.0"
+REVIEW_BUNDLE_SCHEMA_VERSION = "1.1"
+SUPPORTED_REVIEW_BUNDLE_SCHEMA_VERSIONS = frozenset({"1.0", "1.1"})
 REVIEW_CANDIDATES_SCHEMA_VERSION = "1.0"
 EXPLAINED_BASELINE_SCHEMA_VERSION = "1.0"
 MAX_REVIEW_BUNDLE_BYTES = 10 * 1024 * 1024
@@ -125,6 +127,7 @@ __all__ = [
     "REVIEW_CANDIDATES_SCHEMA_VERSION",
     "REVIEW_LIMITATIONS",
     "REVIEW_SCOPE_STATEMENT",
+    "SUPPORTED_REVIEW_BUNDLE_SCHEMA_VERSIONS",
     "ReviewCollectionContext",
     "build_review_bundle",
     "build_review_error_bundle",
@@ -647,35 +650,13 @@ def _validate_collection(bundle: Mapping[str, Any]) -> tuple[datetime, datetime]
 
 def _validate_opportunities(bundle: Mapping[str, Any], started: datetime, ended: datetime) -> list[dict[str, Any]]:
     rows = _require_list(bundle.get("source_opportunities"), "source_opportunities")
-    roles: list[str] = []
-    for index, raw in enumerate(rows):
-        row = _require_mapping(raw, f"source_opportunities[{index}]")
-        _require_keys(
-            row,
-            f"source_opportunities[{index}]",
-            {"source_role", "state", "instance_count", "degraded_markers", "observation_window"},
-        )
-        roles.append(
-            _safe_role(_require_string(row.get("source_role"), f"source_opportunities[{index}].source_role", 128))
-        )
-        if row.get("state") not in _OPPORTUNITY_STATES:
-            raise ValueError(f"source_opportunities[{index}].state is invalid")
-        count = row.get("instance_count")
-        if type(count) is not int or count < 1:
-            raise ValueError(f"source_opportunities[{index}].instance_count must be positive")
-        markers = _require_list(row.get("degraded_markers"), f"source_opportunities[{index}].degraded_markers")
-        if not all(isinstance(item, str) and item for item in markers) or markers != sorted(set(markers)):
-            raise ValueError(f"source_opportunities[{index}].degraded_markers must be uniquely sorted strings")
-        window = _require_mapping(row.get("observation_window"), f"source_opportunities[{index}].observation_window")
-        _require_keys(window, f"source_opportunities[{index}].observation_window", {"started_at", "ended_at"})
-        if (
-            parse_utc_time(window.get("started_at"), "observation_window.started_at") != started
-            or parse_utc_time(window.get("ended_at"), "observation_window.ended_at") != ended
-        ):
-            raise ValueError("source opportunity windows must match the collection window")
-    if roles != sorted(set(roles)):
-        raise ValueError("source opportunities must be uniquely sorted by source role")
-    return [dict(row) for row in rows]
+    return validate_source_opportunity_rows(
+        rows,
+        collection_started=started,
+        collection_ended=ended,
+        allow_unavailable_reasons=(bundle.get("schema_version") == "1.1"),
+        role_validator=lambda value, field: _safe_role(_require_string(value, field, 128)),
+    )
 
 
 def _validate_evidence_body(value: object, field: str) -> dict[str, str]:
@@ -917,7 +898,7 @@ def validate_review_bundle(bundle: Mapping[str, Any]) -> None:
         raise ValueError("review bundle has unknown or missing top-level fields")
     if bundle.get("record_type") != "review_bundle":
         raise ValueError("review bundle record_type must be 'review_bundle'")
-    if bundle.get("schema_version") != REVIEW_BUNDLE_SCHEMA_VERSION:
+    if bundle.get("schema_version") not in SUPPORTED_REVIEW_BUNDLE_SCHEMA_VERSIONS:
         raise ValueError(f"unsupported review bundle schema version: {bundle.get('schema_version')!r}")
     generated = parse_utc_time(bundle.get("generated_at"), "generated_at")
     _validate_context(bundle)

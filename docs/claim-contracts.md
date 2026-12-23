@@ -43,10 +43,12 @@ retaining authority sections or trustworthy DNSSEC validation (RFC 4035 section
 resolver requests EDNS0 (with `DO` off) and sets `RD|AD`, and
 `DnsQueryLedger` internally retains bounded response metadata (rcode, numeric EDE
 info codes without upstream free text, caller-safe `AD` flag, stale markers,
-and answer/SOA `minimum_ttl` values) alongside each outcome. Authority sections
-and RFC 9824 compact-denial bitmaps remain outside the adapter, and promotion of
-retained metadata into capsules or authenticated-empty claim states waits for
-Stage 2 (provenance-envelope ADR) and Stage 3 (gated claim promotion).
+and answer/SOA `minimum_ttl` values) alongside each outcome. Authority sections and RFC 9824 compact-denial bitmaps remain outside the
+adapter. Stage 2 ([ADR-0020](adr/0020-provenance-envelope.md)) retains bounded
+DNS `unavailable_reasons` and per-observation `expires_at` (outside `fact_id`)
+in additive schema `1.1` observation capsules and review bundles, while keeping
+public v2 lookup JSON unchanged and keeping Stage 3 (`authenticated_empty`
+claim promotion) gated behind live measurement and consumer proof.
 
 ## Four Orthogonal Axes
 

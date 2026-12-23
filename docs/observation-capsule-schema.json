@@ -108,6 +108,66 @@
         }
       }
     },
+    "SourceOpportunityV11": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_role",
+        "state",
+        "instance_count",
+        "degraded_markers",
+        "observation_window"
+      ],
+      "properties": {
+        "source_role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "state": {
+          "enum": [
+            "observed_value",
+            "observed_empty",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "instance_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "degraded_markers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "unavailable_reasons": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "no_reachable_authority",
+              "network_error",
+              "dnssec_bogus",
+              "dnssec_indeterminate",
+              "signature_expired",
+              "stale_answer",
+              "servfail",
+              "refused",
+              "timeout"
+            ]
+          }
+        },
+        "observation_window": {
+          "$ref": "#/$defs/ObservationWindow"
+        }
+      }
+    },
     "ObservationFact": {
       "type": "object",
       "additionalProperties": false,
@@ -138,6 +198,41 @@
           "maxLength": 512
         },
         "value": true
+      }
+    },
+    "ObservationFactV11": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id",
+        "source_role",
+        "kind",
+        "key",
+        "value"
+      ],
+      "properties": {
+        "fact_id": {
+          "$ref": "#/$defs/Digest"
+        },
+        "source_role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "value": true,
+        "expires_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
       }
     },
     "Collection": {
@@ -371,7 +466,10 @@
       ],
       "properties": {
         "capsule_schema_version": {
-          "const": "1.0"
+          "enum": [
+            "1.0",
+            "1.1"
+          ]
         },
         "record_type": {
           "const": "observation_capsule"
@@ -388,16 +486,10 @@
           "$ref": "#/$defs/InterpretationContext"
         },
         "source_opportunities": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/SourceOpportunity"
-          }
+          "type": "array"
         },
         "observations": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/ObservationFact"
-          }
+          "type": "array"
         },
         "normalized_snapshot": {
           "$ref": "#/$defs/NormalizedSnapshot"
@@ -408,7 +500,53 @@
         "content_digest": {
           "$ref": "#/$defs/Digest"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "capsule_schema_version": {
+                "const": "1.0"
+              }
+            },
+            "required": [
+              "capsule_schema_version"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_opportunities": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/SourceOpportunity"
+                }
+              },
+              "observations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ObservationFact"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "source_opportunities": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/SourceOpportunityV11"
+                }
+              },
+              "observations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ObservationFactV11"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "ObservationCapsuleReplay": {
       "type": "object",
@@ -429,7 +567,10 @@
       ],
       "properties": {
         "capsule_schema_version": {
-          "const": "1.0"
+          "enum": [
+            "1.0",
+            "1.1"
+          ]
         },
         "record_type": {
           "const": "observation_capsule_replay"
@@ -538,7 +679,10 @@
       ],
       "properties": {
         "capsule_schema_version": {
-          "const": "1.0"
+          "enum": [
+            "1.0",
+            "1.1"
+          ]
         },
         "record_type": {
           "const": "observation_capsule_delta"

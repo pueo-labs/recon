@@ -40,9 +40,12 @@ they cannot relabel a known cache hit as fresh.
 The authoritative artifact is versioned JSON under a separate Draft 2020-12
 schema. It records:
 
-- the bundle schema, generation time, recon version, and interpretation digests;
+- the bundle schema (`1.1` emitted, `1.0` and `1.1` readable per
+  [ADR-0020](adr/0020-provenance-envelope.md)), generation time, recon version,
+  and interpretation digests;
 - the caller-supplied single-namespace scope and collection options;
-- bounded source-opportunity states;
+- bounded source-opportunity states and optional bounded DNS
+  `unavailable_reasons` (in `1.1`, excluding upstream EDE free text);
 - explicit baseline and candidate-stage outcomes;
 - the explained lookup baseline, retained evidence ledger, and hardening review
   candidates when the baseline succeeds;

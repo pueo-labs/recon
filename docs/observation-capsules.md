@@ -7,10 +7,12 @@ rendered-output difference as a public fact change.
 
 The capsule contract is separate from the stable `recon <domain> --json`
 contract. The lookup JSON remains the authoritative runtime interface. Capsule
-schema v1 is defined by
+schema v1 (`1.0` and `1.1`, defined in [ADR-0020](adr/0020-provenance-envelope.md))
+is defined by
 [`observation-capsule-schema.json`](observation-capsule-schema.json), and the
 wheel ships a byte-identical copy as
-`recon_tool/data/observation-capsule-schema.json`.
+`recon_tool/data/observation-capsule-schema.json`. Producers emit `1.1`, and
+readers accept both `1.0` and `1.1`.
 
 ## Capture
 
@@ -51,9 +53,11 @@ The capsule contains:
 - the collection start, end, and frozen evaluation `as_of` timestamps;
 - the CT and direct-probe choices, timeout, vantage label, and cache
   provenance;
-- per-source opportunity states and the shared observation window;
+- per-source opportunity states, optional bounded DNS `unavailable_reasons` (in
+  `1.1`, excluding upstream EDE free text), and the shared observation window;
 - retained DNS records and normalized source scalars, each with a
-  content-derived stable fact identifier;
+  content-derived stable fact identifier (and optional `expires_at` computed from
+  answer or RFC 2308 negative SOA `minimum_ttl` outside `fact_id` in `1.1`);
 - a normalized internal snapshot and the recorded stable lookup rendering;
 - stable signal rule identifiers instead of reconstructed display prose;
 - recon, normalizer, catalog, and model versions or digests;

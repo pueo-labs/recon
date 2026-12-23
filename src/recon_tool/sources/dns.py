@@ -773,9 +773,13 @@ class DNSSource:
                 ctx.ct_related_domains, ctx.cert_summary, ctx.infrastructure_clusters
             )
         )
+        unavailable_reasons = ledger.unavailable_reasons()
         if ledger.all_unavailable and not ctx.services and not ct_contributed:
-            reasons = ledger.unavailable_reasons()
-            detail = f"reasons: {', '.join(reasons)}" if reasons else "timeout or no usable nameserver"
+            detail = (
+                f"reasons: {', '.join(unavailable_reasons)}"
+                if unavailable_reasons
+                else "timeout or no usable nameserver"
+            )
             return SourceResult(
                 source_name="dns_records",
                 error=(
@@ -784,8 +788,10 @@ class DNSSource:
                 ),
                 degraded_sources=tuple(sorted(ctx.degraded_sources)),
                 source_unavailable=True,
+                dns_unavailable_reasons=unavailable_reasons,
             )
         dns_name_status = ledger.name_status(domain)
+        dns_record_ttls = ledger.record_type_min_ttls(domain)
 
         surface_tuple = tuple(sorted(ctx.surface_attributions, key=lambda s: s.subdomain))
         unclassified_tuple = tuple(sorted(ctx.unclassified_cname_chains, key=lambda u: u.subdomain))
@@ -826,6 +832,8 @@ class DNSSource:
                 chain_motifs=chain_motifs_tuple,
                 infrastructure_clusters=ctx.infrastructure_clusters,
                 dns_name_status=dns_name_status,
+                dns_unavailable_reasons=unavailable_reasons,
+                dns_record_ttls=dns_record_ttls,
             )
 
         return SourceResult(
@@ -856,6 +864,8 @@ class DNSSource:
             chain_motifs=chain_motifs_tuple,
             infrastructure_clusters=ctx.infrastructure_clusters,
             dns_name_status=dns_name_status,
+            dns_unavailable_reasons=unavailable_reasons,
+            dns_record_ttls=dns_record_ttls,
         )
 
     @staticmethod

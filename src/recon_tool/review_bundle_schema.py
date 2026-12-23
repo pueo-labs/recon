@@ -51,6 +51,19 @@ __all__ = [
 ]
 
 
+_DNS_UNAVAILABLE_REASONS = (
+    "no_reachable_authority",
+    "network_error",
+    "dnssec_bogus",
+    "dnssec_indeterminate",
+    "signature_expired",
+    "stale_answer",
+    "servfail",
+    "refused",
+    "timeout",
+)
+
+
 def _closed(properties: dict[str, Any], *, required: tuple[str, ...] | None = None) -> dict[str, Any]:
     return {
         "type": "object",
@@ -278,6 +291,31 @@ def build_review_bundle_schema(lookup_schema: dict[str, Any]) -> dict[str, Any]:
                 "observation_window": {"$ref": "#/$defs/ObservationWindow"},
             }
         ),
+        "SourceOpportunityV11": _closed(
+            {
+                "source_role": _string(128),
+                "state": _string(
+                    32,
+                    enum=("observed_value", "observed_empty", "partial", "unavailable"),
+                ),
+                "instance_count": {"type": "integer", "minimum": 1},
+                "degraded_markers": _string_array(1024),
+                "unavailable_reasons": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": True,
+                    "items": _string(64, enum=_DNS_UNAVAILABLE_REASONS),
+                },
+                "observation_window": {"$ref": "#/$defs/ObservationWindow"},
+            },
+            required=(
+                "source_role",
+                "state",
+                "instance_count",
+                "degraded_markers",
+                "observation_window",
+            ),
+        ),
         "Workflow": _closed(
             {
                 "status": _string(16, enum=("completed", "failed")),
@@ -356,16 +394,13 @@ def build_review_bundle_schema(lookup_schema: dict[str, Any]) -> dict[str, Any]:
     }
     top_properties = {
         "record_type": {"const": "review_bundle"},
-        "schema_version": {"const": REVIEW_BUNDLE_SCHEMA_VERSION},
+        "schema_version": {"enum": ["1.0", REVIEW_BUNDLE_SCHEMA_VERSION]},
         "generated_at": timestamp,
         "generator": {"$ref": "#/$defs/Generator"},
         "interpretation_context": {"$ref": "#/$defs/InterpretationContext"},
         "scope": {"$ref": "#/$defs/Scope"},
         "collection": {"$ref": "#/$defs/Collection"},
-        "source_opportunities": {
-            "type": "array",
-            "items": {"$ref": "#/$defs/SourceOpportunity"},
-        },
+        "source_opportunities": {"type": "array"},
         "workflow": {"$ref": "#/$defs/Workflow"},
         "result": {"oneOf": [{"$ref": "#/$defs/ReviewSuccess"}, {"$ref": "#/$defs/ReviewError"}]},
         "scope_statement": {"const": REVIEW_SCOPE_STATEMENT},
@@ -383,6 +418,30 @@ def build_review_bundle_schema(lookup_schema: dict[str, Any]) -> dict[str, Any]:
         "title": "recon ReviewBundle v1",
         "description": "Self-contained schema for deterministic, caller-owned single-namespace review artifacts.",
         **_closed(top_properties, required=REVIEW_BUNDLE_TOP_LEVEL_FIELDS),
+        "allOf": [
+            {
+                "if": {
+                    "properties": {"schema_version": {"const": "1.0"}},
+                    "required": ["schema_version"],
+                },
+                "then": {
+                    "properties": {
+                        "source_opportunities": {
+                            "type": "array",
+                            "items": {"$ref": "#/$defs/SourceOpportunity"},
+                        }
+                    }
+                },
+                "else": {
+                    "properties": {
+                        "source_opportunities": {
+                            "type": "array",
+                            "items": {"$ref": "#/$defs/SourceOpportunityV11"},
+                        }
+                    }
+                },
+            }
+        ],
         "oneOf": [
             {
                 "properties": {

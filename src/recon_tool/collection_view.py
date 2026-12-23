@@ -539,6 +539,7 @@ def collection_observable_result(result: SourceResult) -> SourceResult:
         chain_motifs=(() if status.channel_unavailable("cname") else result.chain_motifs),
         infrastructure_clusters=(None if status.whole_dns_unavailable else result.infrastructure_clusters),
         dns_name_status=(None if status.whole_dns_unavailable else result.dns_name_status),
+        dns_record_ttls=(() if status.whole_dns_unavailable else result.dns_record_ttls),
         tenant_id=(None if not status.degraded_sources.isdisjoint(_OIDC_MARKERS) else result.tenant_id),
         region=(None if not status.degraded_sources.isdisjoint(_OIDC_MARKERS) else result.region),
         cloud_instance=(None if not status.degraded_sources.isdisjoint(_OIDC_MARKERS) else result.cloud_instance),
