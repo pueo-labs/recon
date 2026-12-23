@@ -12,7 +12,7 @@ from recon_tool.http import http_client
 from recon_tool.json_limits import is_json_object
 from recon_tool.models import EvidenceRecord, ReconLookupError, SourceResult
 from recon_tool.retry import retry_on_transient
-from recon_tool.validator import UUID_RE, strip_control_chars
+from recon_tool.validator import UUID_RE, is_url_safe_domain_input, strip_control_chars
 
 DISCOVERY_URL_TEMPLATE = "https://login.microsoftonline.com/{domain}/.well-known/openid-configuration"
 
@@ -151,7 +151,7 @@ class OIDCSource:
                     error=f"HTTP {exc.response.status_code} from OIDC discovery endpoint",
                     source_unavailable=exc.response.status_code == 429 or exc.response.status_code >= 500,
                 )
-            except ValueError:
+            except (ValueError, RecursionError):
                 return SourceResult(
                     source_name="oidc_discovery",
                     error="Invalid JSON from OIDC discovery endpoint",
@@ -184,7 +184,7 @@ class OIDCSource:
         # Guard: reject domains that would produce malformed URLs.
         # The validator catches this upstream, but defend in depth for
         # direct callers (tests, library usage).
-        if "/" in domain or "\\" in domain or ".." in domain:
+        if not is_url_safe_domain_input(domain):
             return SourceResult(
                 source_name="oidc_discovery",
                 error=f"Invalid domain format: {domain!r}",

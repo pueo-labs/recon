@@ -13,6 +13,7 @@ classification helpers; it does no Rich rendering and imports nothing from
 from __future__ import annotations
 
 import json
+import unicodedata
 from typing import Any
 
 from recon_tool.catalog_views import get_catalog_views
@@ -761,7 +762,10 @@ def _csv_safe(value: str) -> str:
     value = strip_control_chars(value)
     if not value:
         return value
-    candidate = value.lstrip(" ")
+    idx = 0
+    while idx < len(value) and (value[idx].isspace() or unicodedata.category(value[idx]) == "Cf"):
+        idx += 1
+    candidate = value[idx:]
     if candidate and candidate[0] in _CSV_FORMULA_PREFIXES:
         return "'" + value
     return value

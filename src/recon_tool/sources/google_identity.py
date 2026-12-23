@@ -25,7 +25,7 @@ import httpx
 from recon_tool.http import MAX_REDIRECTS, http_client
 from recon_tool.models import EvidenceRecord, SourceResult
 from recon_tool.retry import retry_on_transient
-from recon_tool.validator import host_has_suffix, strip_control_chars
+from recon_tool.validator import host_has_suffix, is_url_safe_domain_input, strip_control_chars
 
 logger = logging.getLogger("recon")
 
@@ -200,7 +200,7 @@ class GoogleIdentitySource:
         failures are retried via the ``retry_on_transient`` decorator on
         ``_fetch``.
         """
-        if "/" in domain or "\\" in domain or ".." in domain:
+        if not is_url_safe_domain_input(domain):
             return SourceResult(
                 source_name="google_identity",
                 error=f"Invalid domain format: {domain!r}",

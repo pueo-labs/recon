@@ -35,7 +35,7 @@ from recon_tool.server.runtime import (
     log_validation_failed,
     rate_limit_try_acquire,
 )
-from recon_tool.validator import validate_domain
+from recon_tool.validator import strip_control_chars, validate_domain
 
 logger = logging.getLogger("recon")
 
@@ -384,7 +384,8 @@ async def explain_signal(
     resolved_signal = resolve_reportable_signal(signal_name)
     if resolved_signal is None:
         available = sorted(label for _, label in reportable_signals())
-        raise ToolError(f"Signal '{signal_name}' not found. Available signals: {', '.join(available)}")
+        safe_signal_name = strip_control_chars(signal_name)
+        raise ToolError(f"Signal '{safe_signal_name}' not found. Available signals: {', '.join(available)}")
     sig, public_label = resolved_signal
 
     # Build base definition

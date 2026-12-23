@@ -687,7 +687,7 @@ class CrtshProvider:
         concurrency does not blow past per-IP rate limits.
         """
         self.last_query_complete = False
-        url = f"https://crt.sh/?q=%.{domain}&output=json"
+        url = "https://crt.sh/"
         # Adaptive rate limiter. The limiter handles its own breaker
         # and multiplicative pacing (MIMD); on success we mark the call as a probe that
         # passed, on 429 we feed Retry-After back so the limiter slows
@@ -702,7 +702,7 @@ class CrtshProvider:
             raise httpx.HTTPError(msg) from exc
         async with _get_ct_semaphore(), http_client(timeout=_CT_TIMEOUT, retry_transient=False) as client:
             try:
-                resp = await client.get(url)
+                resp = await client.get(url, params={"q": f"%.{domain}", "output": "json"})
             except httpx.HTTPError:
                 limiter.on_other_failure()
                 raise

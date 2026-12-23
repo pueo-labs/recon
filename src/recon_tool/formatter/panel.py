@@ -1090,7 +1090,7 @@ def render_sources_detail(results: list[SourceResult]) -> Table:
             if result.partial_failure
             else ("M365 detected" if result.m365_detected else "n/a")
         )
-        table.add_row(result.source_name, status, tenant_id, region, details)
+        table.add_row(Text(result.source_name), status, Text(tenant_id), Text(region), Text(details))
 
     return table
 

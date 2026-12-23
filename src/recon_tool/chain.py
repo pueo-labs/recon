@@ -22,6 +22,7 @@ from dataclasses import dataclass, replace
 
 from recon_tool.models import ChainReport, ChainResult, ReconLookupError
 from recon_tool.resolver import RESOLVE_TIMEOUT, SourcePool, resolve_tenant
+from recon_tool.validator import is_url_safe_domain_input, validate_domain
 
 logger = logging.getLogger("recon")
 
@@ -121,6 +122,25 @@ async def chain_resolve(
     return await resolve_chain(domain, ChainOptions(depth, pool, skip_ct, active_probes))
 
 
+def _enqueue_related_domains(
+    related_domains: tuple[str, ...],
+    next_level: list[str],
+    visited: set[str],
+) -> None:
+    """Queue valid, unvisited related domains up to ``_MAX_NEXT_LEVEL_QUEUE``."""
+    for related in related_domains:
+        if len(next_level) >= _MAX_NEXT_LEVEL_QUEUE:
+            break
+        if not is_url_safe_domain_input(related):
+            continue
+        try:
+            normalized = validate_domain(related, apex=False)
+        except ValueError:
+            continue
+        if normalized not in visited:
+            next_level.append(normalized)
+
+
 async def resolve_chain(domain: str, options: ChainOptions) -> ChainReport:
     """BFS resolution of related domains up to *depth* levels.
 
@@ -200,12 +220,7 @@ async def resolve_chain(domain: str, options: ChainOptions) -> ChainReport:
             max_depth_reached = max(max_depth_reached, current_depth)
 
             # Collect related domains for next level (queue bounded).
-            for related in resolved.info.related_domains:
-                if len(next_level) >= _MAX_NEXT_LEVEL_QUEUE:
-                    break
-                r_lower = related.lower()
-                if r_lower not in visited:
-                    next_level.append(r_lower)
+            _enqueue_related_domains(resolved.info.related_domains, next_level, visited)
 
         if truncated:
             break

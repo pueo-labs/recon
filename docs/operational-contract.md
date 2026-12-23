@@ -223,7 +223,7 @@ machine consumers can distinguish an observed sparse result from a lookup
 failure without parsing human text.
 
 Before RFC 4180 quoting, recon neutralizes spreadsheet formulas in every
-textual cell. If the first character after leading ASCII spaces is `=`, `+`,
+textual cell. If the first character after leading whitespace or Unicode format characters is `=`, `+`,
 `-`, `@`, a tab, a carriage return, or a newline, recon prefixes the cell with
 a single quote. This applies to successful observation fields and to failure
 domains and messages. Consumers that require the unmodified structured values

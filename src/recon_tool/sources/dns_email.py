@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import binascii
+import contextlib
 import logging
 import re
 from urllib.parse import SplitResult
@@ -57,7 +58,13 @@ from recon_tool.sources.dns_tables import (
 )
 from recon_tool.sources.email_uri import parse_email_policy_uri
 from recon_tool.sources.mta_sts import is_plain_text_policy, parse_mta_sts_policy, select_mta_sts_record
-from recon_tool.validator import host_has_suffix, is_domain_shaped, strip_control_chars
+from recon_tool.validator import (
+    host_has_suffix,
+    is_domain_shaped,
+    is_url_safe_domain_input,
+    strip_control_chars,
+    validate_domain,
+)
 
 logger = logging.getLogger("recon")
 
@@ -394,8 +401,14 @@ def _apply_exchange_dkim(ctx: dns_base.DetectionCtx, selector_groups: tuple[list
                 ctx.m365 = True
                 if host_has_suffix(host, "onmicrosoft.com"):
                     parts = host.split("._domainkey.")
-                    if len(parts) == 2 and host_has_suffix(parts[1], "onmicrosoft.com") and "." in parts[1]:
-                        ctx.related_domains.add(parts[1])
+                    if (
+                        len(parts) == 2
+                        and is_public_dns_name(parts[1])
+                        and "." in parts[1]
+                        and is_url_safe_domain_input(parts[1])
+                    ):
+                        with contextlib.suppress(ValueError):
+                            ctx.related_domains.add(validate_domain(parts[1], apex=False))
                 break
 
 
@@ -566,7 +579,13 @@ async def _fetch_mta_sts_policy(domain: str, degraded_sources: set[str] | None =
     responses such as 404 remain observed invalid policy states, so callers can
     distinguish an unavailable channel from observed non-enforcement.
     """
-    url = f"https://mta-sts.{domain}/.well-known/mta-sts.txt"
+    if not is_url_safe_domain_input(domain):
+        return None
+    try:
+        safe_domain = validate_domain(domain, apex=False)
+    except ValueError:
+        return None
+    url = f"https://mta-sts.{safe_domain}/.well-known/mta-sts.txt"
     try:
         async with _http_client(timeout=5.0) as client:
             resp = await client.get(url, follow_redirects=False)

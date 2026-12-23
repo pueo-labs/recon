@@ -269,7 +269,7 @@ def test_batch_csv_documentation_matches_runtime_contract() -> None:
     for required in (
         "A successful lookup leaves `error` empty.",
         "A failed lookup populates `domain` and `error`",
-        "first character after leading ASCII spaces",
+        "first character after leading whitespace or Unicode format characters",
         "recon prefixes the cell with a single quote",
         "successful observation fields and to failure domains and messages",
     ):
