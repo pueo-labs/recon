@@ -911,10 +911,9 @@ def _interpretation_changes(before: Mapping[str, Any], after: Mapping[str, Any])
         )
     before_facts = _require_list(before["observations"], "observations")
     after_facts = _require_list(after["observations"], "observations")
-    if (
-        before_facts == after_facts
-        and before_interpretation["rendered_result_digest"] != after_interpretation["rendered_result_digest"]
-    ):
+    if [f["fact_id"] for f in before_facts] == [f["fact_id"] for f in after_facts] and before_interpretation[
+        "rendered_result_digest"
+    ] != after_interpretation["rendered_result_digest"]:
         changes.append(
             {
                 "field": "rendered_result",

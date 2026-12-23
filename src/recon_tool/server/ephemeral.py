@@ -231,8 +231,8 @@ class LookupResult(TypedDict):
     posterior_observations: list[LookupPosteriorObservationSummary]
     email_security_score: int
     cloud_instance: str | None
-    tenant_region_sub_scope: Literal["GCC", "DOD", "USGov"] | None
-    msgraph_host: Literal["graph.microsoft.com", "graph.microsoft.us"] | None
+    tenant_region_sub_scope: str | None
+    msgraph_host: str | None
     lexical_observations: list[str]
     cert_summary: LookupCertSummary | None
     bimi_identity: LookupBimiIdentitySummary | None

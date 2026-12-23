@@ -317,7 +317,16 @@ async def gather_detectors_bounded(detectors: list[tuple[str, Any]], spec: Bound
     # Leave headroom before the caller's outer soft_deadline_at so DNSSource can
     # finish cleanup/surface steps and return finished non-CT channels cleanly.
     budget = max(0.05, spec.soft_deadline_at - time.monotonic() - 0.35)
-    done, pending = await asyncio.wait(wait_list, timeout=budget)
+    try:
+        done, pending = await asyncio.wait(wait_list, timeout=budget)
+    except BaseException:
+        cut_event.set()
+        unfinished = [task for task in wait_list if not task.done()]
+        for task in unfinished:
+            task.cancel()
+        if unfinished:
+            await asyncio.gather(*unfinished, return_exceptions=True)
+        raise
     if pending:
         cut_event.set()
         for name, task in named_tasks:
@@ -332,7 +341,7 @@ async def gather_detectors_bounded(detectors: list[tuple[str, Any]], spec: Bound
             if not ct_task.done():
                 track_detached_ct_task(ct_task)
             spec.ctx.degraded_sources.update(("detector:cert_intel", "crt.sh"))
-            spec.ctx.ct_attempt_outcome = "unavailable"
+            spec.ctx.ct_attempt_outcome = "live_other_failure"
 
 
 def _normalize_dns_name(name: str) -> str:

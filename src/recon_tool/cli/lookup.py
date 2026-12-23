@@ -430,7 +430,7 @@ async def _lookup_resolve_standard(
         # from posterior_observations downstream).
         from dataclasses import replace as _replace
 
-        info = _replace(info, slug_confidences={}, posterior_observations=())
+        info = _replace(info, slug_confidences=(), posterior_observations=())
 
     # Cache hits don't write back: the entry hasn't changed except for fusion
     # output, which is recomputed on read anyway. A collection with a recorded

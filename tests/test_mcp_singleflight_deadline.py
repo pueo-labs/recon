@@ -282,7 +282,7 @@ async def test_soft_deadline_returns_partial_without_caching(monkeypatch: pytest
     assert elapsed < 3.0
     payload = json.loads(raw_json)
     assert payload["partial"] is True
-    assert payload["ct_attempt_outcome"] == "unavailable"
+    assert payload["ct_attempt_outcome"] == "live_other_failure"
     assert "source:oidc_discovery" in payload["degraded_sources"]
     assert "detector:cert_intel" in payload["degraded_sources"]
     assert "crt.sh" in payload["degraded_sources"]
