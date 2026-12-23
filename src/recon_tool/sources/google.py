@@ -24,7 +24,7 @@ import httpx
 
 from recon_tool.http import http_client
 from recon_tool.models import EvidenceRecord, SourceResult
-from recon_tool.validator import host_has_suffix
+from recon_tool.validator import host_has_suffix, strip_control_chars
 
 logger = logging.getLogger("recon")
 
@@ -32,6 +32,20 @@ CSE_URL_TEMPLATE = "https://cse.{domain}/.well-known/cse-configuration"
 
 # Short timeout — CSE endpoints either respond fast or don't exist.
 CSE_TIMEOUT = 5.0
+_MAX_CSE_URL_LEN = 512
+_MAX_CSE_KEY_SERVICES = 64
+
+
+def _clean_cse_value(value: object, *, max_len: int | None = None) -> str | None:
+    """Scrub control and bidi bytes from an untrusted CSE JSON field."""
+    if not isinstance(value, str):
+        return None
+    cleaned = (
+        strip_control_chars(value, max_len=max_len).strip()
+        if max_len is not None
+        else strip_control_chars(value).strip()
+    )
+    return cleaned or None
 
 
 def parse_cse_config(data: dict[str, Any], domain: str) -> dict[str, Any]:
@@ -48,28 +62,40 @@ def parse_cse_config(data: dict[str, Any], domain: str) -> dict[str, Any]:
 
     # The CSE config typically contains discovery_uri pointing to the
     # external IdP that controls encryption keys.
-    discovery_uri = data.get("discovery_uri") or data.get("discoveryUri")
-    if discovery_uri and isinstance(discovery_uri, str):
+    discovery_uri = _clean_cse_value(
+        data.get("discovery_uri") or data.get("discoveryUri"),
+        max_len=_MAX_CSE_URL_LEN,
+    )
+    if discovery_uri is not None:
         result["cse_idp"] = discovery_uri
 
-    client_id = data.get("client_id") or data.get("clientId")
-    if client_id and isinstance(client_id, str):
+    client_id = _clean_cse_value(data.get("client_id") or data.get("clientId"))
+    if client_id is not None:
         result["cse_client_id"] = client_id
 
     # KACLS URL extraction
-    kacls_url = data.get("kacls_url") or data.get("kaclsUrl")
-    if kacls_url and isinstance(kacls_url, str):
+    kacls_url = _clean_cse_value(
+        data.get("kacls_url") or data.get("kaclsUrl"),
+        max_len=_MAX_CSE_URL_LEN,
+    )
+    if kacls_url is not None:
         result["cse_kacls"] = kacls_url
 
     # Multiple key service entries
     key_services = data.get("key_services") or data.get("keyServices") or []
     if isinstance(key_services, list):
         providers: set[str] = set()
+        remaining = _MAX_CSE_KEY_SERVICES
         for ks in key_services:
+            if remaining <= 0:
+                break
+            remaining -= 1
             if isinstance(ks, dict):
                 provider = ks.get("provider") or ks.get("name")
                 if provider and isinstance(provider, str):
-                    providers.add(provider)
+                    cleaned_provider = strip_control_chars(provider).strip()
+                    if cleaned_provider:
+                        providers.add(cleaned_provider)
         if providers:
             result["cse_key_providers"] = sorted(providers)
 
@@ -128,7 +154,9 @@ class GoogleSource:
             )
             idp = cse_result.get("cse_idp")
             if idp:
-                services.append(f"CSE Key Manager: {_extract_idp_name(idp)}")
+                idp_name = _extract_idp_name(idp)
+                if idp_name:
+                    services.append(f"CSE Key Manager: {idp_name}")
 
         if services:
             return SourceResult(
@@ -171,6 +199,7 @@ class GoogleSource:
                 httpx.ConnectError,
                 httpx.ConnectTimeout,
                 httpx.HTTPError,
+                RecursionError,
                 ValueError,
             ):
                 return None, True
@@ -189,8 +218,9 @@ def _extract_idp_name(discovery_uri: str) -> str:
         https://accounts.google.com/... → Google
         https://login.microsoftonline.com/... → Microsoft Entra
     """
+    cleaned_uri = strip_control_chars(discovery_uri, max_len=_MAX_CSE_URL_LEN).strip()
     try:
-        host = (urlparse(discovery_uri).hostname or "").lower()
+        host = (urlparse(cleaned_uri).hostname or "").lower()
     except ValueError:
         host = ""
 
@@ -204,4 +234,4 @@ def _extract_idp_name(discovery_uri: str) -> str:
         return "Google"
     if host_has_suffix(host, "auth0.com"):
         return "Auth0"
-    return host or discovery_uri
+    return strip_control_chars(host or cleaned_uri).strip()

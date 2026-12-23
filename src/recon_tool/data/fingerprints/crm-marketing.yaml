@@ -244,14 +244,12 @@ fingerprints:
   - type: txt
     pattern: ^facebook-domain-verification=
     reference: https://developers.facebook.com/docs/sharing/domain-verification
+    verified: '2026-12-22'
     description: >-
-      Meta (Facebook) Business Suite domain-verification TXT
-      (the `facebook-domain-verification=` prefix predates the
-      Meta rebrand). Indicates the domain has been claimed by
-      a Meta Business account, typically for ad-account
-      ownership, Aggregated Event Measurement, or
-      Conversions API setup. Does not prove active ad
-      campaigns are running.
+      Observes the `facebook-domain-verification=` TXT prefix documented for
+      Meta Business Suite domain verification (predating the Meta rebrand).
+      Does not establish completed verification, ownership, or active ad
+      campaigns.
 - name: Yandex
   slug: yandex
   category: Social & Advertising

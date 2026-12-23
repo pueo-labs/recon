@@ -926,14 +926,12 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^QuoVadis=
-    verified: '2026-07-25'
+    verified: '2026-12-22'
     reference: https://www.digicert.com/
     description: >-
-      QuoVadis domain-control-validation TXT (`QuoVadis=` prefix
-      followed by a UUID). QuoVadis is a certificate authority
-      acquired by DigiCert in 2019 whose brand and validation
-      tooling remain in use. Indicates the domain was validated for
-      certificate issuance through QuoVadis. A validation token can
-      outlive the certificate it was issued for, so this is not
-      evidence of a currently valid certificate; the certificate
-      transparency evidence covers that.
+      Observes a QuoVadis-formatted domain-control-validation TXT record
+      (`QuoVadis=` prefix followed by a token). QuoVadis is a certificate
+      authority under DigiCert whose DNS DCV format remains documented by
+      DigiCert. Observing a validation token does not establish that validation
+      succeeded or that a valid certificate exists; certificate transparency
+      evidence covers issuance.

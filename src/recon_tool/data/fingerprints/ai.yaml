@@ -14,11 +14,11 @@ fingerprints:
   - type: txt
     pattern: ^openai-domain-verification=
     description: >-
-      OpenAI domain-verification TXT (`openai-domain-verification=`
-      prefix). Indicates the domain is administratively bound to a
-      ChatGPT Team or Enterprise tenant, typically as the SSO and
-      provisioning precondition. Does not prove active usage; the
-      verification ships before users are licensed.
+      Observes an `openai-domain-verification=` TXT record associated with
+      OpenAI workspace and GPT builder verification flows; kept undated because
+      public `openai.com` help pages inspected on 2026-12-22 do not print the
+      literal prefix verbatim. Does not establish active workspace usage or
+      licensed users.
     reference: https://help.openai.com/en/articles/8871611-domain-verification
 - name: Anthropic (Claude)
   slug: anthropic
@@ -165,9 +165,9 @@ fingerprints:
     verified: '2026-07-25'
     reference: https://elevenlabs.io/docs
     description: >-
-      ElevenLabs domain-verification TXT (`elevenlabs=` prefix
-      followed by an opaque token). Indicates the domain is
-      administratively claimed by an ElevenLabs workspace, which is
-      the precondition for verified-domain features. Does not
-      establish which voice or agent products are provisioned, and
-      does not imply generated audio is published from this domain.
+      Observes an ElevenLabs-prefixed TXT record (`elevenlabs=` followed by an
+      opaque token). While ElevenLabs documents DNS TXT domain verification for
+      workspace Security and SSO, public pages inspected on 2026-12-22 do not
+      print the literal prefix verbatim, so the prior verification date is
+      retained. Does not establish verified workspace binding, active product
+      provisioning, or published audio.

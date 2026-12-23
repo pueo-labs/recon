@@ -455,11 +455,11 @@ fingerprints:
     verified: 2026-07-16
     tier: application
     description: >-
-      Branded authentication subdomain terminating at Clerk's production
-      Cloudflare worker namespace. Clerk documents a required Frontend API
-      CNAME for production domains; this provider-specific target recurred
-      across independent public namespaces. It indicates a Clerk-managed
-      authentication surface, not which sign-in methods or policies are active.
+      Observes a subdomain CNAME target ending in
+      `worker.clerkprod-cloudflare.net`. Public Clerk documentation inspected on
+      2026-12-22 does not print this literal worker hostname verbatim, so the
+      prior verification date is retained. Does not establish active sign-in
+      traffic, enabled auth methods, or tenant policy.
 
 - name: Okta
   slug: okta
@@ -3165,16 +3165,15 @@ fingerprints:
     pattern: gitbook.io
     tier: application
     reference: https://docs.gitbook.com/publishing/custom-domain
-    verified: 2026-07-25
+    verified: '2026-12-22'
     description: >-
-      GitBook documentation platform. A published custom docs domain CNAMEs to
-      a per-site target in GitBook's hosting namespace whose site identifier is
-      joined to the `hosting` label by a hyphen rather than a dot, as in
-      `<site-id>-hosting.gitbook.io`. A pattern of `hosting.gitbook.io` does
-      not match that value under label-boundary comparison, because it is not a
-      DNS-label suffix of the observed target. The provider-owned registrable
-      domain is the stable part. It indicates a GitBook-published documentation
-      surface, not which content or access controls the space uses.
+      Observes DNS CNAME delegation into GitBook's `gitbook.io` hosting
+      namespace. A published custom docs domain CNAMEs to a per-site target in
+      GitBook's hosting namespace whose site identifier is joined to `hosting`
+      by a hyphen rather than a dot, as in `<site-id>-hosting.gitbook.io` (so
+      `hosting.gitbook.io` does not match under label-boundary comparison).
+      Does not establish published content, active traffic, or access
+      controls.
 
 - name: Hostinger Email
   slug: hostinger-email
@@ -3812,15 +3811,13 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^ibmid=
-    verified: '2026-07-25'
+    verified: '2026-12-22'
     reference: https://cloud.ibm.com/docs
     description: >-
-      IBMid domain-verification TXT (`ibmid=` prefix followed by a
-      UUID). Indicates the domain is administratively claimed by an
-      IBM account, which is the precondition for IBMid federated
-      sign-on. Does not establish which IBM Cloud services are
-      provisioned, and does not imply the workload endpoints below
-      are in use.
+      Observes an IBMid domain-verification TXT (`ibmid=` prefix followed by a
+      verification token) matching IBMid Enterprise Federation guidance. Does
+      not establish active federated sign-on, confirmed claim, or provisioned
+      IBM Cloud workloads.
   - type: cname_target
     pattern: appdomain.cloud
     reference: https://cloud.ibm.com/docs/codeengine?topic=codeengine-domain-mappings
@@ -5221,21 +5218,25 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: mybigcommerce.com
+    reference: https://support.bigcommerce.com/s/article/Changing-Domains
+    verified: '2026-12-22'
     description: >-
-      BigCommerce (e-commerce platform) CNAME target
-      (`mybigcommerce.com`). Indicates the subdomain hosts a
-      BigCommerce store.
+      Observes DNS CNAME delegation toward BigCommerce's `mybigcommerce.com`
+      storefront namespace (such as store-specific subdomains or
+      `shops.mybigcommerce.com`). Does not establish an active storefront, store
+      plan, or account ownership.
   - type: cname_target
     pattern: bigcommerce.net
     tier: application
     reference: https://support.bigcommerce.com/s/article/Changing-Domains
-    verified: 2026-07-25
+    verified: '2026-07-25'
     description: >-
-      Second provider-owned namespace for the same platform. Storefronts served
-      through BigCommerce's managed hosting terminate in `bigcommerce.net`
-      rather than the `mybigcommerce.com` store namespace, so a storefront on
-      that path matched no pattern. It indicates a BigCommerce-served storefront
-      surface, not the store's catalogue, plan, or payment configuration.
+      Observes DNS CNAME delegation into `bigcommerce.net` (managed storefront
+      routing distinct from `mybigcommerce.com`). Public BigCommerce support
+      documentation inspected on 2026-12-22 prints `mybigcommerce.com` targets
+      without `bigcommerce.net` verbatim, so the prior verification date is
+      retained. Does not establish an active storefront, catalogue, plan, or
+      payment configuration.
 - name: Rio SEO
   slug: rio-seo
   category: Business Apps

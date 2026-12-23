@@ -76,12 +76,12 @@ fingerprints:
     pattern: recruitee.com
     tier: application
     reference: https://docs.recruitee.com/en/articles/1868276-custom-careers-site-domain
-    verified: 2026-07-25
+    verified: '2026-12-22'
     description: >-
-      Recruitee applicant-tracking platform. A branded careers site is published
-      by pointing a subdomain at Recruitee's hosted namespace, so the observed
-      target is provider-owned. It indicates a Recruitee-hosted careers surface,
-      not which roles, workflows, or hiring data the account holds.
+      Observes DNS CNAME delegation into Recruitee's hosted namespace
+      (documented for custom careers sites such as `secure.recruitee.com`).
+      Does not establish active hiring workflows or which roles or candidate
+      data the account holds.
 - name: Docebo
   slug: docebo
   category: Business Apps
@@ -225,14 +225,13 @@ fingerprints:
     verified: '2026-07-25'
     reference: https://docs.trendmicro.com/en-us/documentation/article/trend-micro-email-security-online-help-configuring-a-domain
     description: >-
-      Trend Micro Email Security domain-verification TXT. `TMES` is
-      the vendor's own abbreviation for the product, and the service
-      documents a console-issued TXT record as the domain-ownership
-      proof, with an MX record as the documented alternative.
-      Indicates the domain is registered in a Trend Micro Email
-      Security tenant. Verification can precede or outlive mail
-      routing, so corroborate with the MX evidence before reading
-      this as active mail filtering.
+      Observes a `tmes=` domain-verification TXT record associated with Trend
+      Micro Email Security (`TMES`). Public Trend Micro documentation
+      inspected on 2026-12-22 instructs copying a console TXT record without
+      printing the literal `tmes=` prefix verbatim, so the prior verification
+      date is retained. Verification can precede or outlive mail routing, so
+      corroborate with MX evidence before reading this as active mail
+      filtering.
 - name: Mimecast
   slug: mimecast
   category: Email & Communication

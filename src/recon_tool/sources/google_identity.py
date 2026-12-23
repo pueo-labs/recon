@@ -25,7 +25,7 @@ import httpx
 from recon_tool.http import MAX_REDIRECTS, http_client
 from recon_tool.models import EvidenceRecord, SourceResult
 from recon_tool.retry import retry_on_transient
-from recon_tool.validator import host_has_suffix
+from recon_tool.validator import host_has_suffix, strip_control_chars
 
 logger = logging.getLogger("recon")
 
@@ -70,7 +70,7 @@ def _extract_idp_name(url: str) -> str:
     for pattern, name in _IDP_PATTERNS:
         if host_has_suffix(host, pattern):
             return name
-    return host or url
+    return strip_control_chars(host or url).strip()
 
 
 def _routing_url(value: str, base: httpx.URL | None = None) -> httpx.URL:
@@ -245,7 +245,7 @@ class GoogleIdentitySource:
     @staticmethod
     def _federated_result(url: str) -> SourceResult:
         """Retain routing evidence without requiring an IdP response body."""
-        idp_name = _extract_idp_name(url)
+        idp_name = _extract_idp_name(url) or "unknown"
         return SourceResult(
             source_name="google_identity",
             detected_services=("Google Workspace",),
