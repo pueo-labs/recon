@@ -26,6 +26,78 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.33.0] - 2026-12-22
+
+### Added
+
+- Add lookup-scoped encrypted DNS connection and `SSLContext` reuse via
+  `shared_dns_transport()` (`src/recon_tool/network_policy.py`,
+  `src/recon_tool/resolver.py`, `docs/performance.md`, #519). DoH queries reuse
+  one HTTP/2 client per `(url, bootstrap_address)` across probes, CNAME
+  walks, related-domain enrichments, and HTTP host resolution while replacing
+  stale clients once on HTTP/2 GOAWAY or stream errors; DoT queries reuse a
+  thread-local ALPN-configured certifi `SSLContext`.
+- Capture bounded DNS protocol response metadata and caller-safe EDNS0 (`DO`
+  off) + `RD|AD` flags in `DnsQueryLedger` (`rcode`, numeric EDE info codes,
+  caller-safe `AD` bit, RFC 2308 negative SOA `minimum_ttl`, and EDE 3/19 stale
+  markers) with typed `DnsUnavailableReason` error text (`#512` Stage 1;
+  `src/recon_tool/network_policy.py`, `src/recon_tool/sources/dns_base.py`,
+  `src/recon_tool/sources/dns.py`, `docs/claim-contracts.md`, #520).
+- Add bounded MCP single-flight request sharing (`IN_FLIGHT_MAX_SIZE = 64`) and
+  optional `deadline_seconds` (`1.0-120.0`) soft collection budgets across
+  `lookup_tenant` and `analyze_posture` (`src/recon_tool/server/runtime.py`,
+  `src/recon_tool/server/app.py`, `src/recon_tool/resolver.py`,
+  `src/recon_tool/sources/dns.py`, `src/recon_tool/sources/dns_base.py`, #521).
+  Deadline-cut responses return completed channels, mark timed-out channels
+  unavailable, and bypass the 120s MCP result cache while concurrent callers for
+  the same domain join via single-flight admission (`lookup_tenant`,
+  `chain_lookup`, `discover_fingerprint_candidates`, and `explain_dag`, while
+  keeping `build_review_bundle` isolated).
+- Track `CrtshProvider.last_query_complete` alongside `last_query_failed` and
+  propagate partial `crt_truncated` state across CT fallback providers
+  (`src/recon_tool/sources/cert_providers.py`,
+  `src/recon_tool/sources/cert_issuer.py`, #514).
+
+### Changed
+
+- Recognize Exchange v1 hyphenated DKIM CNAME/TXT patterns in
+  `src/recon_tool/sources/dns_email.py` (#514).
+- Refresh five verified due-queue fingerprint rules (`recruitee`, `infoblox`,
+  `quovadis`, `gitbook`, `ibm-cloud`) and date three verified rules (`meta`,
+  `docusign`, `bigcommerce` `mybigcommerce.com`) to `2026-12-22`, while hedging
+  unprinted-literal rule prose across seven rules (`clerk`, `elevenlabs`,
+  `trendmicro` `^tmes=`, `cisco-intersight`, `bigcommerce` `bigcommerce.net`,
+  `openai`, `stripe` `^stripe-verification=`), bringing verified-date coverage
+  to 421 of 1,162 detections (36.2 percent) across 890 entries and 711 unique
+  slugs (`src/recon_tool/data/fingerprints/`,
+  `docs/catalog-rule-reviews.json`, `docs/catalog-maintenance.md`, #522).
+- Upgrade locked dependencies including `mcp` and `mcp-types` `2.4.1`,
+  `publicsuffixlist` `1.1.2.20261222`, `ruff` `0.17.8`, `typer` `0.29.5`,
+  `pyyaml` `6.0.5`, `hypothesis` `6.177.3`, and supporting runtime/dev packages,
+  export matching `.clusterfuzzlite/requirements.txt`, bump workflow action
+  SHAs and `MCP_PUBLISHER_VERSION` (`v1.8.41`), and update the blocking MCP
+  compatibility matrix to `1.28.1`, `2.0.0`, and `2.4.1` (#523).
+
+### Fixed
+
+- Scrub untrusted control characters across ingested Google Workspace, Google
+  identity, and Microsoft user-realm fields, cap `key_services` extraction at
+  64 entries, and catch JSON recursion exhaustion cleanly
+  (`src/recon_tool/sources/google.py`, `src/recon_tool/sources/google_identity.py`,
+  `src/recon_tool/sources/userrealm.py`, #522).
+
+### Documentation
+
+- Update `.github/dependabot.yml` cadence to daily across pip and GitHub Actions,
+  record the re-measured 50-domain baseline in `validation/interval-coverage.md`,
+  document SQLite setup in `CONTRIBUTING.md`, refine issue template labels, and
+  align MCP, roadmap, release, and catalog documentation (#514, #519, #520,
+  #521, #522, #523).
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.32.2] - 2026-12-16
 
 ### Fixed

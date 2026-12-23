@@ -274,8 +274,8 @@ Triggered by any tag matching `v*` pushed to the repo. The workflow:
    validates exact stable tag syntax, package-version agreement, a dated
    nonempty changelog section, the tagged SHA, and containment in current
    `origin/main`.
-2. **test**: after preflight, runs the exact stable v1.28.1 and v2.0.0 MCP SDK
-   matrix, then delegates to the complete `scripts/check.py` gate with
+2. **test**: after preflight, runs the exact stable v1.28.1, v2.0.0, and v2.4.1
+   MCP SDK matrix, then delegates to the complete `scripts/check.py` gate with
    added-line text hygiene covering the full previous-release-to-tag range. A
    separate hash-pinned requirements export covering runtime dependencies, all
    development groups, and all extras is audited with `pip-audit`. The audit
@@ -513,8 +513,8 @@ Before running `scripts/release.py --prepare-only`:
 - [ ] `docs/schema.md` has been updated if any top-level JSON field changed.
 - [ ] `CHANGELOG.md` includes the generated `### Tool Surface Changes` line.
 - [ ] README examples and docs references still match the shipped CLI behavior.
-- [ ] Exact stable v1.28.1 and v2.0.0 MCP SDK compatibility passes on the
-      release tree when MCP compatibility code or dependencies changed.
+- [ ] Exact stable v1.28.1, v2.0.0, and v2.4.1 MCP SDK compatibility passes on
+      the release tree when MCP compatibility code or dependencies changed.
 - [ ] `docs/supply-chain.md` keeps the consumer verification quick path on the
       current version and release asset names.
 
