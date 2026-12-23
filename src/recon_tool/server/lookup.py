@@ -181,6 +181,7 @@ async def lookup_tenant(
     domain: str,
     format: Literal["text", "json", "markdown"] = "text",
     explain: bool = False,
+    deadline_seconds: float | None = None,
     ctx: ToolContext | None = None,
 ) -> str:
     """Return compact text by default; JSON returns a detailed serialized record.
@@ -204,6 +205,9 @@ async def lookup_tenant(
         format: Output format: "text" (default), "json" (structured), or "markdown" (briefing).
         explain: Include lineage-qualified explanations in the selected format.
             JSON also includes the structured provenance graph and conflicts.
+        deadline_seconds: Optional soft deadline in seconds (1.0 to 120.0).
+            When reached, finished channels return and unfinished ones are
+            marked unavailable without caching the partial result.
 
     Returns:
         Domain intelligence in the requested format, or an error message.
@@ -211,6 +215,11 @@ async def lookup_tenant(
     output_format = format
     if output_format not in _VALID_FORMATS:
         raise ToolError(f"Error: invalid format {output_format!r}. Must be one of: {', '.join(sorted(_VALID_FORMATS))}")
+
+    try:
+        parsed_deadline = server_app.validate_deadline_seconds(deadline_seconds)
+    except ValueError as exc:
+        raise ToolError(f"Error: {exc}") from exc
 
     request_id = uuid.uuid4().hex[:12]
     start_time = time.monotonic()
@@ -221,55 +230,41 @@ async def lookup_tenant(
         log_validation_failed(request_id)
         raise ToolError(server_app.invalid_domain_message(exc)) from exc
 
-    # Check cache first - avoids hitting upstream endpoints for repeated lookups
-    cached = cache_get(validated)
-    if cached is not None:
-        info, results = cached
+    hooks = server_app.AdmissionHooks(
+        cache_read=cache_get,
+        cache_write=cache_set,
+        rate_acquire=rate_limit_try_acquire,
+        deadline_seconds=parsed_deadline,
+        progress_scope=lambda: source_progress(ToolProgress.from_context(ctx)),
+    )
+    try:
+        info, results, _cut = await server_app.admit_or_join_resolution(validated, hooks)
+    except server_app.RateLimitedLookupError as exc:
+        raise ToolError(str(exc)) from exc
+    except ReconLookupError as exc:
+        elapsed = time.monotonic() - start_time
+        event = "no_data" if exc.error_type == "no_data" else "lookup_failed"
         log_structured(
             logging.INFO,
-            "cache_hit",
+            event,
             request_id=request_id,
             domain=validated,
+            elapsed_s=round(elapsed, 2),
+            error=exc.message,
         )
-    else:
-        if refusal := server_app.collection_policy_refusal(validated):
-            raise ToolError(refusal)
-        # Rate limit check - only for cache misses (actual network calls)
-        if not rate_limit_try_acquire(validated):
-            cached = cache_get(validated)
-            if cached is None:
-                # ToolError so FastMCP marks isError=true; a success-shaped
-                # rate-limit string looks like content to untrusted agents.
-                raise ToolError(f"Rate limited: {validated} was looked up recently. Try again in a few seconds.")
-            info, results = cached
-        else:
-            try:
-                # Cache hits and the rate-limit recovery path above do not collect.
-                async with source_progress(ToolProgress.from_context(ctx)):
-                    info, results = await server_app.resolve_tenant(validated)
-            except ReconLookupError as exc:
-                elapsed = time.monotonic() - start_time
-                event = "no_data" if exc.error_type == "no_data" else "lookup_failed"
-                log_structured(
-                    logging.INFO,
-                    event,
-                    request_id=request_id,
-                    domain=validated,
-                    elapsed_s=round(elapsed, 2),
-                    error=exc.message,
-                )
-                raise ToolError(server_app.lookup_failure_message(validated, exc)) from exc
-            except asyncio.CancelledError:
-                raise
-            except Exception as exc:
-                logger.exception(
-                    "Unexpected error looking up %s (request_id=%s)",
-                    validated,
-                    request_id,
-                )
-                raise ToolError(server_app.internal_lookup_error(validated, request_id, exc)) from exc
+        raise ToolError(server_app.lookup_failure_message(validated, exc)) from exc
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        logger.exception(
+            "Unexpected error looking up %s (request_id=%s)",
+            validated,
+            request_id,
+        )
+        raise ToolError(server_app.internal_lookup_error(validated, request_id, exc)) from exc
 
-            cache_set(validated, info, results)
+    if info.cached_at is not None:
+        log_structured(logging.INFO, "cache_hit", request_id=request_id, domain=validated)
 
     elapsed = time.monotonic() - start_time
     log_structured(

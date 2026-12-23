@@ -10,9 +10,11 @@ and the per-channel detector modules, never the reverse. ``safe_resolve`` /
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import contextvars
 import logging
-from collections.abc import Generator, Mapping, Sequence
+from collections.abc import Callable, Coroutine, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, Literal, cast
@@ -259,6 +261,67 @@ def _metadata_from_unavailable(exc: BaseException, *, is_timeout: bool = False) 
     )
 
 
+@dataclass(frozen=True, slots=True)
+class BoundedGatherSpec:
+    """Parameters for deadline-bounded DNS detector orchestration."""
+
+    domain: str
+    ctx: DetectionCtx
+    soft_deadline_at: float
+    isolate_fn: Callable[..., Coroutine[Any, Any, None]]
+    ct_detector: Callable[[DetectionCtx, str], Any] | None = None
+
+
+async def gather_detectors_bounded(detectors: list[tuple[str, Any]], spec: BoundedGatherSpec) -> None:
+    """Run non-CT detectors alongside an isolated CT task within a soft deadline."""
+    import time
+
+    cut_event = asyncio.Event()
+    named_tasks = [
+        (name, asyncio.create_task(spec.isolate_fn(name, coro, spec.ctx, spec.domain))) for name, coro in detectors
+    ]
+    ct_ctx: DetectionCtx | None = None
+    ct_task: asyncio.Task[None] | None = None
+    if spec.ct_detector is not None:
+        ct_ctx = DetectionCtx()
+        ct_ctx.active_probes = spec.ctx.active_probes
+        ct_coro = spec.ct_detector(ct_ctx, spec.domain)
+
+        async def _run_isolated_ct() -> None:
+            from recon_tool.http import detach_shared_http_transport
+            from recon_tool.network_policy import detach_shared_dns_transport
+
+            detach_shared_http_transport()
+            detach_shared_dns_transport()
+            await asyncio.wait_for(
+                spec.isolate_fn("cert_intel", ct_coro, ct_ctx, spec.domain, cut_event),
+                timeout=120.0,
+            )
+
+        ct_task = asyncio.create_task(_run_isolated_ct())
+
+    wait_list = [task for _, task in named_tasks] + ([ct_task] if ct_task is not None else [])
+    # Leave headroom before the caller's outer soft_deadline_at so DNSSource can
+    # finish cleanup/surface steps and return finished non-CT channels cleanly.
+    budget = max(0.05, spec.soft_deadline_at - time.monotonic() - 0.35)
+    done, pending = await asyncio.wait(wait_list, timeout=budget)
+    if pending:
+        cut_event.set()
+        for name, task in named_tasks:
+            if task in pending:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+                spec.ctx.degraded_sources.add(f"detector:{name}")
+    if ct_task is not None and ct_ctx is not None:
+        if ct_task in done and not ct_task.cancelled() and ct_task.exception() is None:
+            spec.ctx.merge_ct_context(ct_ctx)
+        else:
+            if not ct_task.done():
+                track_detached_ct_task(ct_task)
+            spec.ctx.degraded_sources.update(("detector:cert_intel", "crt.sh"))
+            spec.ctx.ct_attempt_outcome = "unavailable"
+
+
 def _normalize_dns_name(name: str) -> str:
     return name.strip().rstrip(".").lower()
 
@@ -496,6 +559,22 @@ async def safe_resolve(
             degraded_sources.add(degraded_name)
         logger.debug("DNS %s lookup failed for %s: %s", rdtype, domain, exc)
         return []
+
+
+_DETACHED_CT_TASKS: set[asyncio.Task[None]] = set()
+
+
+def track_detached_ct_task(task: asyncio.Task[None]) -> None:
+    """Retain a background CT task after a soft deadline without leaking exceptions."""
+    _DETACHED_CT_TASKS.add(task)
+
+    def _cleanup(finished: asyncio.Task[None]) -> None:
+        _DETACHED_CT_TASKS.discard(finished)
+        if not finished.cancelled():
+            with contextlib.suppress(Exception):
+                finished.exception()
+
+    task.add_done_callback(_cleanup)
 
 
 class DetectionCtx:
@@ -762,3 +841,21 @@ class DetectionCtx:
                 # Re-check m365 flag if this slug was an m365 slug
                 if slug in self._m365_slugs:
                     self.m365 = any(s in self._m365_slugs for s in self.slugs)
+
+    def merge_ct_context(self, ct_ctx: DetectionCtx) -> None:
+        """Merge CT sub-detector results isolated from the main lookup context."""
+        self.cert_summary = ct_ctx.cert_summary
+        self.ct_provider_used = ct_ctx.ct_provider_used
+        self.ct_subdomain_count = ct_ctx.ct_subdomain_count
+        self.ct_cache_age_days = ct_ctx.ct_cache_age_days
+        self.ct_attempt_outcome = ct_ctx.ct_attempt_outcome
+        self.infrastructure_clusters = ct_ctx.infrastructure_clusters
+        self.ct_related_domains.update(ct_ctx.ct_related_domains)
+        self.related_domains.update(ct_ctx.related_domains)
+        self.services.update(ct_ctx.services)
+        self.slugs.update(ct_ctx.slugs)
+        self.evidence.extend(ct_ctx.evidence)
+        self.degraded_sources.update(ct_ctx.degraded_sources)
+        self._matched_fp_detections.update(ct_ctx._matched_fp_detections)
+        if ct_ctx.m365:
+            self.m365 = True

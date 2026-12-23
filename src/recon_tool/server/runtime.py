@@ -12,12 +12,15 @@ instance, resources, and tools stay in the package-local tool modules.
 
 from __future__ import annotations
 
+import asyncio
 import json as json_mod
 import logging
 import os
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
+from recon_tool.collection_progress import ProgressEvent
 from recon_tool.models import SourceResult, TenantInfo
 from recon_tool.network_policy import MCP_COLLECTION_POLICY
 
@@ -30,7 +33,20 @@ CACHE_TTL = 120.0  # seconds
 CACHE_MAX_SIZE = 1000
 
 
+IN_FLIGHT_MAX_SIZE = 64
+
+
 _CacheEntry = tuple[float, TenantInfo, tuple[SourceResult, ...]]
+InFlightKey = tuple[str, str, bool, bool]
+InFlightResult = tuple[TenantInfo, list[SourceResult]]
+
+
+@dataclass(slots=True)
+class InFlightResolution:
+    """Single-flight resolution task plus active waiting-caller progress sinks."""
+
+    task: asyncio.Task[InFlightResult]
+    subscribers: list[Callable[[ProgressEvent], None]] = field(default_factory=list[Callable[[ProgressEvent], None]])
 
 
 @dataclass(slots=True)
@@ -38,6 +54,32 @@ class _ServerRuntimeState:
     cache: dict[str, _CacheEntry] = field(default_factory=dict)
     cache_policies: dict[str, str] = field(default_factory=dict)
     rate_limit: dict[str, float] = field(default_factory=dict)
+    in_flight: dict[InFlightKey, InFlightResolution] = field(default_factory=dict[InFlightKey, InFlightResolution])
+
+    def in_flight_get(self, key: InFlightKey) -> InFlightResolution | None:
+        entry = self.in_flight.get(key)
+        if entry is None:
+            return None
+        if entry.task.done():
+            self.in_flight.pop(key, None)
+            return None
+        return entry
+
+    def in_flight_set(self, key: InFlightKey, entry: InFlightResolution) -> None:
+        finished = [k for k, existing in self.in_flight.items() if existing.task.done()]
+        for stale_key in finished:
+            self.in_flight.pop(stale_key, None)
+        while len(self.in_flight) >= IN_FLIGHT_MAX_SIZE:
+            oldest_key = next(iter(self.in_flight))
+            self.in_flight.pop(oldest_key, None)
+        self.in_flight[key] = entry
+
+    def in_flight_pop(self, key: InFlightKey, entry: InFlightResolution) -> None:
+        if self.in_flight.get(key) is entry:
+            self.in_flight.pop(key, None)
+
+    def in_flight_clear(self) -> None:
+        self.in_flight.clear()
 
     def cache_evict_expired(self) -> None:
         now = time.monotonic()
@@ -153,6 +195,7 @@ class _ServerRuntimeState:
 
     def rate_limit_clear(self) -> None:
         self.rate_limit.clear()
+        self.in_flight.clear()
 
 
 _STATE = _ServerRuntimeState()
@@ -217,6 +260,22 @@ def rate_limit_try_acquire(domain: str) -> bool:
 
 def rate_limit_clear() -> None:
     _STATE.rate_limit_clear()
+
+
+def in_flight_get(key: InFlightKey) -> InFlightResolution | None:
+    return _STATE.in_flight_get(key)
+
+
+def in_flight_set(key: InFlightKey, entry: InFlightResolution) -> None:
+    _STATE.in_flight_set(key, entry)
+
+
+def in_flight_pop(key: InFlightKey, entry: InFlightResolution) -> None:
+    _STATE.in_flight_pop(key, entry)
+
+
+def in_flight_clear() -> None:
+    _STATE.in_flight_clear()
 
 
 def request_logging_enabled() -> bool:

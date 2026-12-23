@@ -597,48 +597,34 @@ async def discover_fingerprint_candidates(
     # ``skip_ct`` doesn't shard because a cached result with CT data is
     # still usable for discover (the unclassified CNAME chains are the
     # discover surface, not the CT subdomain set).
-    cached = cache_get(validated)
-    if cached is not None:
-        info, _results = cached
-        log_structured(
-            logging.INFO,
-            "cache_hit",
-            request_id=request_id,
-            domain=validated,
+    hooks = server_app.AdmissionHooks(
+        cache_read=cache_get,
+        cache_write=cache_set,
+        rate_acquire=rate_limit_try_acquire,
+        skip_ct=skip_ct,
+        forward_skip_ct=True,
+    )
+    try:
+        info, _results, _cut = await server_app.admit_or_join_resolution(validated, hooks)
+    except server_app.RateLimitedLookupError as exc:
+        raise ToolError(str(exc)) from exc
+    except ReconLookupError as exc:
+        # As above: the raw message joins per-source failures carrying
+        # resolver addresses, proxy URLs, and TLS detail. Report the
+        # mapped outcome so error_type survives and the host
+        # environment does not.
+        raise ToolError(server_app.lookup_failure_message(validated, exc)) from exc
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        logger.exception(
+            "Unexpected error in discover for %s (request_id=%s)",
+            validated,
+            request_id,
         )
-    else:
-        if not rate_limit_try_acquire(validated):
-            cached = cache_get(validated)
-            if cached is None:
-                raise ToolError(f"Rate limited: {validated} was looked up recently. Try again in a few seconds.")
-            info, _results = cached
-        else:
-            try:
-                info, results = await server_app.resolve_tenant(validated, skip_ct=skip_ct)
-            except ReconLookupError as exc:
-                # As above: the raw message joins per-source failures carrying
-                # resolver addresses, proxy URLs, and TLS detail. Report the
-                # mapped outcome so error_type survives and the host
-                # environment does not.
-                raise ToolError(server_app.lookup_failure_message(validated, exc)) from exc
-            except asyncio.CancelledError:
-                raise
-            except Exception as exc:
-                logger.exception(
-                    "Unexpected error in discover for %s (request_id=%s)",
-                    validated,
-                    request_id,
-                )
-                raise ToolError(server_app.internal_lookup_error(validated, request_id, exc, action="mining")) from exc
-
-            # Only populate the shared cache with a full (skip_ct=False)
-            # resolution. A skip_ct result is CT-degraded (no cert_summary,
-            # infrastructure clusters, or CT-derived subdomains); writing it
-            # under the shared domain key would poison lookup_tenant, graph,
-            # and infrastructure reads for the TTL window. discover still uses
-            # the fresh result below; it simply does not share a degraded one.
-            if not skip_ct:
-                cache_set(validated, info, list(results))
+        raise ToolError(server_app.internal_lookup_error(validated, request_id, exc, action="mining")) from exc
+    if info.cached_at is not None:
+        log_structured(logging.INFO, "cache_hit", request_id=request_id, domain=validated)
 
     unclassified = [{"subdomain": uc.subdomain, "chain": list(uc.chain)} for uc in info.unclassified_cname_chains]
     candidates = find_candidates(
@@ -814,36 +800,32 @@ async def explain_dag(domain: str, output_format: Literal["text", "dot"] = "text
         raise ToolError(f"Error: output_format must be 'text' or 'dot', got {output_format!r}")
     fmt = (output_format or "text").lower()
 
-    cached = cache_get(validated)
-    if cached is not None:
-        info, _results = cached
-    else:
-        if not rate_limit_try_acquire(validated):
-            cached = cache_get(validated)
-            if cached is None:
-                raise ToolError(f"Rate limited: {validated} was looked up recently. Try again in a few seconds.")
-            info, _results = cached
-        else:
-            try:
-                info, results = await server_app.resolve_tenant(validated)
-            except ReconLookupError as exc:
-                # The raw message joins every per-source failure, which carries
-                # resolver addresses, proxy URLs, and TLS detail from the host
-                # environment. Report the outcome through the shared mapper so
-                # this tool matches the others and preserves error_type.
-                raise ToolError(server_app.lookup_failure_message(validated, exc)) from exc
-            except asyncio.CancelledError:
-                raise
-            except Exception as exc:
-                logger.exception(
-                    "Unexpected error in explain_dag for %s (request_id=%s)",
-                    validated,
-                    request_id,
-                )
-                raise ToolError(
-                    server_app.internal_lookup_error(validated, request_id, exc, action="rendering DAG for")
-                ) from exc
-            cache_set(validated, info, list(results))
+    hooks = server_app.AdmissionHooks(
+        cache_read=cache_get,
+        cache_write=cache_set,
+        rate_acquire=rate_limit_try_acquire,
+    )
+    try:
+        info, _results, _cut = await server_app.admit_or_join_resolution(validated, hooks)
+    except server_app.RateLimitedLookupError as exc:
+        raise ToolError(str(exc)) from exc
+    except ReconLookupError as exc:
+        # The raw message joins every per-source failure, which carries
+        # resolver addresses, proxy URLs, and TLS detail from the host
+        # environment. Report the outcome through the shared mapper so
+        # this tool matches the others and preserves error_type.
+        raise ToolError(server_app.lookup_failure_message(validated, exc)) from exc
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        logger.exception(
+            "Unexpected error in explain_dag for %s (request_id=%s)",
+            validated,
+            request_id,
+        )
+        raise ToolError(
+            server_app.internal_lookup_error(validated, request_id, exc, action="rendering DAG for")
+        ) from exc
 
     network = load_network()
     inference = infer_from_tenant_info(info, network=network)

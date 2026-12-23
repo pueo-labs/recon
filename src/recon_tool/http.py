@@ -580,3 +580,8 @@ async def http_client(
             yield client
         finally:
             await client.aclose()
+
+
+def detach_shared_http_transport() -> None:
+    """Clear any inherited shared HTTP pool in the current asyncio task context."""
+    _SHARED_TRANSPORT.set(None)

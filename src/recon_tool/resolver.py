@@ -17,7 +17,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from dataclasses import replace
+import time
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -117,9 +118,11 @@ def _collect_related_inventory(
 
 __all__ = [
     "RESOLVE_TIMEOUT",
+    "ResolveOptions",
     "SourcePool",
     "default_pool",
     "resolve_tenant",
+    "resolve_tenant_with_deadline",
 ]
 
 logger = logging.getLogger("recon")
@@ -600,3 +603,150 @@ async def resolve_tenant(
         resolution_policy_id=policy.identity,
     )
     return info, all_results
+
+
+@dataclass(frozen=True, slots=True)
+class ResolveOptions:
+    """Optional controls for bounded and partial tenant resolution."""
+
+    skip_ct: bool = False
+    active_probes: bool = False
+    timeout: float = RESOLVE_TIMEOUT
+    soft_deadline: float | None = None
+
+
+async def _collect_deadline_results(
+    domain: str,
+    tasks: list[tuple[LookupSource, asyncio.Task[SourceResult]]],
+    done: set[asyncio.Task[SourceResult]],
+    soft_deadline: float,
+) -> tuple[list[SourceResult], bool]:
+    results: list[SourceResult] = []
+    deadline_cut = False
+    for source, task in tasks:
+        if task in done and not task.cancelled():
+            result = task.result()
+            if source.name == "dns_records" and "detector:cert_intel" in result.degraded_sources:
+                deadline_cut = True
+            results.append(result)
+            continue
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+        deadline_cut = True
+        results.append(
+            SourceResult(
+                source_name=source.name,
+                error=f"Source {source.name} did not finish within {soft_deadline:.1f}s deadline",
+                source_unavailable=True,
+            )
+        )
+    return results, deadline_cut
+
+
+async def _run_sources_with_deadline(
+    domain: str,
+    pool: SourcePool,
+    client: httpx.AsyncClient | None,
+    soft_deadline: float,
+    opts: ResolveOptions,
+) -> tuple[TenantInfo, list[SourceResult], bool]:
+    sources = list(pool)
+    if not sources:
+        raise ReconLookupError(domain=domain, message="No lookup sources configured", error_type="not_found")
+    deadline_at = time.monotonic() + soft_deadline
+    base_kwargs: dict[str, Any] = {}
+    if client is not None:
+        base_kwargs["client"] = client
+    if opts.skip_ct:
+        base_kwargs["skip_ct"] = True
+    if opts.active_probes:
+        base_kwargs["active_probes"] = True
+    tasks: list[tuple[LookupSource, asyncio.Task[SourceResult]]] = []
+    for source in sources:
+        src_kwargs = dict(base_kwargs)
+        if source.name == "dns_records":
+            src_kwargs["soft_deadline_at"] = deadline_at
+        tasks.append((source, asyncio.create_task(_safe_lookup(source, domain, **src_kwargs))))
+    done, pending = await asyncio.wait([task for _, task in tasks], timeout=soft_deadline)
+    if len(pending) == len(tasks):
+        for _, task in tasks:
+            task.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
+        raise ReconLookupError(
+            domain=domain,
+            message=f"Resolution timed out after {soft_deadline:.0f}s for {domain}",
+            error_type="timeout",
+        )
+    results, deadline_cut = await _collect_deadline_results(domain, tasks, done, soft_deadline)
+    info = merge_results(results, domain)
+    if not deadline_cut:
+        remaining = deadline_at - time.monotonic()
+        if remaining > 0.5:
+            try:
+                info, results = await asyncio.wait_for(
+                    _enrich_from_related(info, results, skip_ct=opts.skip_ct, active_probes=opts.active_probes),
+                    timeout=remaining,
+                )
+            except TimeoutError:
+                deadline_cut = True
+        elif info.related_domains:
+            deadline_cut = True
+    return info, results, deadline_cut
+
+
+async def resolve_tenant_with_deadline(
+    domain: str,
+    pool: SourcePool | None = None,
+    client: httpx.AsyncClient | None = None,
+    options: ResolveOptions | None = None,
+) -> tuple[TenantInfo, list[SourceResult], bool]:
+    """Resolve a domain with an optional soft deadline returning partial results.
+
+    When ``options.soft_deadline`` expires, completed source results are merged
+    while unfinished sources are reported as unavailable and returned with
+    ``deadline_cut=True``.
+    """
+    from recon_tool.collection_limits import admit_namespace
+    from recon_tool.http import shared_http_transport
+    from recon_tool.network_policy import current_policy, shared_dns_transport
+
+    opts = options if options is not None else ResolveOptions()
+    if opts.soft_deadline is None:
+        info, results = await resolve_tenant(
+            domain,
+            pool=pool,
+            client=client,
+            timeout=opts.timeout,
+            skip_ct=opts.skip_ct,
+            active_probes=opts.active_probes,
+        )
+        return info, results, False
+
+    admit_namespace(domain)
+    if not current_policy().available:
+        raise ReconLookupError(
+            domain=domain,
+            message="The encrypted DNS view is disabled or its RECON_DNS_* settings are invalid; "
+            "fix them, or unset RECON_DNS_VIEW to use the system resolver",
+            error_type="dns_view_unavailable",
+        )
+    active_pool = pool if pool is not None else default_pool()
+
+    soft_deadline = opts.soft_deadline
+
+    async def _run() -> tuple[TenantInfo, list[SourceResult], bool]:
+        async with shared_dns_transport():
+            if client is not None:
+                return await _run_sources_with_deadline(domain, active_pool, client, soft_deadline, opts)
+            async with shared_http_transport():
+                return await _run_sources_with_deadline(domain, active_pool, None, soft_deadline, opts)
+
+    info, all_results, deadline_cut = await _run()
+    policy = current_policy()
+    info = replace(
+        info,
+        resolved_at=datetime.now(UTC).isoformat(),
+        resolution_vantage=policy.mode,
+        resolution_policy_id=policy.identity,
+    )
+    return info, all_results, deadline_cut

@@ -11,19 +11,31 @@ the server facade or the tool groups.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
+import math
 import uuid
 from collections.abc import Awaitable, Callable
+from contextlib import AbstractAsyncContextManager
+from dataclasses import dataclass
 from typing import Any
 
+from recon_tool.collection_progress import ProgressEvent, current_listener, progress_listener
 from recon_tool.mcp_client.dns_readiness import advertised_dns_capability
 from recon_tool.mcp_client.sdk_compat import MCPApplication, ToolError, mcp_application_options
 from recon_tool.models import ReconLookupError, SourceResult, TenantInfo
 from recon_tool.network_policy import MCP_COLLECTION_POLICY, collection_scope
+from recon_tool.resolver import ResolveOptions
 from recon_tool.resolver import resolve_tenant as _resolve_tenant
+from recon_tool.resolver import resolve_tenant_with_deadline as _resolve_tenant_with_deadline
 from recon_tool.server.runtime import (
+    InFlightKey,
+    InFlightResolution,
     cache_get,
     cache_set,
+    in_flight_get,
+    in_flight_pop,
+    in_flight_set,
     log_structured,
     log_validation_failed,
     rate_limit_try_acquire,
@@ -38,6 +50,20 @@ async def resolve_tenant(domain: str, **kwargs: Any) -> tuple[TenantInfo, list[S
     require_collection_policy(domain)
     with collection_scope(MCP_COLLECTION_POLICY):
         return await _resolve_tenant(domain, **kwargs)
+
+
+async def resolve_tenant_with_deadline(
+    domain: str,
+    *,
+    skip_ct: bool = False,
+    active_probes: bool = False,
+    soft_deadline: float | None = None,
+) -> tuple[TenantInfo, list[SourceResult], bool]:
+    """Bind MCP DNS authority while honoring an optional soft deadline."""
+    require_collection_policy(domain)
+    with collection_scope(MCP_COLLECTION_POLICY):
+        opts = ResolveOptions(skip_ct=skip_ct, active_probes=active_probes, soft_deadline=soft_deadline)
+        return await _resolve_tenant_with_deadline(domain, options=opts)
 
 
 def require_collection_policy(domain: str) -> None:
@@ -326,6 +352,159 @@ def internal_lookup_error(domain: str, request_id: str, exc: BaseException, acti
     return f"Error {action} {domain} (request_id={request_id}): an internal error occurred [{type(exc).__name__}]"
 
 
+class RateLimitedLookupError(Exception):
+    """Raised when a cold lookup hits the per-domain rate-limit cooldown."""
+
+
+_MIN_DEADLINE_SECONDS = 1.0
+_MAX_DEADLINE_SECONDS = 120.0
+
+
+def validate_deadline_seconds(deadline_seconds: object) -> float | None:
+    """Validate optional bounded MCP deadline_seconds (1.0 to 120.0 seconds)."""
+    if deadline_seconds is None:
+        return None
+    if isinstance(deadline_seconds, bool) or not isinstance(deadline_seconds, (int, float)):
+        raise ValueError("deadline_seconds must be a finite number between 1.0 and 120.0")
+    value = float(deadline_seconds)
+    if not math.isfinite(value) or value < _MIN_DEADLINE_SECONDS or value > _MAX_DEADLINE_SECONDS:
+        raise ValueError("deadline_seconds must be between 1.0 and 120.0 seconds")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class AdmissionHooks:
+    """Per-module runtime seams shared by all MCP lookup admission callers."""
+
+    cache_read: Callable[[str], tuple[TenantInfo, tuple[SourceResult, ...]] | None] = cache_get
+    cache_write: Callable[[str, TenantInfo, list[SourceResult]], None] = cache_set
+    rate_acquire: Callable[[str], bool] = rate_limit_try_acquire
+    skip_ct: bool = False
+    forward_skip_ct: bool = False
+    active_probes: bool = False
+    deadline_seconds: float | None = None
+    progress_scope: Callable[[], AbstractAsyncContextManager[None]] | None = None
+
+
+def _progress_cm(cfg: AdmissionHooks) -> AbstractAsyncContextManager[None]:
+    return cfg.progress_scope() if cfg.progress_scope is not None else contextlib.nullcontext()
+
+
+async def _await_in_flight(entry: InFlightResolution) -> tuple[TenantInfo, list[SourceResult]]:
+    listener = current_listener()
+    if listener is not None:
+        entry.subscribers.append(listener)
+    try:
+        info, results = await asyncio.shield(entry.task)
+        return info, list(results)
+    finally:
+        if listener is not None:
+            with contextlib.suppress(ValueError):
+                entry.subscribers.remove(listener)
+
+
+def _start_shared_resolution(
+    validated: str,
+    key: InFlightKey,
+    cfg: AdmissionHooks,
+) -> InFlightResolution:
+    subscribers: list[Callable[[ProgressEvent], None]] = []
+
+    def _dispatch(event: ProgressEvent) -> None:
+        for callback in list(subscribers):
+            callback(event)
+
+    async def _run() -> tuple[TenantInfo, list[SourceResult]]:
+        kwargs: dict[str, Any] = {}
+        if cfg.forward_skip_ct or cfg.skip_ct:
+            kwargs["skip_ct"] = cfg.skip_ct
+        if cfg.active_probes:
+            kwargs["active_probes"] = True
+        with progress_listener(_dispatch):
+            info, results = await resolve_tenant(validated, **kwargs)
+        result_list = list(results)
+        if not cfg.skip_ct and not cfg.active_probes:
+            cfg.cache_write(validated, info, result_list)
+        return info, result_list
+
+    task = asyncio.create_task(_run())
+    entry = InFlightResolution(task=task, subscribers=subscribers)
+    in_flight_set(key, entry)
+
+    def _cleanup(_done: asyncio.Task[tuple[TenantInfo, list[SourceResult]]]) -> None:
+        in_flight_pop(key, entry)
+
+    task.add_done_callback(_cleanup)
+    return entry
+
+
+async def await_in_flight_root(validated: str) -> None:
+    """Wait briefly for any matching single-flight root resolution before starting work."""
+    key: InFlightKey = (validated, MCP_COLLECTION_POLICY.identity, False, False)
+    existing = in_flight_get(key)
+    if existing is None:
+        return
+    try:
+        await _await_in_flight(existing)
+    except Exception:
+        return
+
+
+async def admit_or_join_resolution(
+    validated: str,
+    hooks: AdmissionHooks | None = None,
+) -> tuple[TenantInfo, list[SourceResult], bool]:
+    """Share cache lookup, single-flight joining, rate limiting, and deadline bounds."""
+    cfg = hooks if hooks is not None else AdmissionHooks()
+    if not cfg.active_probes:
+        cached = cfg.cache_read(validated)
+        if cached is not None:
+            return cached[0], list(cached[1]), False
+
+    if refusal := collection_policy_refusal(validated):
+        raise ReconLookupError(domain=validated, message=refusal, error_type="dns_view_unavailable")
+
+    key: InFlightKey = (validated, MCP_COLLECTION_POLICY.identity, cfg.skip_ct, cfg.active_probes)
+    if cfg.deadline_seconds is not None:
+        if not cfg.rate_acquire(validated):
+            if not cfg.active_probes and (cached := cfg.cache_read(validated)) is not None:
+                return cached[0], list(cached[1]), False
+            raise RateLimitedLookupError(
+                f"Rate limited: {validated} was looked up recently. Try again in a few seconds."
+            )
+        async with _progress_cm(cfg):
+            info, results, deadline_cut = await resolve_tenant_with_deadline(
+                validated,
+                skip_ct=cfg.skip_ct,
+                active_probes=cfg.active_probes,
+                soft_deadline=cfg.deadline_seconds,
+            )
+        result_list = list(results)
+        if not deadline_cut and not cfg.skip_ct and not cfg.active_probes:
+            cfg.cache_write(validated, info, result_list)
+        return info, result_list, deadline_cut
+
+    existing = in_flight_get(key)
+    if existing is not None:
+        async with _progress_cm(cfg):
+            info, result_list = await _await_in_flight(existing)
+        return info, result_list, False
+
+    if not cfg.rate_acquire(validated):
+        if not cfg.active_probes and (cached := cfg.cache_read(validated)) is not None:
+            return cached[0], list(cached[1]), False
+        if (concurrent := in_flight_get(key)) is not None:
+            async with _progress_cm(cfg):
+                info, result_list = await _await_in_flight(concurrent)
+            return info, result_list, False
+        raise RateLimitedLookupError(f"Rate limited: {validated} was looked up recently. Try again in a few seconds.")
+
+    async with _progress_cm(cfg):
+        entry = _start_shared_resolution(validated, key, cfg)
+        info, result_list = await _await_in_flight(entry)
+    return info, result_list, False
+
+
 async def resolve_or_cache(domain: str) -> tuple[TenantInfo, list[SourceResult]] | str:
     """Resolve a domain, using cache if available. Returns error string on failure."""
     if not isinstance(domain, str):  # pyright: ignore[reportUnnecessaryIsInstance]
@@ -335,22 +514,11 @@ async def resolve_or_cache(domain: str) -> tuple[TenantInfo, list[SourceResult]]
     except ValueError as exc:
         return invalid_domain_message(exc)
 
-    cached = cache_get(validated)
-    if cached is not None:
-        info, results = cached
-        return info, list(results)
-
-    if refusal := collection_policy_refusal(validated):
-        return refusal
-    if not rate_limit_try_acquire(validated):
-        cached = cache_get(validated)
-        if cached is not None:
-            info, results = cached
-            return info, list(results)
-        return f"Rate limited: {validated} was looked up recently. Try again in a few seconds."
-
     try:
-        info, results = await resolve_tenant(validated)
+        info, results, _ = await admit_or_join_resolution(validated)
+        return info, results
+    except RateLimitedLookupError as exc:
+        return str(exc)
     except ReconLookupError as exc:
         return lookup_failure_message(validated, exc)
     except asyncio.CancelledError:
@@ -359,9 +527,6 @@ async def resolve_or_cache(domain: str) -> tuple[TenantInfo, list[SourceResult]]
         request_id = uuid.uuid4().hex[:12]
         logger.exception("Unexpected error looking up domain (request_id=%s)", request_id)
         return internal_lookup_error(validated, request_id, exc)
-
-    cache_set(validated, info, results)
-    return info, list(results)
 
 
 def validate_domain_for_tool(domain: str, request_id: str) -> str:
@@ -376,23 +541,21 @@ def validate_domain_for_tool(domain: str, request_id: str) -> str:
         raise ToolError(invalid_domain_message(exc)) from exc
 
 
-async def _resolve_validated_domain_for_tool(validated: str, request_id: str) -> TenantInfo:
+async def _resolve_validated_domain_for_tool(
+    validated: str,
+    request_id: str,
+    *,
+    deadline_seconds: float | None = None,
+) -> TenantInfo:
     """Resolve one already validated domain for a structured tool."""
-    cached = cache_get(validated)
-    if cached is not None:
-        log_structured(logging.INFO, "cache_hit", request_id=request_id, domain=validated)
-        return cached[0]
-
-    if refusal := collection_policy_refusal(validated):
-        raise ToolError(refusal)
-    if not rate_limit_try_acquire(validated):
-        cached = cache_get(validated)
-        if cached is None:
-            raise ToolError(f"Rate limited: {validated} was looked up recently. Try again in a few seconds.")
-        return cached[0]
-
     try:
-        info, results = await resolve_tenant(validated)
+        hooks = AdmissionHooks(deadline_seconds=deadline_seconds)
+        info, _results, _cut = await admit_or_join_resolution(validated, hooks)
+        if info.cached_at is not None:
+            log_structured(logging.INFO, "cache_hit", request_id=request_id, domain=validated)
+        return info
+    except RateLimitedLookupError as exc:
+        raise ToolError(str(exc)) from exc
     except ReconLookupError as exc:
         raise ToolError(lookup_failure_message(validated, exc)) from exc
     except asyncio.CancelledError:
@@ -401,11 +564,13 @@ async def _resolve_validated_domain_for_tool(validated: str, request_id: str) ->
         logger.exception("Unexpected error looking up domain (request_id=%s)", request_id)
         raise ToolError(internal_lookup_error(validated, request_id, exc)) from exc
 
-    cache_set(validated, info, results)
-    return info
 
-
-async def resolve_single_for_tool(domain: str, request_id: str) -> TenantInfo:
+async def resolve_single_for_tool(
+    domain: str,
+    request_id: str,
+    *,
+    deadline_seconds: float | None = None,
+) -> TenantInfo:
     """Resolve a domain for a structured (dict-returning) posture tool.
 
     Centralizes the validate / cache / rate-limit / resolve flow the posture
@@ -416,7 +581,7 @@ async def resolve_single_for_tool(domain: str, request_id: str) -> TenantInfo:
     error-shaped success payload.
     """
     validated = validate_domain_for_tool(domain, request_id)
-    return await _resolve_validated_domain_for_tool(validated, request_id)
+    return await _resolve_validated_domain_for_tool(validated, request_id, deadline_seconds=deadline_seconds)
 
 
 async def resolve_domains_for_tool(
