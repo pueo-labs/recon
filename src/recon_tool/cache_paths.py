@@ -170,3 +170,6 @@ def unlink_cache_entry(path: Path) -> bool:
     except FileNotFoundError:
         return False
     return True
+
+
+is_redirect_path = _is_redirect

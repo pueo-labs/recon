@@ -20,6 +20,7 @@ from typing import Any, Literal, TextIO, TypeVar, cast
 import typer
 from rich.markup import escape
 
+from recon_tool.cache_paths import is_redirect_path
 from recon_tool.cli.batch_summary import build_batch_summary_document as _batch_build_summary_document
 from recon_tool.cli.batch_summary import emit_batch_summary as batch_emit_summary
 from recon_tool.cli.shared import fmt_exc as _fmt_exc
@@ -200,6 +201,9 @@ async def discover(
         typer.echo(payload)
     else:
         out = Path(output_path)
+        if is_redirect_path(out):
+            render_error(f"Cannot write output file {out}: target must not be a symbolic link")
+            raise typer.Exit(code=EXIT_VALIDATION) from None
         try:
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(payload, encoding="utf-8")

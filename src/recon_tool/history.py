@@ -19,6 +19,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
+from recon_tool.cache_paths import is_redirect_path
 from recon_tool.capsule import (
     CAPSULE_SCHEMA_VERSION,
     CollectionContext,
@@ -159,16 +160,16 @@ CREATE INDEX IF NOT EXISTS idx_run_facts_run_role ON run_facts (run_id, source_r
 
 
 def _ensure_owner_dir(path: Path) -> None:
-    if path.is_symlink():
+    if is_redirect_path(path):
         raise ValueError(f"History directory must not be a symbolic link: {path}")
-    path.mkdir(parents=True, exist_ok=True)
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
     if sys.platform != "win32":
         with contextlib.suppress(OSError):
             os.chmod(path, 0o700)
 
 
 def _harden_file_mode(path: Path) -> None:
-    if sys.platform != "win32" and path.exists() and not path.is_symlink():
+    if sys.platform != "win32" and path.exists() and not is_redirect_path(path):
         with contextlib.suppress(OSError):
             os.chmod(path, 0o600)
 
@@ -177,15 +178,23 @@ def _db_path(store_dir: Path) -> Path:
     return store_dir / HISTORY_DB_NAME
 
 
-def _open_db_rw(store_dir: Path) -> sqlite3.Connection:
-    db = _db_path(store_dir)
-    if db.is_symlink():
-        raise ValueError(f"History database must not be a symbolic link: {db}")
-    _ensure_owner_dir(store_dir)
-    conn = sqlite3.connect(str(db), timeout=10.0)
+def _configure_conn(conn: sqlite3.Connection) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 5000")
+    return conn
+
+
+def _open_db_rw(store_dir: Path) -> sqlite3.Connection:
+    db = _db_path(store_dir)
+    if is_redirect_path(db):
+        raise ValueError(f"History database must not be a symbolic link: {db}")
+    _ensure_owner_dir(store_dir)
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    os.close(os.open(db, flags, 0o600))
+    if is_redirect_path(db):
+        raise ValueError(f"History database must not be a symbolic link: {db}")
+    conn = _configure_conn(sqlite3.connect(str(db), timeout=10.0))
     conn.executescript(_SCHEMA_SQL)
     conn.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
     conn.commit()
@@ -193,17 +202,18 @@ def _open_db_rw(store_dir: Path) -> sqlite3.Connection:
     return conn
 
 
-def _open_db_ro(store_dir: Path) -> sqlite3.Connection | None:
+def _open_db_existing(store_dir: Path, *, read_only: bool) -> sqlite3.Connection | None:
     db = _db_path(store_dir)
-    if db.is_symlink():
+    if is_redirect_path(store_dir) or is_redirect_path(db):
         raise ValueError(f"History database must not be a symbolic link: {db}")
     if not db.exists():
         return None
-    conn = sqlite3.connect(str(db), timeout=10.0)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA busy_timeout = 5000")
-    return conn
+    target = f"{db.resolve().as_uri()}?mode=ro" if read_only else str(db)
+    return _configure_conn(sqlite3.connect(target, uri=read_only, timeout=10.0))
+
+
+def _open_db_ro(store_dir: Path) -> sqlite3.Connection | None:
+    return _open_db_existing(store_dir, read_only=True)
 
 
 def _run_id_from_digest(digest: str) -> str:
@@ -893,7 +903,7 @@ def export_run(
 def delete_run(store_dir: Path | None, run_id: str) -> HistoryDeleteResult:
     """Delete one saved run and purge all associated indexed facts."""
     target_dir = resolve_history_dir(store_dir)
-    conn = _open_db_ro(target_dir)
+    conn = _open_db_existing(target_dir, read_only=False)
     if conn is None:
         return HistoryDeleteResult(run_id=run_id, deleted=False, deleted_facts=0)
     try:
@@ -927,7 +937,7 @@ def prune_history(
     if max_runs is None and max_age_days is None:
         raise ValueError("Specify at least one of max_runs or max_age_days")
     target_dir = resolve_history_dir(store_dir)
-    conn = _open_db_ro(target_dir)
+    conn = _open_db_existing(target_dir, read_only=False)
     if conn is None:
         return HistoryPruneResult(deleted_runs=0, deleted_facts=0, remaining_runs=0, remaining_facts=0)
     try:

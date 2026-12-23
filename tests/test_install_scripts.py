@@ -33,6 +33,8 @@ def test_installers_bootstrap_pinned_uv_without_system_pip() -> None:
     assert '$UvVersion = "0.13.9"' in powershell
     assert "https://astral.sh/uv/$UV_VERSION/install.sh" in script
     assert "https://astral.sh/uv/$UvVersion/install.ps1" in powershell
+    assert "--proto '=https' --tlsv1.2" in script
+    assert "--https-only --secure-protocol=TLSv1_2" in script
     assert "Invoke-Expression (Invoke-RestMethod" not in powershell
 
 

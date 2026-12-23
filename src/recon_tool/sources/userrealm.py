@@ -19,7 +19,7 @@ from defusedxml.common import DefusedXmlException
 
 from recon_tool.http import http_client
 from recon_tool.models import EvidenceRecord, SourceResult
-from recon_tool.validator import strip_control_chars
+from recon_tool.validator import is_url_safe_domain_input, strip_control_chars
 
 # Bound the federated-domain list parsed from an Autodiscover response. Real
 # tenants have at most a few hundred federated domains; the cap stops a large
@@ -133,7 +133,7 @@ class UserRealmSource:
     async def lookup(self, domain: str, **kwargs: Any) -> SourceResult:
         """Query GetUserRealm and Autodiscover."""
         # Guard: reject domains that would produce malformed URLs/XML.
-        if "/" in domain or "\\" in domain or ".." in domain:
+        if not is_url_safe_domain_input(domain):
             return SourceResult(
                 source_name="user_realm",
                 error=f"Invalid domain format: {domain!r}",
@@ -169,7 +169,7 @@ class UserRealmSource:
                         record_failure("identity:user_realm", "GetUserRealm returned invalid JSON shape")
                 else:
                     record_failure("identity:user_realm", f"GetUserRealm returned HTTP {resp.status_code}")
-            except (httpx.HTTPError, ValueError) as exc:
+            except (httpx.HTTPError, ValueError, RecursionError) as exc:
                 record_failure("identity:user_realm", f"GetUserRealm failed: {exc}")
 
             # 2. Autodiscover for domains — proper XML parsing via ElementTree

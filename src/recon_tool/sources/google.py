@@ -24,7 +24,7 @@ import httpx
 
 from recon_tool.http import http_client
 from recon_tool.models import EvidenceRecord, SourceResult
-from recon_tool.validator import host_has_suffix, strip_control_chars
+from recon_tool.validator import host_has_suffix, is_url_safe_domain_input, strip_control_chars
 
 logger = logging.getLogger("recon")
 
@@ -123,7 +123,7 @@ class GoogleSource:
         Returns SourceResult with detected services and slugs.
         Never raises — always returns a SourceResult.
         """
-        if "/" in domain or "\\" in domain or ".." in domain:
+        if not is_url_safe_domain_input(domain):
             return SourceResult(
                 source_name="google_workspace",
                 error=f"Invalid domain format: {domain!r}",
@@ -185,9 +185,9 @@ class GoogleSource:
     ) -> tuple[dict[str, Any] | None, bool]:
         """Check for CSE configuration at cse.{domain}."""
         url = CSE_URL_TEMPLATE.format(domain=domain)
-        async with http_client(provided_client, timeout=CSE_TIMEOUT) as client:
+        async with http_client(provided_client, timeout=CSE_TIMEOUT, retry_transient=False) as client:
             try:
-                resp = await client.get(url)
+                resp = await client.get(url, follow_redirects=False)
                 if resp.status_code != 200:
                     return None, resp.status_code == 429 or resp.status_code >= 500
                 data = resp.json()

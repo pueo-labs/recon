@@ -101,13 +101,13 @@ bootstrap_uv() {
     # Download completely before execution, so a failed transfer cannot run a
     # partial script. The upstream installer persists its own PATH entry.
     if have curl; then
-        if ! curl --fail --silent --show-error --location "$url" --output "$installer"; then
+        if ! curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 "$url" --output "$installer"; then
             rm -f "$installer"
             echo "Error: could not download uv. Check your connection and retry." >&2
             exit 1
         fi
     elif have wget; then
-        if ! wget -q "$url" -O "$installer"; then
+        if ! wget --https-only --secure-protocol=TLSv1_2 -q "$url" -O "$installer"; then
             rm -f "$installer"
             echo "Error: could not download uv. Check your connection and retry." >&2
             exit 1

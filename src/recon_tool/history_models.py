@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, get_args
 
+from recon_tool.cache_paths import is_redirect_path
 from recon_tool.capsule import validate_collection_vantage
 from recon_tool.paths import config_dir
 from recon_tool.validator import validate_domain
@@ -143,7 +144,7 @@ def resolve_history_dir(override: Path | None = None) -> Path:
     else:
         env_dir = os.environ.get("RECON_HISTORY_DIR", "").strip()
         candidate = Path(env_dir).expanduser() if env_dir else config_dir() / "history"
-    if candidate.is_symlink():
+    if is_redirect_path(candidate):
         raise ValueError(f"History directory must not be a symbolic link: {candidate}")
     return candidate
 

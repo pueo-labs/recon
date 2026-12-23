@@ -16,6 +16,7 @@ __all__ = [
     "is_domain_shaped",
     "is_safe_dns_name",
     "is_special_use_name",
+    "is_url_safe_domain_input",
     "strip_control_chars",
     "validate_domain",
 ]
@@ -346,3 +347,15 @@ def validate_domain(raw_input: str, *, apex: bool = True) -> str:
         domain = to_apex(domain)
 
     return domain
+
+
+_UNSAFE_DOMAIN_INPUT_CHARS = frozenset("/\\?#@[]:")
+
+
+def is_url_safe_domain_input(domain: str) -> bool:
+    """Return True when *domain* lacks URL/XML delimiters, traversal, whitespace, or control chars."""
+    if not domain or ".." in domain:
+        return False
+    return not any(
+        ch in _UNSAFE_DOMAIN_INPUT_CHARS or ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in domain
+    )
