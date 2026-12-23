@@ -744,9 +744,16 @@ class DNSSource:
         """
         skip_ct = bool(kwargs.get("skip_ct", False))
         active_probes = bool(kwargs.get("active_probes", False))
+        raw_deadline = kwargs.get("soft_deadline_at")
+        soft_deadline_at = float(raw_deadline) if isinstance(raw_deadline, (int, float)) else None
         try:
             with dns_base.dns_query_ledger() as ledger:
-                ctx = await self._detect_services(domain, skip_ct=skip_ct, active_probes=active_probes)
+                ctx = await self._detect_services(
+                    domain,
+                    skip_ct=skip_ct,
+                    active_probes=active_probes,
+                    soft_deadline_at=soft_deadline_at,
+                )
         except Exception as exc:
             return SourceResult(
                 source_name="dns_records",
@@ -852,7 +859,12 @@ class DNSSource:
         )
 
     @staticmethod
-    async def _detect_services(domain: str, skip_ct: bool = False, active_probes: bool = False) -> _DetectionCtx:
+    async def _detect_services(
+        domain: str,
+        skip_ct: bool = False,
+        active_probes: bool = False,
+        soft_deadline_at: float | None = None,
+    ) -> _DetectionCtx:
         """Async service detection - runs all sub-detectors concurrently.
 
         Each sub-detector handles one DNS record type and writes results
@@ -894,36 +906,19 @@ class DNSSource:
             ("idp_hub", _detect_idp_hub(ctx, domain)),
             ("exchange_endpoints", _detect_exchange_endpoints(ctx, domain)),
         ]
-        if not skip_ct:
-            detectors.append(("cert_intel", _detect_cert_intel(ctx, domain)))
-
-        # Isolate each detector so one failure on crafted input degrades
-        # gracefully instead of aborting the whole DNS source. A bare
-        # asyncio.gather propagates the first exception up to
-        # DNSSource.lookup, which converts it into a whole-source error and
-        # discards every other detector's intelligence (this is the
-        # v1.9.18 BIMI-port bug generalized: any detector raise nukes the
-        # source). Each detector mutates the shared ctx in place, so a
-        # partial contribution from a failing detector still survives.
-        # BaseException (cancellation / KeyboardInterrupt) still propagates.
-        #
-        # A failed detector is recorded in degraded_sources (surfaced in
-        # JSON / --explain output) and logged at warning level, so a real
-        # regression that breaks a detector for every input is visible
-        # rather than silently dropping that detector's intelligence.
-        async def _isolate(name: str, coro: Any) -> None:
-            unit = _PROGRESS_UNITS.get(name)
-            if unit is not None:
-                collection_progress.emit(unit, "start")
-            try:
-                await coro
-            except Exception as exc:
-                logger.warning("DNS detector %r failed for %s: %s", name, domain, exc)
-                ctx.degraded_sources.add(f"detector:{name}")
-            if unit is not None:
-                collection_progress.emit(unit, "done", outcome=_unit_outcome(unit, ctx))
-
-        await asyncio.gather(*(_isolate(name, coro) for name, coro in detectors))
+        if soft_deadline_at is None:
+            if not skip_ct:
+                detectors.append(("cert_intel", _detect_cert_intel(ctx, domain)))
+            await asyncio.gather(*(_isolate_detector(name, coro, ctx, domain) for name, coro in detectors))
+        else:
+            spec = dns_base.BoundedGatherSpec(
+                domain=domain,
+                ctx=ctx,
+                soft_deadline_at=soft_deadline_at,
+                isolate_fn=_isolate_detector,
+                ct_detector=None if skip_ct else _detect_cert_intel,
+            )
+            await dns_base.gather_detectors_bounded(detectors, spec)
 
         # Remove the queried domain itself from related_domains
         ctx.related_domains.discard(domain.lower())
@@ -932,9 +927,36 @@ class DNSSource:
         # Surface-attribution pass. Runs after the main gather because it
         # depends on related_domains being fully populated by CT and the
         # common-subdomain probe.
-        await _classify_related_surface(ctx, domain)
+        if soft_deadline_at is None:
+            await _classify_related_surface(ctx, domain)
+        else:
+            remaining = soft_deadline_at - time.monotonic()
+            if remaining > 0.45:
+                try:
+                    await asyncio.wait_for(_classify_related_surface(ctx, domain), timeout=remaining - 0.30)
+                except TimeoutError:
+                    ctx.degraded_sources.add("detector:surface_classifier")
 
         # Post-process: enforce match_mode: all - remove partial matches
         ctx.enforce_match_mode_all()
 
         return ctx
+
+
+async def _isolate_detector(
+    name: str,
+    coro: Any,
+    target_ctx: _DetectionCtx,
+    domain: str,
+    cut_event: asyncio.Event | None = None,
+) -> None:
+    unit = _PROGRESS_UNITS.get(name)
+    if unit is not None and (cut_event is None or not cut_event.is_set()):
+        collection_progress.emit(unit, "start")
+    try:
+        await coro
+    except Exception as exc:
+        logger.warning("DNS detector %r failed for %s: %s", name, domain, exc)
+        target_ctx.degraded_sources.add(f"detector:{name}")
+    if unit is not None and (cut_event is None or not cut_event.is_set()):
+        collection_progress.emit(unit, "done", outcome=_unit_outcome(unit, target_ctx))

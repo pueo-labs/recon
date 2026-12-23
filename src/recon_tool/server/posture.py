@@ -361,6 +361,7 @@ async def analyze_posture(
     domain: str,
     explain: bool = False,
     profile: str | None = None,
+    deadline_seconds: float | None = None,
 ) -> AnalyzePostureOutput:
     """Analyze a domain's configuration posture and return neutral observations.
 
@@ -378,6 +379,9 @@ async def analyze_posture(
             explicitly profile-relative expectations from already collected
             evidence, but withholds those expectations when collection is
             degraded.
+        deadline_seconds: Optional soft deadline in seconds (1.0 to 120.0).
+            When reached, finished channels return and unfinished ones are
+            marked unavailable without caching the partial result.
 
     Returns:
         A list of observation objects by default. Profile mode returns an
@@ -385,10 +389,15 @@ async def analyze_posture(
         returns an envelope with ``observations`` and ``explanations``, plus
         ``profile_note`` when a profile supplies one.
     """
+    try:
+        parsed_deadline = server_app.validate_deadline_seconds(deadline_seconds)
+    except ValueError as exc:
+        raise ToolError(f"Error: {exc}") from exc
+
     request_id = uuid.uuid4().hex[:12]
     start_time = time.monotonic()
 
-    info = await server_app.resolve_single_for_tool(domain, request_id)
+    info = await server_app.resolve_single_for_tool(domain, request_id, deadline_seconds=parsed_deadline)
 
     from recon_tool.collection_view import collection_claim_info
     from recon_tool.formatter import format_posture_observations

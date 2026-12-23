@@ -390,14 +390,14 @@ class TestErrors:
         with patch(RESOLVE_PATH, side_effect=fake_resolve):
             first = asyncio.create_task(lookup_tenant("alpha.invalid"))
             await started.wait()
-            with pytest.raises(ToolError) as rate_info:
-                await lookup_tenant("alpha.invalid")
+            second = asyncio.create_task(lookup_tenant("alpha.invalid"))
+            await asyncio.sleep(0)
             release.set()
-            first_result = await first
+            first_result, second_result = await asyncio.gather(first, second)
 
         assert calls == 1
         assert "Display name: Synthetic Alpha Ltd" in first_result
-        assert "Rate limited:" in str(rate_info.value)
+        assert second_result == first_result
 
     @pytest.mark.asyncio
     @patch(RESOLVE_PATH, new_callable=AsyncMock)

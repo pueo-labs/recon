@@ -39,6 +39,7 @@ __all__ = [
     "ct_has_observations",
     "ct_outcome",
     "ct_outcome_from_result",
+    "current_listener",
     "emit",
     "listening",
     "mta_sts_outcome",
@@ -101,6 +102,11 @@ def suppressed() -> Generator[None]:
         yield
     finally:
         _LISTENER.reset(token)
+
+
+def current_listener() -> ProgressCallback | None:
+    """Return the active progress callback in the current context, if any."""
+    return _LISTENER.get()
 
 
 def listening() -> bool:

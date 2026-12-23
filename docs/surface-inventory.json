@@ -3039,6 +3039,15 @@
         },
         "input_parameters": [
           {
+            "default": null,
+            "name": "deadline_seconds",
+            "required": false,
+            "types": [
+              "number",
+              "null"
+            ]
+          },
+          {
             "name": "domain",
             "required": true,
             "types": [
@@ -4130,6 +4139,15 @@
           "readOnlyHint": true
         },
         "input_parameters": [
+          {
+            "default": null,
+            "name": "deadline_seconds",
+            "required": false,
+            "types": [
+              "number",
+              "null"
+            ]
+          },
           {
             "name": "domain",
             "required": true,

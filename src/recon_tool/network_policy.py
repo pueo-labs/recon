@@ -419,3 +419,8 @@ async def selected_addresses(host: str) -> tuple[str, ...] | None:
     except Exception:
         return ()
     return tuple(dict.fromkeys((*ipv4, *ipv6)))
+
+
+def detach_shared_dns_transport() -> None:
+    """Clear any inherited shared DoH pool in the current asyncio task context."""
+    _DOH_POOL.set(None)

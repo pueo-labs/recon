@@ -223,9 +223,9 @@ async def chain_lookup(
 
     # Rate limit: chain_lookup is the most expensive tool (up to
     # MAX_CHAIN_DOMAINS resolves per call), so an untrusted MCP caller
-    # could otherwise use it to amplify outbound DNS/HTTP. Gate it on the
-    # same per-domain limiter the single-domain tools use. Retain the cooldown
-    # after every started attempt, including failures and cancellation.
+    # could otherwise use it to amplify outbound DNS/HTTP. Join any active
+    # single-flight resolution for this root before gating on the cooldown.
+    await server_app.await_in_flight_root(validated)
     if not rate_limit_try_acquire(validated):
         raise ToolError(f"Rate limited: {validated} was looked up recently. Try again in a few seconds.")
 

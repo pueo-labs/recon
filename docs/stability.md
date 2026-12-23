@@ -103,9 +103,9 @@ labels and graduate to stable in v2.0 per the disposition table in
 
 | Tool | Parameters |
 |---|---|
-| `lookup_tenant` | `domain`, `format` ("text"\|"json"\|"markdown", default "text"), `explain` (bool, default false) |
+| `lookup_tenant` | `domain`, `format` ("text"\|"json"\|"markdown", default "text"), `explain` (bool, default false), `deadline_seconds` (float, optional) |
 | `build_review_bundle` | `domain`, `no_ct` (bool, default false), `timeout_seconds` (float, default 120.0) |
-| `analyze_posture` | `domain`, `explain` (bool, default false), `profile` (str, optional) |
+| `analyze_posture` | `domain`, `explain` (bool, default false), `profile` (str, optional), `deadline_seconds` (float, optional) |
 | `chain_lookup` | `domain`, `depth` (1-3, default 1), `result_limit` (int, default 0) |
 | `discover_fingerprint_candidates` | `domain`, `skip_ct` (bool, default False), `keep_intra_org` (bool, default False), `min_count` (int, default 1) |
 | `reload_data` | (none) |
