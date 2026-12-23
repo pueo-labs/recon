@@ -31,7 +31,7 @@ boundary:
 - Live doctor tests: `tests/test_mcp_doctor.py`
 
 The declared production dependency is `mcp>=2.0.0,<3`, and the lock resolves to
-stable v2.3.0 with `mcp-types` 2.3.0. Stable v2 uses `server/discover`, `MCPServer`, `mcp_types`,
+stable v2.4.1 with `mcp-types` 2.4.1. Stable v2 uses `server/discover`, `MCPServer`, `mcp_types`,
 snake-case Python attributes, wire aliases, and worker threads for synchronous
 handlers. Exact v1.28.1 remains the tested rollback pin and uses
 `ClientSession.initialize()` plus `tools/list`. The same server registration
@@ -55,6 +55,25 @@ flows, Roots, Sampling or MCP Logging. Review the HTTP adapter as a real code
 surface even though hosting is optional.
 
 ## Dated Compatibility Results
+
+The 2026-12-22 currency review refreshes the production lock and newest exact
+matrix row to
+[SDK 2.4.1](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.1)
+and `mcp-types` 2.4.1, within the existing `>=2.0.0,<3` dependency constraint.
+Exact rollback 1.28.1 and production floor 2.0.0 remain blocking alongside
+2.4.1; the older dated 2.3.0 and 2.2.0 entries below retain their original
+validation pins and tool counts. Isolated verification on 2026-12-22 passed
+all 20 applicable checks on 1.28.1 (7 v2-only checks not applicable) and all
+27 checks on both 2.0.0 and 2.4.1, covering 26 tools, six resources, zero
+templates, one `domain_report` prompt, 52 Draft 2020-12 schema documents,
+15 cacheable results (`ttlMs=0`, `cacheScope=private`), dual-era `initialize`,
+`server/discover`, and the live doctor. In SDK `2.4.1`, wrapped union/primitive
+output schemas (`{"type": "object", "properties": {"result": ...}, "required": ["result"]}`)
+omit the synthetic `<tool>Output` wrapper `title` while preserving named
+`TypedDict` tool titles, `anyOf`, and `$defs` titles across all 52 schemas.
+An isolated wheel smoke on Windows and Python 3.15.2 with SDK and types `2.4.1`
+passed with 26 tools, six resources, two relocated manifest launches, retained
+client data, and zero external socket attempts.
 
 The 2026-10-20 review refreshes the production lock and newest exact matrix row
 to [SDK 2.3.0](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.3.0),
@@ -114,7 +133,8 @@ package index; all recon probes after installation were local and network-free.
 | 2.0.0b1 | pass | `server/discover` | AnyIO worker thread | Historical candidate checkpoint from 2026-07-13. |
 | 2.0.0 | pass | `server/discover` | AnyIO worker thread | Production line adopted 2026-07-31. All 24 compatibility checks pass. |
 | 2.2.0 | pass | `server/discover` | AnyIO worker thread | Current stable SDK checked 2026-09-13. All 24 compatibility checks pass with companion types 2.2.0. |
-| 2.3.0 | pass | `server/discover` | AnyIO worker thread | Locked baseline checked 2026-10-20 with companion types 2.3.0. The isolated local probes are package and protocol evidence, not external desktop-client acceptance. |
+| 2.3.0 | pass | `server/discover` | AnyIO worker thread | Historical baseline checked 2026-10-20 with companion types 2.3.0 across 23 tools and six resources. |
+| 2.4.1 | pass | `server/discover` | AnyIO worker thread | Locked baseline checked 2026-12-22 with companion types 2.4.1 (20 pass / 7 N/A on 1.28.1; 27 pass on 2.0.0 and 2.4.1 across 26 tools and six resources). The isolated local probes are package and protocol evidence, not external desktop-client acceptance. |
 
 The passing rows proved the same deterministic inventory of 23 tools, six
 resources, zero resource templates, and one `domain_report` prompt. The matrix
@@ -137,7 +157,7 @@ longer TTL requires separate freshness evidence.
 Reproduce all three supported rows with:
 
 ```bash
-uv run python scripts/check_mcp_compatibility.py --require-compatible 1.28.1 --require-compatible 2.0.0 --require-compatible 2.3.0
+uv run python scripts/check_mcp_compatibility.py --require-compatible 1.28.1 --require-compatible 2.0.0 --require-compatible 2.4.1
 ```
 
 The matrix itself is compatibility evidence. The later adoption review below
@@ -185,7 +205,7 @@ is the production dependency decision.
 1. Keep the local stdio server as the supported MCP surface.
 2. Preserve the optional HTTP adapter through the shared SDK boundary. Do not
    add OAuth, Apps or Tasks without an operator workflow requiring them.
-3. Keep exact v1.28.1 rollback, v2.0.0 production-floor, and v2.3.0
+3. Keep exact v1.28.1 rollback, v2.0.0 production-floor, and v2.4.1
    current-stable compatibility rows blocking in CI.
 4. Run production on stable v2 after the adoption gate; retain exact v1.28.1 as
    the blocking rollback row.
@@ -415,5 +435,5 @@ on 2026-07-31. Before any future major dependency change:
 - Every complete cacheable result recon exposes carries valid `ttlMs` and
   `cacheScope` hints under the 2026 protocol.
 - MCP docs name the supported protocol behavior accurately.
-- The exact v1.28.1, v2.0.0, and v2.3.0 matrix remains blocking in CI, with
+- The exact v1.28.1, v2.0.0, and v2.4.1 matrix remains blocking in CI, with
   future deltas documented before the production dependency changes.

@@ -76,6 +76,7 @@ def test_older_v2_warns_when_the_sdk_cannot_hide_the_flags() -> None:
         ("v2", "2.2.9", False),
         ("v2", "2.3.0", True),
         ("v2", "2.3.1", True),
+        ("v2", "2.4.1", True),
         ("v2", "2.10.0", True),
         ("v2", "2.3.0rc1", True),
     ],

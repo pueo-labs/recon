@@ -78,7 +78,7 @@ It does not call the network by default and it is not part of the user-facing
 The release workflow independently validates that the tag, package version,
 dated nonempty changelog section, tagged commit, and current `main` ancestry
 agree. It then reruns the exact MCP SDK matrix for the v1.28.1 rollback,
-v2.0.0 production floor, and v2.3.0 current stable pins, plus the complete canonical gate on the tagged tree,
+v2.0.0 production floor, and v2.4.1 current stable pins, plus the complete canonical gate on the tagged tree,
 before a build can be sealed or published. A manually pushed tag cannot bypass
 the controls on `main`.
 
@@ -317,7 +317,7 @@ Triggered by any tag matching `v*` pushed to the repo. The workflow:
    SHA-256 digests to match before GitHub publication can proceed.
 10. **publish-mcp-registry**: after `verify-pypi-parity`, checks out the tag and
     publishes `server.json` with `mcp-publisher login github-oidc`. The binary
-    is pinned to `v1.8.9` and verified with cosign before it runs. The job does
+    is pinned to `v1.8.41` and verified with cosign before it runs. The job does
     not download `dist/` or execute project code. The Registry entry is a
     metadata pointer. It does not block the human GitHub Release check, and the
     workflow stays red until this job succeeds. The Registry is preview and can
