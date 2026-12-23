@@ -222,6 +222,27 @@ OS CA trust-store `SSLContext` creation before any network keepalive reuse.
 Live warm-batch throughput remains to be measured separately under the live
 characterization protocol.
 
+### Scoped encrypted DNS connection and SSLContext reuse (v2.33.0)
+
+`shared_dns_transport()` and `_PooledDoHNameserver` / `_PooledDoTNameserver`
+in `src/recon_tool/network_policy.py` extend the same lookup-scoped pooling
+pattern to the caller-safe encrypted DNS view (`#511`). Inside
+`resolve_tenant()` (`src/recon_tool/resolver.py`), DoH queries reuse one
+HTTP/2-enabled `httpx2.AsyncClient` per configured `(url, bootstrap_address)`
+and a thread-local certifi `ssl.SSLContext` across all DNS probes, CNAME
+walks, related-domain enrichments, and `selected_addresses` HTTP host
+resolutions, replacing stale pooled clients once on HTTP/2 GOAWAY or stream
+errors and isolating pools strictly by collection policy identity (ADR-0019).
+DoT queries similarly reuse a thread-local ALPN-configured certifi
+`SSLContext`.
+
+Offline setup benchmark on Windows 11, CPython 3.15.2 (synthetic `.test`
+lookup with stubbed DoH response framing): a single `DNSSource(skip_ct=True)`
+lookup sent `111` `dns.asyncquery.https()` calls, and `111` unshared
+`httpx2.AsyncClient` + `SSLContext` setups took `1,076.53 ms` of event-loop
+CPU versus `9.42 ms` for two shared clients with a cached `SSLContext`
+(`114.3x` faster setup, before eliminated TLS handshakes).
+
 ### Batch-scale tail characterization and cached catalog views (v2.30.0)
 
 Profiling `build_ecosystem_report()`, `attach_batch_correlations()`, and

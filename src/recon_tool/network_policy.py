@@ -13,14 +13,21 @@ import ipaddress
 import json
 import os
 import re
-from collections.abc import Generator, Mapping
-from contextlib import contextmanager
-from dataclasses import dataclass
+import ssl
+import threading
+from collections.abc import AsyncGenerator, Awaitable, Callable, Generator, Mapping
+from contextlib import asynccontextmanager, contextmanager, suppress
+from dataclasses import dataclass, field
+from typing import Any, Protocol, cast
 
 import certifi
+import dns.asyncbackend
+import dns.asyncquery
 import dns.asyncresolver
+import dns.message
 import dns.nameserver
 import dns.resolver
+import httpx2
 
 _POLICY_VERSION = 1
 _TLS_NAME = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?", re.ASCII)
@@ -124,6 +131,206 @@ def cli_collection_policy(environment: Mapping[str, str] = os.environ) -> Collec
     return CollectionPolicy("unavailable", available=False)
 
 
+_TLS_STATE = threading.local()
+_DOH_RECONNECT_ERRORS = (httpx2.RemoteProtocolError, httpx2.ReadError, httpx2.WriteError, httpx2.PoolTimeout)
+
+
+def _doh_ssl_context() -> ssl.SSLContext:
+    """Return a thread-local certifi SSLContext for DoH clients.
+
+    httpcore2 updates ALPN protocols on the supplied context during TLS setup,
+    so keeping one context per thread avoids repeated CA bundle loads on the
+    event loop while remaining safe under free-threaded Python.
+    """
+    ctx = getattr(_TLS_STATE, "doh_ctx", None)
+    if not isinstance(ctx, ssl.SSLContext):
+        ctx = ssl.create_default_context(cafile=certifi.where())
+        _TLS_STATE.doh_ctx = ctx
+    return ctx
+
+
+def _dot_ssl_context() -> ssl.SSLContext:
+    """Return a thread-local certifi SSLContext configured for DoT ALPN."""
+    ctx = getattr(_TLS_STATE, "dot_ctx", None)
+    if not isinstance(ctx, ssl.SSLContext):
+        ctx = ssl.create_default_context(cafile=certifi.where())
+        ctx.check_hostname = True
+        ctx.set_alpn_protocols(["dot"])
+        _TLS_STATE.dot_ctx = ctx
+    return ctx
+
+
+class _TransportFactory(Protocol):
+    def __call__(
+        self,
+        *,
+        http1: bool = True,
+        http2: bool = False,
+        verify: ssl.SSLContext | str | bool = True,
+        bootstrap_address: str | None = None,
+    ) -> httpx2.AsyncBaseTransport: ...
+
+
+def _build_doh_client(bootstrap_address: str | None) -> httpx2.AsyncClient:
+    """Build one HTTP/2-enabled httpx2 AsyncClient pinned to ``bootstrap_address``."""
+    backend = dns.asyncbackend.get_default_backend()
+    get_transport = cast("Any", backend).get_transport_class
+    transport_cls = cast("_TransportFactory", get_transport())
+    ssl_ctx = _doh_ssl_context()
+    transport = transport_cls(
+        http1=True,
+        http2=True,
+        verify=ssl_ctx,
+        bootstrap_address=bootstrap_address,
+    )
+    return httpx2.AsyncClient(http1=True, http2=True, verify=ssl_ctx, transport=transport)
+
+
+@dataclass(slots=True)
+class _DoHClientPool:
+    """Lookup-scoped DoH HTTP/2 client pool bound to one collection policy."""
+
+    policy_identity: str
+    _clients: dict[tuple[str, str | None], httpx2.AsyncClient] = field(
+        default_factory=dict[tuple[str, str | None], httpx2.AsyncClient]
+    )
+
+    def get_client(self, url: str, bootstrap_address: str | None) -> httpx2.AsyncClient:
+        key = (url, bootstrap_address)
+        client = self._clients.get(key)
+        if client is None:
+            client = _build_doh_client(bootstrap_address)
+            self._clients[key] = client
+        return client
+
+    async def replace_client(
+        self,
+        url: str,
+        bootstrap_address: str | None,
+        *,
+        failed: httpx2.AsyncClient,
+    ) -> httpx2.AsyncClient:
+        key = (url, bootstrap_address)
+        current = self._clients.get(key)
+        if current is not None and current is not failed:
+            return current
+        fresh = _build_doh_client(bootstrap_address)
+        self._clients[key] = fresh
+        with suppress(Exception):
+            await failed.aclose()
+        return fresh
+
+    async def aclose(self) -> None:
+        clients = list(self._clients.values())
+        self._clients.clear()
+        for client in clients:
+            with suppress(Exception):
+                await client.aclose()
+
+
+_DOH_POOL: contextvars.ContextVar[_DoHClientPool | None] = contextvars.ContextVar("recon_doh_client_pool", default=None)
+
+
+def _unpack_query_args(
+    *args: Any, **kwargs: Any
+) -> tuple[dns.message.QueryMessage, float, str | None, int, bool, bool]:
+    request = cast("dns.message.QueryMessage", args[0] if len(args) > 0 else kwargs["request"])
+    timeout = float(args[1] if len(args) > 1 else kwargs["timeout"])
+    source = cast("str | None", args[2] if len(args) > 2 else kwargs.get("source"))
+    source_port = int(args[3] if len(args) > 3 else kwargs.get("source_port", 0))
+    one_rr = bool(args[6] if len(args) > 6 else kwargs.get("one_rr_per_rrset", False))
+    ignore_trailing = bool(args[7] if len(args) > 7 else kwargs.get("ignore_trailing", False))
+    return request, timeout, source, source_port, one_rr, ignore_trailing
+
+
+class _PooledDoHNameserver(dns.nameserver.DoHNameserver):
+    """DoH nameserver that reuses a lookup-scoped HTTP/2 client when active."""
+
+    def __init__(
+        self,
+        url: str,
+        *,
+        bootstrap_address: str,
+        verify: str,
+        policy_identity: str,
+    ) -> None:
+        cast("Any", dns.nameserver.DoHNameserver).__init__(
+            self, url, bootstrap_address=bootstrap_address, verify=verify
+        )
+        self._verify = verify
+        self._policy_identity = policy_identity
+
+    async def _send_with_client(self, client: httpx2.AsyncClient, *args: Any, **kwargs: Any) -> dns.message.Message:
+        request, timeout, source, source_port, one_rr, ignore_trailing = _unpack_query_args(*args, **kwargs)
+        https_query = cast("Callable[..., Awaitable[dns.message.Message]]", cast("Any", dns.asyncquery).https)
+        return await https_query(
+            request,
+            self.url,
+            timeout=timeout,
+            source=source,
+            source_port=source_port,
+            bootstrap_address=self.bootstrap_address,
+            one_rr_per_rrset=one_rr,
+            ignore_trailing=ignore_trailing,
+            verify=self._verify,
+            post=(not self.want_get),
+            http_version=self.http_version,
+            client=client,
+        )
+
+    async def async_query(self, *args: Any, **kwargs: Any) -> dns.message.Message:
+        pool = _DOH_POOL.get()
+        if pool is None or pool.policy_identity != self._policy_identity:
+            return await super().async_query(*args, **kwargs)
+        client = pool.get_client(self.url, self.bootstrap_address)
+        try:
+            return await self._send_with_client(client, *args, **kwargs)
+        except _DOH_RECONNECT_ERRORS:
+            fresh = await pool.replace_client(self.url, self.bootstrap_address, failed=client)
+            return await self._send_with_client(fresh, *args, **kwargs)
+
+
+class _PooledDoTNameserver(dns.nameserver.DoTNameserver):
+    """DoT nameserver that reuses the cached certifi SSLContext."""
+
+    async def async_query(self, *args: Any, **kwargs: Any) -> dns.message.Message:
+        request, timeout, source, source_port, one_rr, ignore_trailing = _unpack_query_args(*args, **kwargs)
+        tls_query = cast("Callable[..., Awaitable[dns.message.Message]]", cast("Any", dns.asyncquery).tls)
+        return await tls_query(
+            request,
+            self.address,
+            port=self.port,
+            timeout=timeout,
+            source=source,
+            source_port=source_port,
+            one_rr_per_rrset=one_rr,
+            ignore_trailing=ignore_trailing,
+            ssl_context=_dot_ssl_context(),
+            server_hostname=self.hostname,
+            verify=cast("Any", self).verify,
+        )
+
+
+@asynccontextmanager
+async def shared_dns_transport() -> AsyncGenerator[_DoHClientPool | None]:
+    """Reuse one HTTP/2 DoH client per configured server for this lookup."""
+    policy = current_policy()
+    if policy.mode != "caller-safe" or not policy.available or policy.transport != "https":
+        yield None
+        return
+    existing = _DOH_POOL.get()
+    if existing is not None and existing.policy_identity == policy.identity:
+        yield existing
+        return
+    pool = _DoHClientPool(policy.identity)
+    token = _DOH_POOL.set(pool)
+    try:
+        yield pool
+    finally:
+        _DOH_POOL.reset(token)
+        await asyncio.shield(asyncio.gather(pool.aclose(), return_exceptions=True))
+
+
 @dataclass(frozen=True, slots=True)
 class _CollectionScope:
     policy: CollectionPolicy
@@ -148,11 +355,14 @@ def collection_scope(policy: CollectionPolicy) -> Generator[None]:
     if policy.mode == "caller-safe" and policy.available:
         resolver = dns.asyncresolver.Resolver(configure=False)
         resolver.nameservers = [
-            dns.nameserver.DoHNameserver(
-                f"https://{policy.tls_name}/dns-query", bootstrap_address=address, verify=certifi.where()
+            _PooledDoHNameserver(
+                f"https://{policy.tls_name}/dns-query",
+                bootstrap_address=address,
+                verify=certifi.where(),
+                policy_identity=policy.identity,
             )
             if policy.transport == "https"
-            else dns.nameserver.DoTNameserver(address, hostname=policy.tls_name, verify=certifi.where())
+            else _PooledDoTNameserver(address, hostname=policy.tls_name, verify=certifi.where())
             for address in policy.servers
         ]
     token = _ACTIVE_SCOPE.set(_CollectionScope(policy, resolver))
