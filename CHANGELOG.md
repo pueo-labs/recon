@@ -26,6 +26,53 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.34.0] - 2026-12-23
+
+### Added
+
+- Retain bounded DNS provenance envelope metadata in additive schema `1.1`
+  observation capsules (`src/recon_tool/capsule.py`,
+  `docs/observation-capsule-schema.json`) and review bundles
+  (`src/recon_tool/review_bundle.py`, `src/recon_tool/review_bundle_schema.py`,
+  `docs/review-bundle-schema.json`), retaining closed-enum
+  `unavailable_reasons` without EDE free text and per-observation `expires_at`
+  derived from answer/SOA `minimum_ttl` outside `fact_id` (`#512` Stage 2,
+  [ADR-0020](docs/adr/0020-provenance-envelope.md), #526, #527). Dual
+  `{"1.0", "1.1"}` readers and version-guarded validation preserve backward
+  compatibility, while public v2 lookup JSON and `EvidenceRecord` remain
+  unchanged and Stage 3 (`authenticated_empty`) stays gated.
+
+### Changed
+
+- Complete Wave 9 first-party catalog reference verification and claim hedging:
+  verify and date four previously undated detections (`cisa-dmarc` `dhs.gov`,
+  `oracle-email-delivery` `oracleemaildelivery.com`, `squarespace`
+  `ext-cust.squarespace.com`, `wix` `wixdns.net`) to `2026-12-22` and rewrite
+  eight unprinted-literal TXT rules (`docker`, `dropbox`, `ping-identity`,
+  `wiz`, `github` org and Pages challenge, `vercel`, `render`) to bounded
+  observation prose under editorial dispositions, raising verified-date
+  coverage to 425 of 1,162 detections (36.6 percent) across 890 entries and
+  711 unique slugs (`src/recon_tool/data/fingerprints/`,
+  `docs/catalog-rule-reviews.json`, `docs/catalog-maintenance.md`, #529).
+- Bump the ClusterFuzzLite Python base builder digest in
+  `.clusterfuzzlite/Dockerfile` (#530) and tighten the `formatter/panel.py`
+  line-count ceiling in `scripts/check_file_size.py` (`1345` to `1341`, #526).
+
+### Documentation
+
+- Overhaul `README.md` around evidence-first public-metadata value, explicit
+  collection boundaries, package-manager-first installation, task-grouped CLI
+  workflows, and local stdio MCP agent DNS isolation with copyable prompts, and
+  add a PyPI-safe pipeline architecture diagram at
+  `docs/assets/pipeline-overview.svg` (#531).
+- Author `docs/adr/0020-provenance-envelope.md`, register it in
+  `docs/adr/README.md`, and synchronize roadmap, schema, and catalog
+  documentation (#526, #527, #529).
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.33.0] - 2026-12-22
 
 ### Added
