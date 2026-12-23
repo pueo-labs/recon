@@ -44,10 +44,11 @@ evidence can support. Keep unresolved questions visible. The
 [worked sensitivity examples](docs/evidence-sensitivity.md) explain why
 the model and graph defaults stay unchanged.
 
-The December 14-15 waves cover DMARC qualifiers, the [December 14-15 verified
-catalog rounds](docs/catalog-maintenance.md#december-15-reference-rechecks-and-expansion)
-(890 entries, 1,162 detections, 418 dated / 36.0 percent, including nine
-lookalike-hardened CNAME/TXT rules and the December 16-17 first-party refresh),
+The December 14-15 waves cover DMARC qualifiers, the [December 14-22 verified
+catalog rounds](docs/catalog-maintenance.md#december-22-reference-rechecks)
+(890 entries, 1,162 detections, 421 dated / 36.2 percent, including nine
+lookalike-hardened CNAME/TXT rules, the December 16-17 first-party refresh,
+and the December 22 Wave 8 reference rechecks),
 [offline artifact
 checks](docs/observation-capsules.md#compare), the opt-in resumable CertSpotter
 CT fallback queue (`recon ct-queue`, #480), opt-in local SQLite run history and
@@ -62,9 +63,14 @@ Beta PPF caching (33x single-domain / 48x 100-domain inference speedup), and
 checkpoint](docs/performance.md#component-compiled-bayesian-inference-and-safeguarded-beta-ppf-v2310)),
 plus the complete nine-node Bayesian and `fusion.py` mathematical sensitivity
 audits ([evidence sensitivity](docs/evidence-sensitivity.md#full-nine-node-credal-bounds-prior-sensitivity-and-per-slug-saturation)),
-the `v2.32.1` polish batch (#490 through #495), and the post-`v2.32.1`
-claim-truth, renderer-caveat, MCP input-schema, CLI discovery-hint, and Wave 7
-catalog passes (#502 through #504).
+the `v2.32.1` polish batch (#490 through #495), the post-`v2.32.1` claim-truth,
+insight-curation, renderer-caveat, MCP input-schema, CLI discovery-hint, and
+Wave 7 catalog passes (#502 through #504), and the December 22 engineering and
+currency waves (#514, #519 through #523: Exchange hyphenated DKIM, `crt.sh`
+completeness, lookup-scoped encrypted DNS pooling, EDNS0/AD/negative-SOA
+metadata Stage 1 under #512, MCP single-flight request sharing and bounded soft
+deadlines, Wave 8 catalog rechecks, source-ingestion sanitization, and MCP SDK
+2.4.1 / registry publisher `v1.8.41`).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
 [v2.32.1 release](https://github.com/pueo-labs/recon/releases/tag/v2.32.1)
 passed hosted CI and artifact verification.
@@ -75,10 +81,12 @@ required score.
 
 1. Continue the catalog freshness queue using the
    [maintenance procedure](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts):
-   recheck the nine `2026-07-25` detections (due December 25), revisit `clerk`
-   (`worker.clerkprod-cloudflare.net`) if Clerk publishes that literal target,
-   and continue auditing never-reviewed rules in `productivity.yaml`,
-   `security.yaml`, `surface.yaml`, `verifications.yaml`, and `verticals.yaml`.
+   revisit the retained unprinted-literal patterns (`elevenlabs`, `trendmicro`
+   `^tmes=`, `cisco-intersight`, and `bigcommerce` `bigcommerce.net` at
+   `2026-07-25`, plus `clerk`, `openai`, and `stripe` `^stripe-verification=`)
+   when first-party public docs publish those exact strings, and continue
+   auditing never-reviewed rules in `productivity.yaml`, `security.yaml`,
+   `surface.yaml`, `verifications.yaml`, and `verticals.yaml`.
    Keep private inputs local and publish only supported patterns and fixtures.
 2. Run a live human [first-time reader exercise](docs/roadmap.md#measure-the-first-evidence-handoff)
    on synthetic cases (the December 15 synthetic 4-scenario replay closed five
