@@ -869,12 +869,14 @@ fingerprints:
       a published site, active traffic, or account ownership.
   - type: cname_target
     pattern: wixdns.net
-    reference: https://support.wix.com/en/article/about-domains
+    reference: https://support.wix.com/en/article/connecting-a-domain-to-wix-using-the-pointing-method
+    verified: '2026-12-22'
     tier: application
     description: >-
-      Subdomain CNAMEs into wixdns.net (Wix's DNS hosting
-      domain). Indicates the domain uses Wix-managed DNS,
-      typically paired with Wix site hosting.
+      Subdomain CNAME target terminating under Wix's documented
+      `pointing.wixdns.net` pointing target. Observes DNS routing on the
+      queried related host only; does not establish authoritative DNS
+      delegation, a published site, or account ownership.
 
 - name: Bitly
   slug: bitly
@@ -1428,13 +1430,14 @@ fingerprints:
   detections:
   - type: cname_target
     pattern: ext-cust.squarespace.com
-    reference: https://support.squarespace.com/hc/en-us/sections/206537167
+    reference: https://support.squarespace.com/hc/en-us/articles/205812378-Connect-a-third-party-domain-to-your-Squarespace-site
+    verified: '2026-12-22'
     tier: application
     description: >-
-      Squarespace external-customer custom-domain CNAME. Indicates
-      the org's website is hosted by Squarespace on a branded
-      domain. Does not by itself distinguish Squarespace Personal,
-      Business, or Commerce tiers; the chain is identical.
+      Subdomain CNAME target matching Squarespace's documented
+      `ext-cust.squarespace.com` external custom-domain target. Observes DNS
+      routing on the queried related host only; does not establish a published
+      site, plan tier, or account ownership.
   - type: cname_target
     pattern: ext-sq.squarespace.com
     reference: https://support.squarespace.com/hc/en-us/articles/205812058-Creating-a-subdomain-for-your-Squarespace-site

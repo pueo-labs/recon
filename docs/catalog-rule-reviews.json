@@ -4452,6 +4452,174 @@
       "reviewed_on": "2026-12-22",
       "source_checked_on": null,
       "reason": "Hedged claim phrasing from 'Indicates the domain is claimed by a Stripe account' to bounded TXT observation language; kept undated because inspected public stripe.com docs do not print the literal stripe-verification= prefix verbatim."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "cisa-dmarc",
+        "detection_type": "dmarc_rua",
+        "pattern": "dhs.gov"
+      },
+      "before": "0248ed030efb41d670489f2454aace279a6e7279688d72da9283b2bb5db055d1",
+      "after": "a408bcdab4a6579f74bc01a399ef23e8bee8fb33250e2db08ac8b06389d4d6ff",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party CISA BOD 18-01 directive checked 2026-12-22 (https://www.cisa.gov/news-events/directives/bod-18-01-enhance-email-and-web-security): prints reports@dmarc.cyber.dhs.gov verbatim; added canonical reference, verified date 2026-12-22, and hedged observation wording."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "oracle-email-delivery",
+        "detection_type": "spf",
+        "pattern": "oracleemaildelivery.com"
+      },
+      "before": "8db23005c5af40f56e78cdceb31baa512dae2d7b600fe3cf564be1f96a985f1a",
+      "after": "a639afd05068e1848fe2a97552bdc395d95f849945921cd460ba801b2049d654",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party Oracle Cloud Infrastructure Email Delivery docs checked 2026-12-22 (https://docs.oracle.com/en-us/iaas/Content/Email/Tasks/configurespf.htm): prints include:rp.oracleemaildelivery.com and regional variants verbatim; added canonical reference, verified date 2026-12-22, and hedged observation wording."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "squarespace",
+        "detection_type": "cname_target",
+        "pattern": "ext-cust.squarespace.com"
+      },
+      "before": "fd8e93e6a3ea205ed61694241daa746a6245d88f68542768bb9d41efe7064e3f",
+      "after": "c7cb0fd577da66292c326f14fc3cbebfd143a92b35e1089ee371f9c0873bb8c6",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party Squarespace Help article checked 2026-12-22 (https://support.squarespace.com/hc/en-us/articles/205812378-Connect-a-third-party-domain-to-your-Squarespace-site): prints ext-cust.squarespace.com verbatim; updated canonical reference URL, added verified date 2026-12-22, and hedged observation wording."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "wix",
+        "detection_type": "cname_target",
+        "pattern": "wixdns.net"
+      },
+      "before": "43f674572ccf98b4cc7342abab1b67e3bd27b6a6e9bb7069f2cadbc736213865",
+      "after": "4f8de0dbe090179e3c4589328171b4c04c81fd26ed9628df527f231fa312f642",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party Wix Help article checked 2026-12-22 (https://support.wix.com/en/article/connecting-a-domain-to-wix-using-the-pointing-method): prints pointing.wixdns.net CNAME value verbatim; updated canonical reference URL, added verified date 2026-12-22, and hedged observation wording."
+    },
+    {
+      "rule": {
+        "source": "verifications.yaml",
+        "slug": "docker",
+        "detection_type": "txt",
+        "pattern": "^docker-verification="
+      },
+      "before": "fe03c740909eea8447b6bbe4a5106318d3c1ea7592c11df31fe610da1e9f5799",
+      "after": "6dba9bec3e7cfdd94194ee05648c458bdb52167d38c47644a54e2436e2236302",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is bound' to bounded TXT observation language; kept undated because inspected public Docker domain-management docs describe console-issued tokens without printing ^docker-verification= verbatim."
+    },
+    {
+      "rule": {
+        "source": "productivity.yaml",
+        "slug": "dropbox",
+        "detection_type": "txt",
+        "pattern": "^dropbox-domain-verification="
+      },
+      "before": "642c2727e7da49e1ed8df5f8e70ce11661d552d007edcf8b352e506223c63d58",
+      "after": "40a47a455745c4de8cf65808d57233d69d09125598283190814b468b93a9c6d9",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is registered' to bounded TXT observation language; kept undated because inspected public Dropbox help docs do not print ^dropbox-domain-verification= verbatim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "ping-identity",
+        "detection_type": "txt",
+        "pattern": "pingoneemail="
+      },
+      "before": "298ed8eb62a0b80e22f6d6291888040c78adfb87cc4a7c1878671b7742063856",
+      "after": "74b9c49c3ca68cab92ba9ae3cfcf53502856b47e84bed37b37c2faf8f8839151",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Authorizes PingOne to send email' to bounded TXT observation language; kept undated because inspected public PingOne email-domain docs do not print pingoneemail= verbatim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "wiz",
+        "detection_type": "txt",
+        "pattern": "^wiz-domain-verification="
+      },
+      "before": "8c5ac3f055827668b3f54e21f2b43f896a6b62322014ccf4a4ff13212de402f4",
+      "after": "996e87fe60d0fbc9358c387df79f284ff98fa5a8eca9b9c8b5ff66be8b6dd92e",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is registered' to bounded TXT observation language; kept undated because inspected public Wiz docs portals do not print ^wiz-domain-verification= verbatim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "github",
+        "detection_type": "txt",
+        "pattern": "^github-site-verification="
+      },
+      "before": "706ac4fb6851e9d4cfc2eacf94dd80190c0555d57ee8bf4ae0cc9cdd58e21a60",
+      "after": "b35c49ebec9336366e5cbcd58619466f61678725fbcf8a7ae1ca6506cabfc9fa",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is verified' to bounded TXT observation language; kept undated because inspected GitHub organization-verification docs do not print ^github-site-verification= verbatim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "github",
+        "detection_type": "txt",
+        "pattern": "^_github-pages-challenge"
+      },
+      "before": "78ca2eb6eaea2f80c9f2f13ecd906dfcc49f7b47b681292ca06562d4a281c9b8",
+      "after": "2f1284a192fe5478b98065adf1dd5dc57d8f98fb01c942888a16af7f06adadf9",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain has been verified' and clarified that current GitHub Pages docs use _github-pages-challenge-<owner>.<domain> as a TXT owner hostname rather than an apex TXT value prefix."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "vercel",
+        "detection_type": "txt",
+        "pattern": "^vercel-domain-verification="
+      },
+      "before": "fe9774ef0305bc1751b3f9324e885ee659ecca3905b6cc3972b5ab607adeed5c",
+      "after": "12a7e587232fe85c0b93426e6e1319dc246e7468c662cc9ffb77d874022469f8",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is registered' to bounded TXT observation language; kept undated because inspected public Vercel domains docs document _vercel subdomain TXT verification rather than printing ^vercel-domain-verification= verbatim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "render",
+        "detection_type": "txt",
+        "pattern": "^render-domain-verification="
+      },
+      "before": "91920cb3b0368838aff9c6b66e9b3f88f798484d45f9d2b8bc780d006562fe7d",
+      "after": "2bb9d881f606e826b7bfb3784e92cf1bdc9f94eec55624b5078ab85113e60a97",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is registered' to bounded TXT observation language; kept undated because inspected public Render custom-domains docs do not print ^render-domain-verification= verbatim."
     }
   ]
 }

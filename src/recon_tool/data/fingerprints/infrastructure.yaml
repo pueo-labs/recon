@@ -32,22 +32,21 @@ fingerprints:
     pattern: ^github-site-verification=
     reference: https://docs.github.com/en/organizations/managing-organization-settings/verifying-or-approving-a-domain-for-your-organization
     description: >-
-      GitHub domain-verification TXT (GitHub is a Microsoft
-      property since the 2018 acquisition). Indicates the
-      domain is verified to a GitHub organization, typically
-      a precondition for using verified-domain features like
-      domain-restricted SAML SSO or Verified Domain badges on
-      org profiles. Compare with `_github-pages-challenge` for
-      the Pages-specific verification.
+      Apex TXT record carrying the `github-site-verification=` prefix.
+      Observes a published GitHub organization domain-verification token
+      only; current GitHub Docs describe portal-generated TXT records
+      without printing this prefix verbatim. Publication does not establish
+      completed organization verification, SAML SSO, or active seats.
   - type: txt
     pattern: ^_github-pages-challenge
     reference: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages
     description: >-
-      GitHub Pages domain-challenge TXT (found at
-      `_github-pages-challenge-<org>.<domain>`). Indicates the
-      domain has been verified for use as a custom Pages site.
-      Distinct from org-level domain verification; Pages
-      verification is per-site.
+      Apex TXT record carrying the `_github-pages-challenge` prefix. Current
+      GitHub Pages documentation instructs creating the challenge record at
+      the `_github-pages-challenge-<owner>.<domain>` owner hostname rather
+      than as an apex TXT value prefix. Matching a literal apex TXT value
+      does not establish completed GitHub Pages verification or active site
+      hosting.
 - name: GitLab
   slug: gitlab
   category: DevTools & Infrastructure
@@ -138,10 +137,12 @@ fingerprints:
     pattern: ^vercel-domain-verification=
     reference: https://vercel.com/docs/projects/domains
     description: >-
-      Vercel domain-verification TXT (Vercel is a frontend
-      cloud platform best known as the Next.js maintainer).
-      Indicates the domain is registered with a Vercel team
-      for deploying applications under a custom domain.
+      Apex TXT record carrying the `vercel-domain-verification=` prefix.
+      Observes a published Vercel domain-verification marker only; current
+      Vercel public domain documentation focuses on `_vercel` subdomain TXT
+      verification rather than printing this apex prefix verbatim.
+      Publication does not establish completed verification, account
+      ownership, or active deployments.
   - type: cname
     pattern: vercel-dns.com
     reference: https://vercel.com/kb/guide/how-to-migrate-from-fastly-to-vercel-with-zero-downtime
@@ -343,9 +344,12 @@ fingerprints:
     pattern: ^render-domain-verification=
     reference: https://docs.render.com/custom-domains
     description: >-
-      Render domain-verification TXT. Indicates the domain
-      is registered with a Render account, a precondition
-      for using a custom domain on Render-deployed services.
+      Apex TXT record carrying the `render-domain-verification=` prefix.
+      Observes a published Render domain-verification token only; inspected
+      Render custom-domain documentation instructs setting A/CNAME records
+      and dashboard-issued tokens without printing this prefix verbatim.
+      Publication does not establish completed verification, account
+      ownership, or active deployments.
 - name: Cloudflare
   slug: cloudflare
   parent_vendor: Cloudflare

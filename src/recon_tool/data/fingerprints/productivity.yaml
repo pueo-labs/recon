@@ -262,11 +262,12 @@ fingerprints:
     pattern: ^dropbox-domain-verification=
     reference: https://help.dropbox.com/
     description: >-
-      Dropbox domain-verification TXT. Indicates the domain is
-      registered with a Dropbox Business or Education team,
-      typically for SSO federation and the team-managed-user
-      claim. Does not by itself prove active file-storage
-      use.
+      Apex TXT record carrying the `dropbox-domain-verification=` prefix.
+      Observes a published Dropbox domain-verification token only;
+      inspected public Dropbox help pages describe dashboard-issued
+      records without printing this prefix verbatim. Publication does not
+      establish completed verification, SSO federation, or active file
+      storage.
 - name: Workplace (Meta)
   slug: workplace-meta
   category: Productivity & Collaboration

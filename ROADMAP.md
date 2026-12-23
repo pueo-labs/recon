@@ -45,10 +45,10 @@ evidence can support. Keep unresolved questions visible. The
 the model and graph defaults stay unchanged.
 
 The December 14-15 waves cover DMARC qualifiers, the [December 14-22 verified
-catalog rounds](docs/catalog-maintenance.md#december-22-reference-rechecks)
-(890 entries, 1,162 detections, 421 dated / 36.2 percent, including nine
+catalog rounds](docs/catalog-maintenance.md#december-22-wave-9-reference-rechecks)
+(890 entries, 1,162 detections, 425 dated / 36.6 percent, including nine
 lookalike-hardened CNAME/TXT rules, the December 16-17 first-party refresh,
-and the December 22 Wave 8 reference rechecks),
+and the December 22 Wave 8 and Wave 9 reference rechecks),
 [offline artifact
 checks](docs/observation-capsules.md#compare), the opt-in resumable CertSpotter
 CT fallback queue (`recon ct-queue`, #480), opt-in local SQLite run history and
@@ -66,11 +66,12 @@ audits ([evidence sensitivity](docs/evidence-sensitivity.md#full-nine-node-creda
 the `v2.32.1` polish batch (#490 through #495), the post-`v2.32.1` claim-truth,
 insight-curation, renderer-caveat, MCP input-schema, CLI discovery-hint, and
 Wave 7 catalog passes (#502 through #504), and the December 22 engineering and
-currency waves (#514, #519 through #523: Exchange hyphenated DKIM, `crt.sh`
-completeness, lookup-scoped encrypted DNS pooling, EDNS0/AD/negative-SOA
-metadata Stage 1 under #512, MCP single-flight request sharing and bounded soft
-deadlines, Wave 8 catalog rechecks, source-ingestion sanitization, and MCP SDK
-2.4.1 / registry publisher `v1.8.41`).
+currency waves (#514, #519 through #523, #526, #527: Exchange hyphenated DKIM,
+`crt.sh` completeness, lookup-scoped encrypted DNS pooling, EDNS0/AD/negative-SOA
+metadata Stage 1 and ADR-0020 additive schema `1.1` provenance envelope Stage 2
+under #512, MCP single-flight request sharing and bounded soft deadlines, Wave 8
+and Wave 9 catalog rechecks, source-ingestion sanitization, and MCP SDK 2.4.1 /
+registry publisher `v1.8.41`).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
 [v2.33.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.33.0)
 passed hosted CI and artifact verification.
