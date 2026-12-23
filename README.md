@@ -9,17 +9,13 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/pueo-labs/recon/badge)](https://scorecard.dev/viewer/?uri=github.com/pueo-labs/recon)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15800/badge)](https://www.bestpractices.dev/projects/15800)
 
-Point recon at a domain to see its **public technology and identity
-footprint**: email providers and controls, identity indicators, SaaS services,
-and cloud infrastructure. No credentials, API keys, or active scanning.
-Use the CLI for a quick lookup, versioned JSON for automation, or the local
-MCP server from an agent.
+Point `recon` at any domain to map its **public email, identity, cloud, and SaaS footprint** with zero API keys, zero credentials, and zero port scans. Run it as a fast terminal lookup, versioned automation JSON, tamper-evident review bundle, or local MCP server.
 
-recon reports evidence-backed observations, not a complete inventory or a
-security verdict. A domain does not establish an organization's boundaries.
-Interpretation is best effort. A public declaration can outlive the service
-it refers to. Confidence describes the evidence available for a claim and
-does not measure the probability that an organization uses a service.
+- **Evidence-first, never black-box guesses:** Matches public DNS, certificate transparency (CT), and unauthenticated identity metadata against **890 vendor entries (1,162 rules)** plus custom local YAML rules. Run `--explain` to trace any claim to raw records, and keep missing data explicitly "not observed" rather than guessed.
+- **CLI, audit bundles, and AI agents in one package:** Ships a compact terminal panel, `--plain`, `--json` (versioned v2 schema), `--md`, `--csv`, `recon review` handoff bundles, schema `1.1` observation capsules, opt-in local SQLite run history, and a **26-tool local MCP server** across 8 agent clients.
+- **Agent-safe by construction:** When launched via MCP, `recon` automatically isolates lookups to **caller-safe encrypted DNS-over-HTTPS** so an untrusted or prompt-injected agent cannot probe your host, VPN, or split-horizon internal DNS.
+
+recon reports bounded observations about a queried domain namespace, not a complete inventory or a security verdict. A domain does not establish organizational boundaries, a public record can outlive a decommissioned service, and confidence reflects source corroboration rather than the probability of active use.
 
 ## See the Output
 
@@ -71,7 +67,30 @@ Insights
 </details>
 <!-- terminal-demo-transcript:end -->
 
+**What `recon` answers in one command:**
+
+| Question | Observed surfaces |
+|---|---|
+| Identity & tenancy | Microsoft 365 / Entra tenant ID and region, Google Workspace, federation state, IdP TXT/CNAME indicators |
+| Email routing & controls | Mail gateways (Proofpoint, Mimecast, etc.), SPF strictness, DKIM selectors, DMARC policy/`rua`, MTA-STS mode |
+| Cloud, CDN & SaaS footprint | Authoritative DNS, CDN/edge CNAMEs, CAA issuers, verification markers, and high-signal CT subdomains |
+| Drift & audit handoffs | Cached baseline deltas (`recon delta`), signed/verifiable bundles (`recon review`, `recon capsule`), local SQLite history |
+
 ## Quick Start
+
+### 1. Install
+
+Python 3.15 is the default runtime; 3.11 through 3.15 are supported. Install with an isolated package manager, or use the standalone user installer:
+
+```bash
+# Recommended with an existing Python (uv or pipx isolate CLI + MCP dependencies cleanly)
+uv tool install --python 3.15 recon-tool
+# or: pipx install --python python3.15 recon-tool
+# or in an active virtualenv: pip install recon-tool
+```
+
+<details>
+<summary>Standalone installers (installs recon + Python for your user account)</summary>
 
 **macOS / Linux:**
 
@@ -85,106 +104,95 @@ curl -fsSL https://raw.githubusercontent.com/pueo-labs/recon/main/scripts/instal
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/pueo-labs/recon/main/scripts/install.ps1 | iex"
 ```
 
-The installer sets up recon for your user account, including Python when needed.
-Open a new terminal afterward. Python 3.15 is the default development and release
-runtime; 3.11 through 3.15 remain supported. Already have a supported Python? Use
-`pip install recon-tool` in a virtual environment, or `uv tool install --python 3.15 recon-tool` /
-`pipx install --python python3.15 recon-tool` on managed distributions like Arch Linux and Omarchy.
-For review-before-run instructions, other package managers, updates, and recovery,
-see the [installation guide](https://github.com/pueo-labs/recon/blob/main/docs/getting-started.md#install-or-update).
+</details>
+
+Open a new terminal after standalone installation. For review-before-run scripts, updates, checksums, and recovery, see the [installation guide](https://github.com/pueo-labs/recon/blob/main/docs/getting-started.md#install-or-update).
+
+### 2. Verify installation and resolver health
 
 ```bash
 recon --version      # offline install check
-recon doctor         # online connectivity and installation diagnostics
+recon doctor         # online connectivity, wildcard-DNS, and environment diagnostics
 ```
 
-Lookups make DNS queries visible to recursive and authoritative infrastructure.
-MTA-STS is the only default target-owned HTTP request; Google CSE and BIMI
-certificate probes require explicit `--direct-probes`. There is no port
-scanning or application crawling. Replace the placeholder to start:
+### 3. Review collection boundaries, then run your first lookup
+
+| Mode | What leaves your machine |
+|---|---|
+| **Default passive lookup** | Public DNS queries visible to recursive and authoritative infrastructure, public CT logs, unauthenticated identity endpoints, and `MTA-STS` (the only default target-owned HTTP request). |
+| **Explicit opt-in only** | `--direct-probes` adds Google CSE and BIMI certificate probes; `recon history` stores local SQLite run records; `recon ct-queue` runs bounded CertSpotter fallback batches. |
+| **Never performed** | No port scanning, no application crawling, no credentials or paid API keys, and no hosted service or telemetry. |
+
+Replace the placeholder domain to run your first lookup:
 
 ```bash
 recon "<domain-you-want-to-review>"
 ```
 
-If the panel warns that related domains may be artifacts, run `recon doctor`
-to check whether your resolver answers names that should not exist.
-
-Ordinary lookups may reuse the 24-hour result cache and say so when they do; a
-result whose collection had unavailable sources is never reused. Use
-`--no-cache` to bypass the cache for both reading and writing;
-certificate-transparency enrichment has a separate cache. See
-[first lookup and cache behavior](https://github.com/pueo-labs/recon/blob/main/docs/getting-started.md#first-lookup).
+Ordinary lookups may reuse the 24-hour local result cache (and indicate when cached); results with unavailable sources are never cached for reuse, and `--no-cache` bypasses both reads and writes. If `recon` warns that related domains may be wildcard artifacts, run `recon doctor`. See [first lookup and cache behavior](https://github.com/pueo-labs/recon/blob/main/docs/getting-started.md#first-lookup).
 
 ## Common Commands
 
-Start with one domain. Use `--explain` to trace a surprising finding to its
-source or check whether collection was incomplete. Use `recon review` when
-handing evidence to another person or agent. It refreshes the lookup and
-packages observations, evidence, and collection gaps together.
+Use `--explain` to inspect source statuses and raw evidence behind any claim. Use `recon review` when handing findings to a colleague or downstream agent; it bypasses the lookup cache and packages observations, gaps, and provenance together.
 
 ```bash
+# Single-domain triage, accessibility, structured JSON, and review handoffs
 recon example.com                      # compact panel
-recon example.com --explain             # evidence and source status
-recon example.com --json                # structured record
+recon example.com --explain             # raw evidence, source status, and gaps
 recon example.com --plain               # linear text for screen readers and grep
-recon review example.com               # fresh, evidence-linked review bundle
-recon batch domains.txt --json          # look up a supplied domain list
-recon delta example.com                # compare with a cached baseline
-recon update                           # update through the original package manager
+recon example.com --json                # versioned v2 structured JSON
+recon review example.com                # fresh, evidence-linked review bundle
+
+# Batch scans, drift checks, local history, and custom vendor rules
+recon batch domains.txt --json          # analyze an operator-supplied domain list
+recon delta example.com                # compare against cached baseline
+recon capsule capture example.com       # capture schema 1.1 observation capsule
+recon history list --domain example.com # query opt-in local SQLite history
+recon fingerprints search okta          # inspect or scaffold custom YAML rules
+recon update                           # upgrade via original package manager
 ```
 
-These examples use reserved domains; real lookups will not reproduce the
-synthetic illustration above. For multi-domain reviews, recon describes
-observed similarities and differences without inferring ownership or a
-corporate relationship. See the
-[evidence-first review workflow](https://github.com/pueo-labs/recon/blob/main/docs/defender-workflow.md)
-and [batch guide](https://github.com/pueo-labs/recon/blob/main/docs/getting-started.md#batch-and-delta).
-
-## How It Works
-
-Public DNS, certificate transparency, and unauthenticated identity responses
-feed deterministic rules. The panel's **Confidence** describes source
-corroboration. A separate nine-node Bayesian network uses exact variable
-elimination to show how the evidence affects the model. Its Beta bands
-describe model support. They do not measure real-world accuracy. Read
-[how recon works](https://github.com/pueo-labs/recon/blob/main/docs/how-it-works.md),
-the [worked sensitivity examples](https://github.com/pueo-labs/recon/blob/main/docs/evidence-sensitivity.md),
-the [formal model](https://github.com/pueo-labs/recon/blob/main/docs/correlation.md),
-or the [generated figure package](https://github.com/pueo-labs/recon/blob/main/docs/paper-figures.md).
+Multi-domain commands (`batch`, comparison, and history diffs) report observed similarities and differences without inferring ownership or a corporate relationship. See the [evidence-first review workflow](https://github.com/pueo-labs/recon/blob/main/docs/defender-workflow.md), [batch and delta guide](https://github.com/pueo-labs/recon/blob/main/docs/getting-started.md#batch-and-delta), [observation capsules](https://github.com/pueo-labs/recon/blob/main/docs/observation-capsules.md), [local run history](https://github.com/pueo-labs/recon/blob/main/docs/local-run-history.md), and [custom fingerprints](https://github.com/pueo-labs/recon/blob/main/docs/fingerprints.md).
 
 ## Use with an Agent
 
-The PyPI package installs the CLI and MCP runtime. Connect the local server to
-Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Kiro, Codex, or Gemini CLI:
+The PyPI package installs the CLI and MCP runtime. Wire the local stdio server (**26 tools**, **no API keys**) into Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Kiro, Codex, or Gemini CLI:
 
 ```bash
 recon mcp install --client=claude-desktop
 recon mcp doctor
 ```
 
-Restart the client and begin with manual tool approvals. Ask for one domain's
-email and identity indicators, or a service comparison across supplied domains.
-Missing evidence means "not observed", not "not used"; collection failures
-remain explicit. Local execution is the default, and the project does not
-operate a hosted service.
+Restart your client and start with manual tool approvals. In MCP mode, `recon` enforces [caller-safe encrypted DNS-over-HTTPS isolation](https://github.com/pueo-labs/recon/blob/main/docs/mcp.md#dns-view-isolation) by default so connected agents never query internal or split-horizon resolvers, keeps missing signals explicitly "not observed", not "not used", and surfaces partial collection failures instead of guessing. Local execution is the default, and the project does not operate a hosted service.
 
-See [MCP setup and supported clients](https://github.com/pueo-labs/recon/blob/main/docs/mcp.md)
-and [skills, plugins, and their validation status](https://github.com/pueo-labs/recon/blob/main/agents/README.md).
+Example prompts to try once connected:
 
-### Omarchy Desktop Shell Integration
+```text
+Inspect alpha.invalid using recon and report observed email security controls, identity indicators, and any unavailable sources.
+Compare alpha.invalid and beta.invalid without inferring ownership or corporate affiliation.
+```
 
-recon includes a thin, keyboard-first desktop shell plugin for [Omarchy](https://omarchy.org)
-located in [`integrations/omarchy/`](https://github.com/pueo-labs/recon/blob/main/integrations/omarchy/):
+See [MCP setup and supported clients](https://github.com/pueo-labs/recon/blob/main/docs/mcp.md) and [agent skills and plugins](https://github.com/pueo-labs/recon/blob/main/agents/README.md).
 
-- **Keyboard-driven workflow**: focus domain input automatically, press `Enter` to run
-  bounded inspection, and press `Ctrl+D` to toggle baseline delta comparison.
-- **Direct process invocation**: passes structured arguments directly (`["recon", domain, "--json"]`)
-  without shell interpolation.
-- **Safe clipboard handling**: pasting text never triggers an automatic network request.
-- **Zero background daemons**: runs unprivileged inside Omarchy's Quickshell environment.
+## How It Works
 
-See [`integrations/omarchy/README.md`](https://github.com/pueo-labs/recon/blob/main/integrations/omarchy/README.md) for installation and shortcuts.
+![recon observation and assurance pipeline](https://raw.githubusercontent.com/pueo-labs/recon/main/docs/assets/pipeline-overview.svg)
+
+- **Deterministic observation catalog:** 890 vendor entries and 1,162 rules match normalized DNS, CT, and identity records cleanly with lookalike-resistant label and prefix boundaries, separating what was observed from what timed out or failed.
+- **Exact nine-node Bayesian network (zero LLM in core):** Runs exact variable elimination to compute model-relative support intervals alongside the panel's corroboration-based **Confidence** tier; intervals quantify model support, not real-world probability.
+- **Fail-closed claim governance:** Every default claim family (30/30) and score surface maps to explicit provenance contracts audited in CI.
+- **Verifiable software supply chain:** Releases ship with reproducible builds, CycloneDX SBOMs, and GitHub/PyPI provenance attestations tracked alongside OpenSSF Best Practices.
+
+Read [how recon works](https://github.com/pueo-labs/recon/blob/main/docs/how-it-works.md), [worked sensitivity examples](https://github.com/pueo-labs/recon/blob/main/docs/evidence-sensitivity.md), the [formal model](https://github.com/pueo-labs/recon/blob/main/docs/correlation.md), the [generated figure package](https://github.com/pueo-labs/recon/blob/main/docs/paper-figures.md), and [supply-chain verification](https://github.com/pueo-labs/recon/blob/main/docs/supply-chain.md).
+
+## Integrations
+
+| Integration | What it provides | Guide |
+|---|---|---|
+| **MCP server (8 clients)** | Native stdio installer and live handshake diagnostics (`recon mcp doctor`) | [MCP guide](https://github.com/pueo-labs/recon/blob/main/docs/mcp.md) |
+| **Agent plugins and skills** | Marketplace Claude Code plugin, harness skills, and portable client configs | [Agents overview](https://github.com/pueo-labs/recon/blob/main/agents/README.md) |
+| **SIEM and automation pipelines** | Splunk & Elastic ingest configs, NDJSON/CSV recipes, and batch schemas | [Examples](https://github.com/pueo-labs/recon/blob/main/examples/README.md), [SIEM](https://github.com/pueo-labs/recon/blob/main/examples/siem/README.md) |
+| **Omarchy desktop shell** | Keyboard-first Quickshell inspector running `["recon", domain, "--json"]` with `Ctrl+D` delta view and zero daemons | [Omarchy plugin](https://github.com/pueo-labs/recon/blob/main/integrations/omarchy/README.md), [Linux guide](https://github.com/pueo-labs/recon/blob/main/docs/omarchy-and-linux.md) |
 
 ## Documentation
 
@@ -192,27 +200,18 @@ See [`integrations/omarchy/README.md`](https://github.com/pueo-labs/recon/blob/m
 |---|---|
 | Install, update, uninstall, or troubleshoot | [Getting started](https://github.com/pueo-labs/recon/blob/main/docs/getting-started.md) |
 | Find a command or flag | [CLI reference](https://github.com/pueo-labs/recon/blob/main/docs/cli-surface.md) |
-| Build automation or hand off evidence | [JSON schema](https://github.com/pueo-labs/recon/blob/main/docs/schema.md), [review bundles](https://github.com/pueo-labs/recon/blob/main/docs/review-bundles.md) |
+| Build automation or hand off evidence | [JSON schema](https://github.com/pueo-labs/recon/blob/main/docs/schema.md), [review bundles](https://github.com/pueo-labs/recon/blob/main/docs/review-bundles.md), [observation capsules](https://github.com/pueo-labs/recon/blob/main/docs/observation-capsules.md) |
+| Track longitudinal changes locally | [Local run history](https://github.com/pueo-labs/recon/blob/main/docs/local-run-history.md) |
 | Understand results and their limits | [How it works](https://github.com/pueo-labs/recon/blob/main/docs/how-it-works.md), [limitations](https://github.com/pueo-labs/recon/blob/main/docs/limitations.md), [reporting observations](https://github.com/pueo-labs/recon/blob/main/docs/reporting-observations.md) |
-| Linux and Omarchy environment setup | [Linux / Omarchy guide](https://github.com/pueo-labs/recon/blob/main/docs/omarchy-and-linux.md) |
+| Extend detection rules locally | [Fingerprints](https://github.com/pueo-labs/recon/blob/main/docs/fingerprints.md) |
 | Check plans and shipped changes | [Roadmap](https://github.com/pueo-labs/recon/blob/main/ROADMAP.md), [changelog](https://github.com/pueo-labs/recon/blob/main/CHANGELOG.md) |
 | Find architecture, security, research, or release procedures | [Full documentation index](https://github.com/pueo-labs/recon/blob/main/docs/README.md) |
 
 ## Contributing and Support
 
-Catalog corrections and documented vendor patterns are especially useful.
-Start with [CONTRIBUTING.md](https://github.com/pueo-labs/recon/blob/main/CONTRIBUTING.md)
-for setup, verification, and contribution requirements; coding agents should
-also read [AGENTS.md](https://github.com/pueo-labs/recon/blob/main/AGENTS.md).
-For repeatable catalog work, start with the harness-neutral
-[maintenance skill and offline example](https://github.com/pueo-labs/recon/blob/main/agents/maintainer/skills/recon-catalog-maintenance/SKILL.md).
+Catalog corrections and documented vendor patterns are especially welcome. Start with [CONTRIBUTING.md](https://github.com/pueo-labs/recon/blob/main/CONTRIBUTING.md) for setup, tests, and style gates; coding agents should also follow [AGENTS.md](https://github.com/pueo-labs/recon/blob/main/AGENTS.md). For repeatable rule curation, use the harness-neutral [maintenance skill](https://github.com/pueo-labs/recon/blob/main/agents/maintainer/skills/recon-catalog-maintenance/SKILL.md).
 
-Use [issues](https://github.com/pueo-labs/recon/issues) for bugs and feature
-requests. Keep public examples reserved and synthetic; never post evaluated
-company domains, tenant IDs, or per-domain results. See the
-[private reporting paths](https://github.com/pueo-labs/recon/blob/main/docs/data-handling-policy.md#private-non-security-reports)
-and [security policy](https://github.com/pueo-labs/recon/blob/main/SECURITY.md).
-Intended for [defensive use](https://github.com/pueo-labs/recon/blob/main/docs/legal.md).
+Use [issues](https://github.com/pueo-labs/recon/issues) for bugs and feature requests. Keep public examples reserved and synthetic; never post evaluated company domains, tenant IDs, or per-domain rows. See [private non-security reporting](https://github.com/pueo-labs/recon/blob/main/docs/data-handling-policy.md#private-non-security-reports) and the [security policy](https://github.com/pueo-labs/recon/blob/main/SECURITY.md). Intended for [defensive use](https://github.com/pueo-labs/recon/blob/main/docs/legal.md).
 
 ## License
 
