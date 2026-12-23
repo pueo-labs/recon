@@ -212,7 +212,8 @@ silent-failure, and contract-preserving fixes.
 | v2.27 | Shipped | Registry publication, catalog reviews, evidence sensitivity and offline artifact integrity |
 | v2.28 through v2.31 | Shipped | Pure-Python TXT/batch/Bayesian performance work, nine-node sensitivity audits, and verified catalog waves |
 | v2.32 | Shipped | Opt-in resumable CertSpotter CT fallback queue, local SQLite run history with read-only local MCP tools, and claim-truth, renderer, schema, and catalog polish |
-| v2.33 | Shipped, maintenance continues | Lookup-scoped encrypted DNS pooling, caller-safe EDNS0/AD metadata Stage 1, MCP single-flight request sharing and bounded soft deadlines, Wave 8 catalog refresh, source-ingestion hardening, and MCP SDK 2.4.1 / registry publisher v1.8.41 currency |
+| v2.33 | Shipped | Lookup-scoped encrypted DNS pooling, caller-safe EDNS0/AD metadata Stage 1, MCP single-flight request sharing and bounded soft deadlines, Wave 8 catalog refresh, source-ingestion hardening, and MCP SDK 2.4.1 / registry publisher v1.8.41 currency |
+| v2.34 | Shipped, maintenance continues | ADR-0020 additive schema 1.1 DNS provenance envelope (`unavailable_reasons` and `expires_at`), Wave 9 catalog verification (425/1,162 dated), ClusterFuzzLite base-builder refresh, and overhauled README with pipeline diagram |
 | v3.0, conditional | Not scheduled | Exists only if a genuine claim or observation contract change cannot remain additive; otherwise v2 remains current |
 
 The fusion omitted-choice change is claim-neutral compatibility debt. The
