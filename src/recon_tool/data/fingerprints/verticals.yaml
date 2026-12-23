@@ -14,12 +14,11 @@ fingerprints:
     pattern: ^stripe-verification=
     reference: https://docs.stripe.com/payments/checkout/custom-domains
     description: >-
-      Stripe domain-verification TXT token. Indicates the domain is
-      claimed by a Stripe account, typically for Apple Pay merchant
-      verification or custom-domain Checkout or Connect setups.
-      Does not prove the domain processes payments through Stripe.
-      The verification is administrative and persists independently
-      of transaction activity.
+      Observes a `stripe-verification=` TXT record associated with Stripe
+      domain verification; kept undated because public `stripe.com` pages
+      inspected on 2026-12-22 do not print the literal prefix verbatim. Does
+      not establish payment processing, confirmed ownership, or transaction
+      activity.
 - name: DocuSign
   slug: docusign
   category: Payments & Finance
@@ -29,12 +28,11 @@ fingerprints:
   - type: txt
     pattern: ^docusign=
     reference: https://support.docusign.com/
+    verified: '2026-12-22'
     description: >-
-      DocuSign domain-verification TXT (the bare `docusign=`
-      prefix). Indicates the domain is administratively bound to a
-      DocuSign account, typically for SSO federation, account
-      claim, or DocuSign Click custom-domain setups. Does not
-      prove active envelope-sending volume.
+      Observes the `docusign=` domain-verification TXT prefix documented for
+      Docusign Admin domain verification. Does not establish completed
+      verification, enabled SSO, or active envelope-sending volume.
 - name: Google (site verified)
   slug: google-site
   category: Misc

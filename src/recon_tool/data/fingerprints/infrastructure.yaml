@@ -1349,15 +1349,14 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^infoblox-domain-mastery=
-    verified: '2026-07-25'
+    verified: '2026-12-22'
     reference: https://docs.infoblox.com/
     description: >-
-      Infoblox domain-verification TXT (`infoblox-domain-mastery=`
-      prefix followed by an opaque token). Indicates the domain is
-      claimed inside an Infoblox tenant, the vendor's DNS, DHCP, and
-      IP address management platform. Claiming a namespace is an
-      administrative act and does not establish that Infoblox serves
-      authoritative DNS for it; check the NS evidence for that.
+      Observes an Infoblox domain-verification TXT (`infoblox-domain-mastery=`
+      prefix followed by an opaque token) matching Infoblox SSO Portal
+      verification guidance. Publishing a TXT token does not establish active
+      use or confirm that Infoblox serves authoritative DNS for the domain;
+      corroborate authoritative DNS with NS evidence.
 - name: Cisco Intersight
   slug: cisco-intersight
   category: Infrastructure
@@ -1370,12 +1369,11 @@ fingerprints:
     verified: '2026-07-25'
     reference: https://intersight.com/help/saas
     description: >-
-      Cisco Intersight domain-verification TXT (`intersight=` prefix
-      followed by a hex token). Indicates the domain is claimed by an
-      Intersight account, Cisco's SaaS platform for UCS and HyperFlex
-      infrastructure management. Claiming a domain is an account
-      administrative step; it does not establish that any managed
-      infrastructure is deployed or currently reporting.
+      Observes an `intersight=`-prefixed TXT record associated with Cisco
+      Intersight domain verification. Public Cisco and Intersight pages
+      inspected on 2026-12-22 do not print the literal prefix verbatim, so the
+      prior verification date is retained. Does not establish completed
+      verification, managed infrastructure deployment, or active reporting.
 - name: Cloudflare Tunnel
   slug: cloudflare-tunnel
   category: Infrastructure

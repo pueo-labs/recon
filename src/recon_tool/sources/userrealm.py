@@ -160,8 +160,8 @@ class UserRealmSource:
                     data = resp.json()
                     if isinstance(data, dict):
                         brand = data.get("FederationBrandName")
-                        if brand and isinstance(brand, str) and brand.strip():
-                            display_name = brand.strip()
+                        if isinstance(brand, str):
+                            display_name = strip_control_chars(brand).strip() or None
                         ns_type = data.get("NameSpaceType")
                         if isinstance(ns_type, str) and ns_type in _TENANT_NAMESPACE_TYPES:
                             auth_type = ns_type

@@ -380,6 +380,36 @@ dispositions live in [catalog-rule-reviews.json](catalog-rule-reviews.json),
 and positive, lookalike-rejection, case-folding, and degraded-source tests live
 in [the Wave 7 catalog tests](../tests/test_wave7_catalog_round.py).
 
+## December 22 reference rechecks
+
+An eighth first-party documentation pass on 2026-12-22 reviewed 15 catalog
+rules across 13 slugs and seven catalog files (`ai.yaml`,
+`crm-marketing.yaml`, `discovered-signals.yaml`, `infrastructure.yaml`,
+`security.yaml`, `surface.yaml`, and `verticals.yaml`): five due-queue rules
+were verified against first-party vendor documentation and refreshed to
+`2026-12-22` (`recruitee` `recruitee.com`, `infoblox` `^infoblox-domain-mastery=`,
+`quovadis` `^QuoVadis=`, `gitbook` `gitbook.io`, and `ibm-cloud` `^ibmid=`),
+and three previously undated rules were verified against first-party vendor
+pages and dated `2026-12-22` (`meta` `^facebook-domain-verification=`,
+`docusign` `^docusign=`, and `bigcommerce` `mybigcommerce.com`, adding
+`bigcommerce` `mybigcommerce.com`'s first-party Support reference under a
+`semantic` disposition).
+
+Seven rules had their unhedged `"Indicates..."` phrasing rewritten as bounded
+DNS/TXT/CNAME observation prose under `editorial` review dispositions without
+advancing `verified` (`clerk` `worker.clerkprod-cloudflare.net`, `elevenlabs`
+`^elevenlabs=`, `trendmicro` `^tmes=`, `cisco-intersight` `^intersight=`,
+`bigcommerce` `bigcommerce.net`, `openai` `^openai-domain-verification=`, and
+`stripe` `^stripe-verification=`), because the public first-party help pages
+checked on 2026-12-22 instruct operators to paste console-issued or
+dashboard-assigned values without printing those exact literal prefixes or
+target hostnames verbatim. Verified-date coverage rose to 421 of 1,162
+detections (36.2 percent) across 890 entries and 711 unique slugs. Exact
+review dispositions live in
+[catalog-rule-reviews.json](catalog-rule-reviews.json), and positive,
+lookalike-rejection, case-folding, and degraded-source tests live in
+[the Wave 8 catalog tests](../tests/test_wave8_catalog_round.py).
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) records each

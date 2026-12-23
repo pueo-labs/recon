@@ -4242,6 +4242,216 @@
       "reviewed_on": "2026-12-15",
       "source_checked_on": "2026-12-15",
       "reason": "First-party Salesforce Help checked 2026-12-15 (https://help.salesforce.com/s/articleView?id=platform.siteforce_domains.htm): documents [CustomDomain].[18-char-OrgID].live.siteforce.com custom-domain CNAME targets under siteforce.com. Refreshed December 16 queue verification date."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "elevenlabs",
+        "detection_type": "txt",
+        "pattern": "^elevenlabs="
+      },
+      "before": "31309a82ce94fde564152562bfcc059aa115bf5b6541f688bbe72ad2c7dc4378",
+      "after": "6d0889afcf68c64a34e8fccfddcca3fa3ee6b10172ce7e6a1cec28007f11e90f",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is administratively claimed' to bounded TXT observation language; retained prior 2026-07-25 verified date because inspected elevenlabs.io Security & SSO documentation does not print the literal elevenlabs= prefix verbatim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "openai",
+        "detection_type": "txt",
+        "pattern": "^openai-domain-verification="
+      },
+      "before": "ed6314341c3960faccfcb531d83cc1399e5381207db9c097f1dc7d9ef2561d5e",
+      "after": "ef131596d7eb91a6332dbb7c7763115a6c75c6091c713a778af9bb2dd6040c5c",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is administratively bound' to bounded TXT observation language; kept undated because inspected public help.openai.com documentation does not print the literal openai-domain-verification= prefix verbatim."
+    },
+    {
+      "rule": {
+        "source": "crm-marketing.yaml",
+        "slug": "meta",
+        "detection_type": "txt",
+        "pattern": "^facebook-domain-verification="
+      },
+      "before": "b7a5fa18c0e6458eb1b793f7d1facabe4444cb2b97f0f0f42b9769baef43be54",
+      "after": "1008e633e822c1daa44073ef462140e6fb93989e77fb3a1a0a4d833d6a3ec218",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party Meta documentation checked 2026-12-22 (https://developers.facebook.com/docs/sharing/domain-verification): explicitly documents the facebook-domain-verification= TXT record format; hedged description and added verified date."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "recruitee",
+        "detection_type": "cname_target",
+        "pattern": "recruitee.com"
+      },
+      "before": "dff687f616c57f19b5bce1488a3405928dfcbe706713e88eb2a90d1a8c643b02",
+      "after": "682bf7f8f6546a0a1313b840a5dbe8b05d7db165c9b88306ac1bc16e91c88336",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party Recruitee documentation checked 2026-12-22 (https://docs.recruitee.com/en/articles/1868276-custom-careers-site-domain): explicitly documents custom careers-site CNAME delegation to secure.recruitee.com; hedged description and refreshed verified date."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "trendmicro",
+        "detection_type": "txt",
+        "pattern": "^tmes="
+      },
+      "before": "bbdf6bd9389ab87efe4054e459f120d850901d3b58f215c98ad20c2cf3f4c8b6",
+      "after": "3dfb555d314e3f9f7a997b15d284655b5c55af5a0633ed4d9defd9f46beb10bd",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is registered' to bounded TXT observation language; retained prior 2026-07-25 verified date because inspected docs.trendmicro.com pages do not print the literal tmes= prefix verbatim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "cisco-intersight",
+        "detection_type": "txt",
+        "pattern": "^intersight="
+      },
+      "before": "a312dccc4c5089da4a49b6da4860b9c177e2f84c14b82aceb8de99301956ef9d",
+      "after": "1e49f084e68c06abb607fedd6c6b384f1116cd5876ec9ddbc1c39a5095f97cd4",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is claimed' to bounded TXT observation language; retained prior 2026-07-25 verified date because inspected intersight.com and cisco.com docs do not print the literal intersight= prefix verbatim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "infoblox",
+        "detection_type": "txt",
+        "pattern": "^infoblox-domain-mastery="
+      },
+      "before": "2f0c92a76ec27b0dbf70f895b7bc86c10366ed71688bbcfd5ba5c9b94b9e7637",
+      "after": "b20807489f6e8001c483a6d233b939bcf2d65a240670cd2e709698411b269f49",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party Infoblox documentation checked 2026-12-22 (https://docs.infoblox.com/): explicitly prints the infoblox-domain-mastery= TXT prefix; hedged description and refreshed verified date."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "quovadis",
+        "detection_type": "txt",
+        "pattern": "^QuoVadis="
+      },
+      "before": "3eecbb20ba7c0cb220102cef23db481de3599c88a3bb5e38396d283f92ea9cc7",
+      "after": "26b1c9a9c7b8a6e333b916cb4e196483b2a0f255e692873525406e40d82102a9",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party DigiCert QuoVadis DCV documentation checked 2026-12-22 (https://www.digicert.com/): explicitly prints QuoVadis= TXT DCV format; hedged description and refreshed verified date."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "bigcommerce",
+        "detection_type": "cname_target",
+        "pattern": "bigcommerce.net"
+      },
+      "before": "62252a304465958dbf36d608e49b881dc521c6e34388f19a048cf7a42c10ab7b",
+      "after": "15462b0a5438c75cb7eaf7e390c089923886f9f55a91721ca23ca77761275670",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'It indicates a BigCommerce-served storefront surface' to bounded CNAME observation language; retained prior 2026-07-25 verified date because inspected support.bigcommerce.com domain docs print mybigcommerce.com targets without bigcommerce.net verbatim."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "bigcommerce",
+        "detection_type": "cname_target",
+        "pattern": "mybigcommerce.com"
+      },
+      "before": "d0b0883b682da002047834f31e1172f01485b4422a23337ed6f782f7d4b4b990",
+      "after": "26712583b8f36ac0c2ac1189241a7397542caf1ba9fa20cbea8bd2e175867da5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party BigCommerce documentation checked 2026-12-22 (https://support.bigcommerce.com/s/article/Changing-Domains): explicitly prints .mybigcommerce.com and shops.mybigcommerce.com CNAME targets; added reference, hedged description, and set verified date."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "clerk",
+        "detection_type": "cname_target",
+        "pattern": "worker.clerkprod-cloudflare.net"
+      },
+      "before": "903e173a67f7d18320ede1aae0ccf5ffc4233ee59d09562bea8adda784eca192",
+      "after": "2858e4c49c1d9a4645bdce6b11bd1beb174559eac5cd3b78da52bd049b494ab4",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'It indicates a Clerk-managed authentication surface' to bounded CNAME observation language; retained prior 2026-07-16 verified date because inspected first-party Clerk docs do not print worker.clerkprod-cloudflare.net verbatim."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "gitbook",
+        "detection_type": "cname_target",
+        "pattern": "gitbook.io"
+      },
+      "before": "dce12a2094228bc82165519dbe6b7f3575e1038dce4f2c1dd9c84e76901c51ee",
+      "after": "04f51bd4b87de9f1ac76cc34cca161a579596b13c1f59381dff2b85162a5b9e7",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party GitBook documentation checked 2026-12-22 (https://docs.gitbook.com/publishing/custom-domain): explicitly documents custom-domain CNAME targets ending in .gitbook.io; hedged description and refreshed verified date."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "ibm-cloud",
+        "detection_type": "txt",
+        "pattern": "^ibmid="
+      },
+      "before": "b8aef7cce9e35736e6216fa05351ecdc8a0e4436e1422acb8832cd9600196382",
+      "after": "092e1a1a31bd382c9a0bb98ebee4cc1e7be6ebd69a8d3bccb772a377c5040d9e",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party IBM Cloud documentation checked 2026-12-22 (https://cloud.ibm.com/docs): IBMid Enterprise Federation docs explicitly print ibmid= TXT format; hedged description and refreshed verified date."
+    },
+    {
+      "rule": {
+        "source": "verticals.yaml",
+        "slug": "docusign",
+        "detection_type": "txt",
+        "pattern": "^docusign="
+      },
+      "before": "b9dd1df3e690b8cc8324ec9e1d3429544d8488617f6c6ce415ac7b2d535519e7",
+      "after": "3ccd45f8a3de30624627c6033c29af6b89b8466db5c9740d0725a56419632958",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": "2026-12-22",
+      "reason": "First-party Docusign Support documentation checked 2026-12-22 (https://support.docusign.com/): explicitly prints docusign=[unique-GUID-token] TXT verification format; hedged description and added verified date."
+    },
+    {
+      "rule": {
+        "source": "verticals.yaml",
+        "slug": "stripe",
+        "detection_type": "txt",
+        "pattern": "^stripe-verification="
+      },
+      "before": "1e7a0e5e23a55829eb21d10546fc9cb6e59ab5e9483eefde6d864bc4375c9acd",
+      "after": "caa12b33935dec85d1ae7fa5318b52c5647aae529ad6d6e4e1975c39b736ae1d",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-22",
+      "source_checked_on": null,
+      "reason": "Hedged claim phrasing from 'Indicates the domain is claimed by a Stripe account' to bounded TXT observation language; kept undated because inspected public stripe.com docs do not print the literal stripe-verification= prefix verbatim."
     }
   ]
 }
