@@ -576,11 +576,13 @@ fingerprints:
   detections:
   - type: spf
     pattern: oracleemaildelivery.com
+    reference: https://docs.oracle.com/en-us/iaas/Content/Email/Tasks/configurespf.htm
+    verified: '2026-12-22'
     description: >-
-      Oracle Email Delivery SPF include (`oracleemaildelivery.com`).
-      Bulk-mail delivery service hosted on Oracle Cloud. Domains that
-      include this in their SPF use Oracle for outbound transactional
-      or marketing email.
+      SPF include referencing Oracle Cloud Infrastructure Email Delivery's
+      documented regional targets under `oracleemaildelivery.com` (such as
+      `rp.oracleemaildelivery.com`). Observes published SPF authorization
+      only; does not establish active sending volume or account ownership.
 - name: PowerSPF
   slug: powerspf
   parent_vendor: PowerDMARC
@@ -889,11 +891,14 @@ fingerprints:
   detections:
   - type: dmarc_rua
     pattern: dhs.gov
+    reference: https://www.cisa.gov/news-events/directives/bod-18-01-enhance-email-and-web-security
+    verified: '2026-12-22'
     description: >-
-      U.S. CISA / DHS DMARC aggregate-report destination (`dhs.gov`).
-      The org has bound its DMARC rua to the federal compliance
-      pipeline (BOD 18-01 or a successor). Common on .gov and
-      contractor apexes.
+      DMARC `rua=` aggregate-report destination under `dhs.gov`, consistent
+      with CISA Binding Operational Directive 18-01 reporting guidance
+      (`reports@dmarc.cyber.dhs.gov`). Observes a published DMARC reporting
+      URI only; does not establish federal agency ownership, compliance
+      status, or active report processing.
 - name: Skout (sdmarc)
   slug: sdmarc
   category: Email

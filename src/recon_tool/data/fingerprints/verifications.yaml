@@ -15,10 +15,11 @@ fingerprints:
     pattern: ^docker-verification=
     reference: https://docs.docker.com/security/for-admins/domain-management/
     description: >-
-      Docker domain-verification TXT (`docker-verification=`). Indicates
-      the domain is bound to a Docker (Docker Hub / Docker Business)
-      organization for SSO and image management. Does not prove active
-      seats; verification ships before users are provisioned.
+      Apex TXT record carrying the `docker-verification=` prefix.
+      Observes a published Docker domain-verification token only;
+      current public Docker domain-management docs describe console-issued
+      tokens without printing this prefix verbatim. Publication does not
+      establish completed verification, SSO enablement, or active seats.
 - name: HackerOne
   slug: hackerone
   category: Security

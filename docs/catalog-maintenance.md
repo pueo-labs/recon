@@ -410,13 +410,41 @@ review dispositions live in
 lookalike-rejection, case-folding, and degraded-source tests live in
 [the Wave 8 catalog tests](../tests/test_wave8_catalog_round.py).
 
+## December 22 Wave 9 reference rechecks
+
+A ninth first-party documentation pass on 2026-12-22 reviewed 12 catalog
+rules across 11 slugs and six catalog files (`discovered-signals.yaml`,
+`infrastructure.yaml`, `productivity.yaml`, `security.yaml`, `surface.yaml`,
+and `verifications.yaml`): four previously undated rules were verified against
+live first-party vendor documentation printing the exact target hostnames, SPF
+includes, or DMARC reporting endpoints verbatim and were dated `2026-12-22`
+under `semantic` review dispositions (`cisa-dmarc` `dhs.gov`,
+`oracle-email-delivery` `oracleemaildelivery.com`,
+`squarespace` `ext-cust.squarespace.com`, and `wix` `wixdns.net`).
+
+Eight unprinted-literal TXT rules had their unhedged `"Indicates..."` or
+`"Authorizes..."` wording rewritten as bounded DNS/TXT observation prose under
+`editorial` review dispositions while remaining undated (`docker`
+`^docker-verification=`, `dropbox` `^dropbox-domain-verification=`,
+`ping-identity` `pingoneemail=`, `wiz` `^wiz-domain-verification=`,
+`github` `^github-site-verification=` and `^_github-pages-challenge`, `vercel`
+`^vercel-domain-verification=`, and `render` `^render-domain-verification=`),
+including clarifying that current GitHub Pages documentation uses
+`_github-pages-challenge-<owner>.<domain>` as a TXT owner hostname rather than
+an apex TXT value prefix. Verified-date coverage rose to 425 of 1,162
+detections (36.6 percent) across 890 entries and 711 unique slugs. Exact
+review dispositions live in
+[catalog-rule-reviews.json](catalog-rule-reviews.json), and positive,
+lookalike-rejection, case-folding, and degraded-source tests live in
+[the Wave 9 catalog tests](../tests/test_wave9_catalog_round.py).
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) records each
 dated monthly review batch from 2026-10-23 through 2026-11-17 across CRM,
 marketing, analytics, email, DNS, CDN, cloud, CAA, and verification families,
 and [catalog-rule-reviews.json](catalog-rule-reviews.json) records every exact
-before/after rule disposition through 2026-12-15.
+before/after rule disposition through 2026-12-22.
 It is a bounded
 review record, not a claim that every rule was reviewed that month. Private monthly receipts
 bind due rules to their exact claim/catalog digest, prior/new reference, actual

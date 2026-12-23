@@ -338,12 +338,11 @@ fingerprints:
     pattern: ^wiz-domain-verification=
     reference: https://docs.wiz.io/
     description: >-
-      Wiz domain-verification TXT (Wiz is a cloud-security-
-      posture-management vendor, acquired by Google in 2025).
-      Indicates the domain is registered with a Wiz tenant.
-      Does not by itself indicate which cloud accounts the
-      tenant covers (AWS, Azure, GCP, OCI) or whether
-      scanning is currently active.
+      Apex TXT record carrying the `wiz-domain-verification=` prefix.
+      Observes a published Wiz verification marker only; inspected public
+      Wiz documentation portals do not print this prefix verbatim.
+      Publication does not establish completed verification, cloud-account
+      coverage, or active scanning.
 - name: OneTrust
   slug: onetrust
   category: Security & Compliance
@@ -695,10 +694,11 @@ fingerprints:
     # so it corroborates rather than carries the identity inference.
     weight: 0.6
     description: >-
-      PingOne email-trust verification TXT (`pingoneemail=`
-      prefix). Authorizes PingOne to send email on behalf of
-      the domain, typically for password-reset and
-      passwordless-authentication flows.
+      TXT record containing the `pingoneemail=` PingOne email-trust marker.
+      Observes a published TXT verification token only; inspected public
+      PingOne trusted-email-domain documentation does not print this prefix
+      verbatim. Publication does not establish completed email-domain
+      verification, active PingOne sending, or primary IdP usage.
     reference: https://docs.pingidentity.com/pingone/settings/p1_set_up_trusted_email_domain.html
 - name: CyberArk
   slug: cyberark

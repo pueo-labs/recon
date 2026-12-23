@@ -55,8 +55,9 @@ complete. Its [aggregate result](../validation/2026-08-14-catalog-drift-round.md
 reports complete measurement, no decline beyond the frozen review threshold,
 no catalog promotion, and the exact catalog-driven `subdomain_txt`
 measurement-surface change. After the December 15, 2026 reference checks,
-the December 16-17 due-queue refresh, and the December 22 recheck pass,
-421 of 1,162 detections carry a `verified` date (36.2 percent).
+the December 16-17 due-queue refresh, and the December 22 Wave 8 and Wave 9
+recheck passes,
+425 of 1,162 detections carry a `verified` date (36.6 percent).
 The date records a review of the public pattern. It says nothing about
 active use at any particular organization.
 That share is the dated floor, not a reason to stamp today's date on the
@@ -240,10 +241,11 @@ and the [documented CNAME round](../validation/2026-09-05-documented-cname-revie
 and 166 dated detections of 1,113 (14.9 percent) on 2026-09-08 after
 adding documented Tailscale, PostHog, and Resend rules
 ([review](../validation/2026-09-08-documented-fingerprint-review.md)).
-As of 2026-12-22, the catalog holds 421 dated detections of 1,162 (36.2 percent)
+As of 2026-12-22, the catalog holds 425 dated detections of 1,162 (36.6 percent)
 across 890 entries and 711 unique slugs after the October through December
 first-party documentation passes, the December 14-15 verified catalog rounds,
-the December 16-17 due-queue refresh, and the December 22 reference rechecks.
+the December 16-17 due-queue refresh, and the December 22 Wave 8 and Wave 9
+reference rechecks.
 An explicit `--effective-catalog` audit includes local additions and is not a
 canonical baseline. The diff-aware `scripts/check_fingerprint_freshness.py`
 gate permits the legacy undated backlog but requires every new detection to

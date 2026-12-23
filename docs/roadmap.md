@@ -254,26 +254,33 @@ Completed maintenance waves through December 15:
   the `v2.32.1` polish batch (#490 through #495), and the post-`v2.32.1`
   claim-truth, insight-curation, renderer-caveat, MCP input-schema, CLI
   discovery-hint, and Wave 7 catalog passes (#502 through #504), plus the
-  December 22 waves (#514, #519 through #523: Exchange hyphenated DKIM, `crt.sh`
-  completeness, lookup-scoped encrypted DNS pooling, EDNS0/AD/negative-SOA
-  metadata Stage 1 under #512, MCP single-flight and `deadline_seconds`, Wave 8
-  catalog refresh, source-ingestion sanitization, and MCP SDK 2.4.1; 421 of
-  1,162 detections dated / 36.2 percent).
+  December 22 waves (#514, #519 through #523, #526, #527: Exchange hyphenated
+  DKIM, `crt.sh` completeness, lookup-scoped encrypted DNS pooling,
+  EDNS0/AD/negative-SOA metadata Stage 1 and ADR-0020 additive schema `1.1`
+  provenance envelope Stage 2 under #512, MCP single-flight and
+  `deadline_seconds`, Wave 8 and Wave 9 catalog refreshes, source-ingestion
+  sanitization, and MCP SDK 2.4.1; 425 of 1,162 detections dated / 36.6 percent).
 
 Next waves:
 
 1. **Revisit deferred unprinted-literal patterns and remaining unreviewed files.**
    Five of the `2026-07-25` detections (`recruitee`, `infoblox`, `quovadis`,
    `gitbook`, `ibm-cloud`) plus `meta`, `docusign`, and `bigcommerce`
-   (`mybigcommerce.com`) were refreshed or dated `2026-12-22` in Wave 8.
+   (`mybigcommerce.com`) were refreshed or dated `2026-12-22` in Wave 8, and
+   four additional rules (`cisa-dmarc`, `oracle-email-delivery`,
+   `squarespace` `ext-cust.squarespace.com`, `wix`
+   `wixdns.net`) were verified and dated `2026-12-22` in Wave 9 alongside eight
+   hedged unprinted-literal TXT rewrites (`docker`, `dropbox`, `ping-identity`,
+   `wiz`, `github` x2, `vercel`, `render`).
    Revisit the four retained `2026-07-25` unprinted-literal rules (`elevenlabs`,
    `trendmicro` `^tmes=`, `cisco-intersight`, `bigcommerce` `bigcommerce.net`),
-   along with `clerk`, `openai`, and `stripe` (`^stripe-verification=`), when
-   first-party public documentation publishes those exact targets or tokens,
-   and continue through the remaining never-reviewed rules in
-   `productivity.yaml`, `security.yaml`, `surface.yaml`, `verifications.yaml`,
-   and `verticals.yaml`. The keyed random audit helper exists. Decide how to
-   allocate the review budget before scheduling it.
+   along with `clerk`, `openai`, `stripe` (`^stripe-verification=`), and the
+   Wave 9 undated TXT rules, when first-party public documentation publishes
+   those exact targets or tokens, and continue through the remaining
+   never-reviewed rules in `productivity.yaml`, `security.yaml`,
+   `surface.yaml`, `verifications.yaml`, and `verticals.yaml`. The keyed random
+   audit helper exists. Decide how to allocate the review budget before
+   scheduling it.
 2. **Complete a live human first-time reader handoff exercise.** Walk a
    first-time reader from README through the panel, `--explain`, and CLI/MCP
    `NamespaceReviewBundle` artifacts on the synthetic cases (match, empty,
