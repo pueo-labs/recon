@@ -26,6 +26,63 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.34.1] - 2026-12-23
+
+### Fixed
+
+- Widen `ReviewBundleResult.schema_version` (`src/recon_tool/server/review.py`)
+  to accept `"1.1"` alongside `"1.0"` so live `build_review_bundle` MCP tool
+  calls pass FastMCP output-schema validation, and widen sovereign
+  `tenant_region_sub_scope` and `msgraph_host` fields on `LookupResult`
+  (`src/recon_tool/server/ephemeral.py`, #535).
+- Record non-CT `detector:*` soft-deadline cuts and budget-skipped
+  `surface_classifier` passes as deadline cuts in `resolver.py` and
+  `sources/dns.py`, align bounded CT soft-deadline timeout outcomes with the
+  schema (`live_other_failure` in `sources/dns_base.py`), and cancel child tasks
+  cleanly on external cancellation (#535).
+- Mark cache-reconstructed history proxies as partial and route subchannel
+  markers onto their owning source roles in `history.py` so live-vs-cached run
+  comparisons avoid false removals, normalize mixed-offset collection
+  timestamps to UTC on SQLite import, and compare schema `1.1` capsule
+  observations by `fact_id` in `capsule.py` so `expires_at` differences do not
+  suppress rendered-result interpretation changes (#535).
+- Clear related-domain `dns_unavailable_reasons`, `dns_record_ttls`, and
+  `partial_failure` in `_inventory_only_related_result` (`resolver.py`);
+  retrieve background task exceptions cleanly when all single-flight waiters
+  cancel (`server/app.py`); retire replaced DoH HTTP/2 clients until pool
+  shutdown instead of closing in-flight sibling queries (`network_policy.py`);
+  withhold `changed_email_security_score` on minimal prior snapshots lacking
+  evidence or service lists (`delta.py`); mask `dmarc_np` when DMARC collection
+  is degraded (`collection_view.py`); and reset `--no-fusion`
+  `slug_confidences` to `()` (`cli/lookup.py`, #535).
+
+### Security
+
+- Validate Exchange DKIM `onmicrosoft.com` targets and `resolve_chain` queued
+  domains with `is_url_safe_domain_input` and `validate_domain` before URL
+  formatting (`sources/dns_email.py`, `chain.py`, `validator.py`), encode
+  `crt.sh` queries via `httpx` params (`sources/cert_providers.py`), guard
+  `_fetch_mta_sts_policy` and direct OIDC / UserRealm / Google Identity /
+  Google Workspace source callers against URL delimiters, whitespace, and
+  control bytes, and catch `RecursionError` JSON depth failures in OIDC and
+  UserRealm parsers (#536).
+- Disable HTTP redirects and transient retries on direct `cse.<domain>` probes
+  (`sources/google.py`) and wrap untrusted cells in `rich.text.Text` inside
+  `render_sources_detail` (`formatter/panel.py`) to block Rich markup and OSC 8
+  hyperlink injection (#536).
+- Extend `_csv_safe` (`formatter/serialize.py`, `docs/operational-contract.md`)
+  to strip leading Unicode whitespace and `Cf` format characters before formula
+  neutralization, strip control bytes from unknown `explain_signal` errors
+  (`server/introspection.py`), enforce `?mode=ro` SQLite connections for
+  history reads with `O_NOFOLLOW` DB pre-creation and `0o700`/`0o600` modes
+  (`history.py`, `history_models.py`), block symlink/reparse targets on
+  `recon discover --output` (`cli/batch.py`), and pin HTTPS / TLS 1.2+ flags in
+  `scripts/install.sh` (#536).
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.34.0] - 2026-12-23
 
 ### Added
