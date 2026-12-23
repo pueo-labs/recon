@@ -654,43 +654,19 @@ class SourceResult:
     tenant_region_sub_scope: str | None = None  # e.g. "GCC", "DOD", "USGov"
     msgraph_host: str | None = None  # e.g. "graph.microsoft.com", "graph.microsoft.us"
 
-    # --- External surface attribution ---
-    # Per-subdomain attribution from CNAME-chain classification of related
-    # domains. Populated by the DNS source after CT and common-subdomain
-    # discovery. Drives the default-panel subdomain summary and the --full
-    # External surface section without promoting related hosts to apex slugs.
+    # Per-subdomain CNAME-chain classification and bounded direct DNS summaries.
     surface_attributions: tuple[SurfaceAttribution, ...] = ()
-    # CNAME chains resolved during surface classification that did not match
-    # any cname_target rule. Always populated; surfaced in JSON only when
-    # ``--include-unclassified`` is passed. Feeds the fingerprint-discovery
-    # loop (validation/find_gaps.py and the triage skill).
     unclassified_cname_chains: tuple[UnclassifiedCnameChain, ...] = ()
-    # Count-only summaries and unmatched values for bounded direct DNS paths.
-    # These diagnostics are excluded from default JSON and the disk cache.
     dns_catalog_summaries: tuple[DnsCatalogSummary, ...] = ()
     unclassified_dns_observations: tuple[UnclassifiedDnsObservation, ...] = ()
-
-    # --- CNAME chain motif observations ---
-    # Each entry records a motif from data/motifs.yaml that fired on the
-    # CNAME chain of a related subdomain — e.g. Cloudflare → AWS origin,
-    # Akamai → Azure origin. Always populated; never claims ownership.
     chain_motifs: tuple[ChainMotifObservation, ...] = ()
-
-    # --- CT co-occurrence clusters ---
-    # Communities detected in the per-domain SAN co-occurrence graph.
-    # Always populated when CT entries were available (may have an
-    # empty ``clusters`` tuple when the graph was too small or trivial).
-    # See ``recon_tool/infra_graph.py`` for the builder.
     infrastructure_clusters: InfrastructureClusterReport | None = None
-    # True only when the source had no observation opportunity because of a
-    # transport, protocol, or internal failure. A stable negative response uses
-    # ``error`` with this flag false. The distinction prevents failed sources
-    # from being interpreted as observed absence during merge and delta.
+    # True only when the source had no observation opportunity (transport/protocol failure).
     source_unavailable: bool = False
-    # Unattempted opt-in probes are excluded from all_sources_failed.
     not_attempted: bool = False
-    # "nxdomain" when every clean resolver response for the queried name was NXDOMAIN.
     dns_name_status: str | None = None
+    dns_unavailable_reasons: tuple[str, ...] = ()
+    dns_record_ttls: tuple[tuple[str, int], ...] = ()
     partial_failure: str | None = None  # Failed subrequest when the source supplied evidence.
 
     @property

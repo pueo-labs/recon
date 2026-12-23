@@ -25,7 +25,10 @@
       "const": "review_bundle"
     },
     "schema_version": {
-      "const": "1.0"
+      "enum": [
+        "1.0",
+        "1.1"
+      ]
     },
     "generated_at": {
       "type": "string",
@@ -45,10 +48,7 @@
       "$ref": "#/$defs/Collection"
     },
     "source_opportunities": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/SourceOpportunity"
-      }
+      "type": "array"
     },
     "workflow": {
       "$ref": "#/$defs/Workflow"
@@ -93,6 +93,40 @@
       "pattern": "^sha256:[0-9a-f]{64}$"
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.0"
+          }
+        },
+        "required": [
+          "schema_version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_opportunities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SourceOpportunity"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "source_opportunities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SourceOpportunityV11"
+            }
+          }
+        }
+      }
+    }
+  ],
   "oneOf": [
     {
       "properties": {
@@ -387,6 +421,76 @@
             "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
           },
           "uniqueItems": true
+        },
+        "observation_window": {
+          "$ref": "#/$defs/ObservationWindow"
+        }
+      }
+    },
+    "SourceOpportunityV11": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_role",
+        "state",
+        "instance_count",
+        "degraded_markers",
+        "observation_window"
+      ],
+      "properties": {
+        "source_role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+          "enum": [
+            "observed_value",
+            "observed_empty",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "instance_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "degraded_markers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "uniqueItems": true
+        },
+        "unavailable_reasons": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+            "enum": [
+              "no_reachable_authority",
+              "network_error",
+              "dnssec_bogus",
+              "dnssec_indeterminate",
+              "signature_expired",
+              "stale_answer",
+              "servfail",
+              "refused",
+              "timeout"
+            ]
+          }
         },
         "observation_window": {
           "$ref": "#/$defs/ObservationWindow"

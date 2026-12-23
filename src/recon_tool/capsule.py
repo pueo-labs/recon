@@ -18,8 +18,8 @@ import math
 import os
 import re
 import tempfile
-from collections.abc import Iterable, Mapping
-from datetime import UTC, datetime
+from collections.abc import Callable, Iterable, Mapping
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -29,9 +29,11 @@ from recon_tool.formatter import format_tenant_dict
 from recon_tool.json_limits import decode_artifact_json, is_positive_timeout, load_bounded_json_file
 from recon_tool.models import SourceResult, TenantInfo
 from recon_tool.signals import signal_rule_names_from_observation
+from recon_tool.sources.dns_base import DNS_UNAVAILABLE_REASONS
 from recon_tool.validator import strip_control_chars, validate_domain
 
-CAPSULE_SCHEMA_VERSION = "1.0"
+CAPSULE_SCHEMA_VERSION = "1.1"
+SUPPORTED_CAPSULE_SCHEMA_VERSIONS = frozenset({"1.0", "1.1"})
 NORMALIZER_VERSION = "2"
 MAX_CAPSULE_BYTES = 10 * 1024 * 1024
 
@@ -72,6 +74,7 @@ __all__ = [
     "CAPSULE_SCHEMA_VERSION",
     "MAX_CAPSULE_BYTES",
     "NORMALIZER_VERSION",
+    "SUPPORTED_CAPSULE_SCHEMA_VERSIONS",
     "CollectionContext",
     "build_capsule",
     "canonical_json_bytes",
@@ -85,6 +88,7 @@ __all__ = [
     "utc_text",
     "validate_capsule",
     "validate_collection_vantage",
+    "validate_source_opportunity_rows",
     "write_capsule",
 ]
 
@@ -264,6 +268,60 @@ def _source_state(results: list[SourceResult], facts: tuple[dict[str, Any], ...]
     return "observed_value" if facts else "observed_empty"
 
 
+def _dns_ttls_by_channel(role_results: list[SourceResult]) -> dict[str, int]:
+    ttls: dict[str, int] = {}
+    for result in role_results:
+        for channel, ttl in result.dns_record_ttls:
+            if ttl < 0 or not channel:
+                continue
+            key = channel.upper()
+            prev = ttls.get(key)
+            ttls[key] = ttl if prev is None else min(prev, ttl)
+    return ttls
+
+
+def _fact_expires_at(
+    fact: Mapping[str, Any],
+    ended_dt: datetime,
+    channel_ttls: Mapping[str, int],
+) -> str | None:
+    if fact.get("source_role") != "dns_records" or not channel_ttls:
+        return None
+    kind = str(fact.get("kind") or "")
+    key = str(fact.get("key") or "")
+    ttl: int | None = None
+    if kind == "retained_dns_record":
+        upper = key.upper()
+        ttl = channel_ttls.get(upper)
+        if ttl is None and upper == "SPF":
+            ttl = channel_ttls.get("TXT")
+    elif kind == "normalized_scalar":
+        channel = {
+            "dmarc_policy": "DMARC",
+            "dmarc_testing": "DMARC",
+            "dmarc_pct": "DMARC",
+            "dmarc_np": "DMARC",
+            "spf_include_count": "TXT",
+            "mta_sts_mode": "MTA_STS",
+        }.get(key)
+        if channel is not None:
+            ttl = channel_ttls.get(channel)
+    if ttl is None:
+        return None
+    return _utc_text(ended_dt + timedelta(seconds=ttl))
+
+
+def _role_unavailable_reasons(role_results: list[SourceResult]) -> list[str]:
+    return sorted(
+        {
+            reason
+            for result in role_results
+            for reason in result.dns_unavailable_reasons
+            if reason in DNS_UNAVAILABLE_REASONS
+        }
+    )
+
+
 def project_source_observations(
     results: Iterable[SourceResult],
     *,
@@ -277,28 +335,36 @@ def project_source_observations(
             continue
         by_role.setdefault(result.source_name, []).append(result)
 
+    ended_dt = _parse_time(ended_at, "ended_at")
     all_facts: dict[str, dict[str, Any]] = {}
     opportunities: list[dict[str, Any]] = []
     for role in sorted(by_role):
         role_results = by_role[role]
         role_facts_by_id: dict[str, dict[str, Any]] = {}
+        channel_ttls = _dns_ttls_by_channel(role_results) if role == "dns_records" else {}
         for result in role_results:
             for fact in _result_facts(result):
-                role_facts_by_id[fact["fact_id"]] = fact
+                enriched = dict(fact)
+                expires_at = _fact_expires_at(enriched, ended_dt, channel_ttls)
+                if expires_at is not None:
+                    enriched["expires_at"] = expires_at
+                role_facts_by_id[str(enriched["fact_id"])] = enriched
         role_facts = tuple(role_facts_by_id[key] for key in sorted(role_facts_by_id))
         all_facts.update(role_facts_by_id)
-        opportunities.append(
-            {
-                "source_role": role,
-                "state": _source_state(role_results, role_facts),
-                "instance_count": len(role_results),
-                "degraded_markers": sorted({marker for result in role_results for marker in result.degraded_sources}),
-                "observation_window": {
-                    "started_at": started_at,
-                    "ended_at": ended_at,
-                },
-            }
-        )
+        opportunity: dict[str, Any] = {
+            "source_role": role,
+            "state": _source_state(role_results, role_facts),
+            "instance_count": len(role_results),
+            "degraded_markers": sorted({marker for result in role_results for marker in result.degraded_sources}),
+            "observation_window": {
+                "started_at": started_at,
+                "ended_at": ended_at,
+            },
+        }
+        reasons = _role_unavailable_reasons(role_results)
+        if reasons:
+            opportunity["unavailable_reasons"] = reasons
+        opportunities.append(opportunity)
     return opportunities, [all_facts[key] for key in sorted(all_facts)]
 
 
@@ -479,20 +545,43 @@ def _validate_context(capsule: Mapping[str, Any]) -> None:
     _validate_digest(context.get("model_digest"), "interpretation_context.model_digest")
 
 
-def _validate_opportunities(capsule: Mapping[str, Any]) -> None:
-    rows = _require_list(capsule.get("source_opportunities"), "source_opportunities")
-    collection = _require_mapping(capsule.get("collection"), "collection")
-    collection_started = _parse_time(collection.get("started_at"), "collection.started_at")
-    collection_ended = _parse_time(collection.get("ended_at"), "collection.ended_at")
+def _validate_unavailable_reasons(row: Mapping[str, Any], index: int) -> None:
+    reasons = _require_list(row.get("unavailable_reasons"), f"source_opportunities[{index}].unavailable_reasons")
+    if not reasons:
+        raise ValueError(f"source_opportunities[{index}].unavailable_reasons must be non-empty when present")
+    if not all(isinstance(reason, str) and reason in DNS_UNAVAILABLE_REASONS for reason in reasons):
+        raise ValueError(f"source_opportunities[{index}].unavailable_reasons contains an unsupported value")
+    if reasons != sorted(set(reasons)):
+        raise ValueError(f"source_opportunities[{index}].unavailable_reasons must be uniquely sorted")
+
+
+def validate_source_opportunity_rows(
+    rows: list[Any],
+    *,
+    collection_started: datetime,
+    collection_ended: datetime,
+    allow_unavailable_reasons: bool,
+    role_validator: Callable[[object, str], str] | None = None,
+) -> list[dict[str, Any]]:
+    """Validate source_opportunities rows for schema 1.0 and 1.1 artifacts."""
+    base_keys = {"source_role", "state", "instance_count", "degraded_markers", "observation_window"}
     roles: list[str] = []
+    validated: list[dict[str, Any]] = []
     for index, value in enumerate(rows):
         row = _require_mapping(value, f"source_opportunities[{index}]")
-        _require_keys(
-            row,
-            f"source_opportunities[{index}]",
-            {"source_role", "state", "instance_count", "degraded_markers", "observation_window"},
+        present = set(row)
+        expected = (
+            base_keys | {"unavailable_reasons"}
+            if allow_unavailable_reasons and "unavailable_reasons" in present
+            else base_keys
         )
-        role = _require_string(row.get("source_role"), f"source_opportunities[{index}].source_role", maximum=128)
+        _require_keys(row, f"source_opportunities[{index}]", expected)
+        role_field = f"source_opportunities[{index}].source_role"
+        role = (
+            role_validator(row.get("source_role"), role_field)
+            if role_validator is not None
+            else _require_string(row.get("source_role"), role_field, maximum=128)
+        )
         roles.append(role)
         if row.get("state") not in {"observed_value", "observed_empty", "partial", "unavailable"}:
             raise ValueError(f"source_opportunities[{index}].state is invalid")
@@ -505,36 +594,52 @@ def _validate_opportunities(capsule: Mapping[str, Any]) -> None:
         if markers != sorted(set(markers)):
             raise ValueError(f"source_opportunities[{index}].degraded_markers must be uniquely sorted")
         window = _require_mapping(row.get("observation_window"), f"source_opportunities[{index}].observation_window")
-        _require_keys(
-            window,
-            f"source_opportunities[{index}].observation_window",
-            {"started_at", "ended_at"},
-        )
-        started = _parse_time(
-            window.get("started_at"),
-            f"source_opportunities[{index}].observation_window.started_at",
-        )
-        ended = _parse_time(
-            window.get("ended_at"),
-            f"source_opportunities[{index}].observation_window.ended_at",
-        )
+        _require_keys(window, f"source_opportunities[{index}].observation_window", {"started_at", "ended_at"})
+        started = _parse_time(window.get("started_at"), f"source_opportunities[{index}].observation_window.started_at")
+        ended = _parse_time(window.get("ended_at"), f"source_opportunities[{index}].observation_window.ended_at")
         if ended < started:
             raise ValueError(f"source_opportunities[{index}] observation window is reversed")
         if (started, ended) != (collection_started, collection_ended):
             raise ValueError(f"source_opportunities[{index}] observation window must match collection window")
+        if "unavailable_reasons" in row:
+            _validate_unavailable_reasons(row, index)
+        validated.append(dict(row))
     if roles != sorted(set(roles)):
         raise ValueError("source_opportunities must be uniquely sorted by source_role")
+    return validated
+
+
+def _validate_opportunities(capsule: Mapping[str, Any]) -> None:
+    rows = _require_list(capsule.get("source_opportunities"), "source_opportunities")
+    collection = _require_mapping(capsule.get("collection"), "collection")
+    collection_started = _parse_time(collection.get("started_at"), "collection.started_at")
+    collection_ended = _parse_time(collection.get("ended_at"), "collection.ended_at")
+    validate_source_opportunity_rows(
+        rows,
+        collection_started=collection_started,
+        collection_ended=collection_ended,
+        allow_unavailable_reasons=(capsule.get("capsule_schema_version") == "1.1"),
+    )
 
 
 def _validate_observations(capsule: Mapping[str, Any]) -> None:
     facts = _require_list(capsule.get("observations"), "observations")
+    collection = _require_mapping(capsule.get("collection"), "collection")
+    collection_ended = _parse_time(collection.get("ended_at"), "collection.ended_at")
+    allow_expires_at = capsule.get("capsule_schema_version") == "1.1"
+    base_keys = {"fact_id", "source_role", "kind", "key", "value"}
     opportunities = _opportunities_by_role(capsule)
     observed_roles: set[str] = set()
     identifiers: list[str] = []
     for index, value in enumerate(facts):
         fact = _require_mapping(value, f"observations[{index}]")
-        if set(fact) != {"fact_id", "source_role", "kind", "key", "value"}:
+        expected_keys = base_keys | {"expires_at"} if allow_expires_at and "expires_at" in fact else base_keys
+        if set(fact) != expected_keys:
             raise ValueError(f"observations[{index}] has unknown or missing fields")
+        if "expires_at" in fact:
+            expires_at = _parse_time(fact.get("expires_at"), f"observations[{index}].expires_at")
+            if expires_at < collection_ended:
+                raise ValueError(f"observations[{index}].expires_at must not precede collection.ended_at")
         identifier = _validate_digest(fact.get("fact_id"), f"observations[{index}].fact_id")
         identifiers.append(identifier)
         body = {
@@ -591,7 +696,7 @@ def validate_capsule(capsule: Mapping[str, Any]) -> None:
         raise ValueError("capsule nesting exceeds the supported limit") from exc
     if set(capsule) != _TOP_LEVEL_FIELDS:
         raise ValueError("capsule has unknown or missing top-level fields")
-    if capsule.get("capsule_schema_version") != CAPSULE_SCHEMA_VERSION:
+    if capsule.get("capsule_schema_version") not in SUPPORTED_CAPSULE_SCHEMA_VERSIONS:
         raise ValueError(f"unsupported capsule schema version: {capsule.get('capsule_schema_version')!r}")
     if capsule.get("record_type") != "observation_capsule":
         raise ValueError("capsule record_type must be 'observation_capsule'")
@@ -722,7 +827,19 @@ def _delta_fact(fact: Mapping[str, Any], capsule: Mapping[str, Any]) -> dict[str
 
 def _opportunity_summary(row: Mapping[str, Any] | None) -> dict[str, Any]:
     """Compare collection scope separately from each endpoint's observation window."""
-    return {key: None if row is None else row[key] for key in ("state", "degraded_markers", "instance_count")}
+    if row is None:
+        return {
+            "state": None,
+            "degraded_markers": None,
+            "instance_count": None,
+            "unavailable_reasons": None,
+        }
+    return {
+        "state": row["state"],
+        "degraded_markers": row["degraded_markers"],
+        "instance_count": row["instance_count"],
+        "unavailable_reasons": list(row.get("unavailable_reasons") or ()),
+    }
 
 
 def _collection_changes(before: Mapping[str, Any], after: Mapping[str, Any]) -> list[dict[str, Any]]:
