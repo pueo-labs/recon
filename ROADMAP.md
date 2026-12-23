@@ -72,7 +72,7 @@ metadata Stage 1 under #512, MCP single-flight request sharing and bounded soft
 deadlines, Wave 8 catalog rechecks, source-ingestion sanitization, and MCP SDK
 2.4.1 / registry publisher `v1.8.41`).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
-[v2.32.1 release](https://github.com/pueo-labs/recon/releases/tag/v2.32.1)
+[v2.33.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.33.0)
 passed hosted CI and artifact verification.
 The public Scorecard service could not evaluate SAST on recent revisions
 (upstream `ossf/scorecard#5382`). Follow

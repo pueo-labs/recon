@@ -70,7 +70,7 @@ subject coordinate and derive panel-only workload summaries only from
 collection-observable evidence. Service labels, posture observations,
 hardening guidance, and every weighted exposure-index component now retain
 exact generation-time basis. Comparisons carry both namespace ledgers, and
-simulations distinguish hypothetical from live component values. All 29
+simulations distinguish hypothetical from live component values. All 30
 default-claim families, including the aggregate cohort-summary contract, are
 complete. The static agent and MCP reviews now pin
 process scope, collection boundaries, output forms, and abstention semantics.
@@ -99,7 +99,9 @@ process scope, collection boundaries, output forms, and abstention semantics.
    schema 2.1 remains the default and tenant JSON remains unchanged.
 6. Draft a provenance-envelope ADR before changing `EvidenceRecord` or public
    schemas. The ADR must define source family, record owner, observation time,
-   scope, and freshness semantics, plus migration and cache behavior.
+   scope, and freshness semantics, plus migration and cache behavior. Completed
+   in [ADR-0020](adr/0020-provenance-envelope.md) for Stage 2 capsule/review-bundle
+   `1.1` retention while keeping public v2 JSON and `EvidenceRecord` unchanged.
 
 ### Graph and test guidance
 
