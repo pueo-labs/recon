@@ -2,6 +2,7 @@
 LICENSE text eol=lf
 README.md text eol=lf
 docs/assets/terminal-demo.svg text eol=lf
+docs/assets/pipeline-overview.svg text eol=lf
 *.sh text eol=lf
 *.ps1 text eol=crlf
 *.generated.json text eol=lf

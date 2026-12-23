@@ -1,0 +1,142 @@
+<svg class="recon-pipeline"
+    role="img"
+    aria-labelledby="recon-pipeline-accessible-title recon-pipeline-accessible-description"
+    viewBox="0 0 1019 360"
+    xmlns="http://www.w3.org/2000/svg">
+  <title id="recon-pipeline-accessible-title">recon observation and assurance pipeline</title>
+  <desc id="recon-pipeline-accessible-description">
+    Four-stage deterministic pipeline: passive public sources feed an 890-entry detection catalog,
+    exact nine-node Bayesian inference and fail-closed claim audits, and grounded terminal, JSON,
+    review-bundle, and caller-safe MCP outputs.
+  </desc>
+  <defs>
+    <marker id="recon-arrow" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto">
+      <path d="M 0 0.5 L 8 3.5 L 0 6.5 L 1.8 3.5 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <style>
+    .title {
+      fill: #f8fafc;
+      font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: 0.2px;
+    }
+    .subtitle {
+      fill: #94a3b8;
+      font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .card-num {
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .card-title {
+      fill: #f8fafc;
+      font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .item {
+      fill: #cbd5e1;
+      font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      font-size: 11.5px;
+      font-weight: 450;
+    }
+    .footer-text {
+      fill: #cbd5e1;
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+  </style>
+
+  <!-- Canvas and header -->
+  <rect fill="#0b1220" stroke="#334155" stroke-width="1" x="0.5" y="0.5" width="1018" height="359" rx="14"/>
+  <path fill="#111827" d="M 15 1 H 1003 A 14 14 0 0 1 1017 15 V 41 H 1 V 15 A 14 14 0 0 1 15 1 Z"/>
+  <line x1="1" y1="41" x2="1017" y2="41" stroke="#253247" stroke-width="1"/>
+  <g fill="none" stroke="#67e8f9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+    <circle cx="24" cy="21" r="6"/>
+    <circle cx="24" cy="21" r="2"/>
+    <line x1="30" y1="21" x2="34" y2="21"/>
+  </g>
+  <text class="title" x="46" y="26">recon</text>
+  <text class="subtitle" x="98" y="26">architecture and evidence flow</text>
+  <text class="subtitle" text-anchor="end" x="995" y="26">deterministic + zero LLM in core</text>
+
+  <!-- Stage 01 -->
+  <rect x="24" y="62" width="222" height="218" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.25"/>
+  <rect x="25" y="63" width="220" height="4" rx="2" fill="#38bdf8"/>
+  <rect x="40" y="80" width="32" height="20" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1"/>
+  <text class="card-num" fill="#38bdf8" x="56" y="94" text-anchor="middle">01</text>
+  <text class="card-title" x="40" y="122">Passive Sources</text>
+  <line x1="40" y1="134" x2="230" y2="134" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="44" cy="158" r="2.2" fill="#38bdf8"/>
+  <text class="item" x="54" y="162">DNS: MX, SPF, DKIM, DMARC</text>
+  <circle cx="44" cy="186" r="2.2" fill="#38bdf8"/>
+  <text class="item" x="54" y="190">TXT, CNAME, NS, CAA records</text>
+  <circle cx="44" cy="214" r="2.2" fill="#38bdf8"/>
+  <text class="item" x="54" y="218">CT logs + OIDC / UserRealm</text>
+  <circle cx="44" cy="242" r="2.2" fill="#38bdf8"/>
+  <text class="item" x="54" y="246">MTA-STS (only default HTTP)</text>
+
+  <line x1="250" y1="171" x2="269" y2="171" stroke="#64748b" stroke-width="2" marker-end="url(#recon-arrow)"/>
+
+  <!-- Stage 02 -->
+  <rect x="274" y="62" width="222" height="218" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.25"/>
+  <rect x="275" y="63" width="220" height="4" rx="2" fill="#60a5fa"/>
+  <rect x="290" y="80" width="32" height="20" rx="5" fill="#172554" stroke="#60a5fa" stroke-width="1"/>
+  <text class="card-num" fill="#60a5fa" x="306" y="94" text-anchor="middle">02</text>
+  <text class="card-title" x="290" y="122">Deterministic Catalog</text>
+  <line x1="290" y1="134" x2="480" y2="134" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="294" cy="158" r="2.2" fill="#60a5fa"/>
+  <text class="item" x="304" y="162">890 vendors, 1,162 rules</text>
+  <circle cx="294" cy="186" r="2.2" fill="#60a5fa"/>
+  <text class="item" x="304" y="190">Label and prefix matching</text>
+  <circle cx="294" cy="214" r="2.2" fill="#60a5fa"/>
+  <text class="item" x="304" y="218">Custom local YAML rules</text>
+  <circle cx="294" cy="242" r="2.2" fill="#60a5fa"/>
+  <text class="item" x="304" y="246">Not-observed vs failed</text>
+
+  <line x1="500" y1="171" x2="519" y2="171" stroke="#64748b" stroke-width="2" marker-end="url(#recon-arrow)"/>
+
+  <!-- Stage 03 -->
+  <rect x="524" y="62" width="222" height="218" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.25"/>
+  <rect x="525" y="63" width="220" height="4" rx="2" fill="#c4b5fd"/>
+  <rect x="540" y="80" width="32" height="20" rx="5" fill="#2e1065" stroke="#c4b5fd" stroke-width="1"/>
+  <text class="card-num" fill="#c4b5fd" x="556" y="94" text-anchor="middle">03</text>
+  <text class="card-title" x="540" y="122">Inference &amp; Audit</text>
+  <line x1="540" y1="134" x2="730" y2="134" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="544" cy="158" r="2.2" fill="#c4b5fd"/>
+  <text class="item" x="554" y="162">9-node exact Bayesian net</text>
+  <circle cx="544" cy="186" r="2.2" fill="#c4b5fd"/>
+  <text class="item" x="554" y="190">Model-relative Beta bands</text>
+  <circle cx="544" cy="214" r="2.2" fill="#c4b5fd"/>
+  <text class="item" x="554" y="218">30-family fail-closed audit</text>
+  <circle cx="544" cy="242" r="2.2" fill="#c4b5fd"/>
+  <text class="item" x="554" y="246">Schema 1.1 capsules &amp; history</text>
+
+  <line x1="750" y1="171" x2="769" y2="171" stroke="#64748b" stroke-width="2" marker-end="url(#recon-arrow)"/>
+
+  <!-- Stage 04 -->
+  <rect x="774" y="62" width="222" height="218" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.25"/>
+  <rect x="775" y="63" width="220" height="4" rx="2" fill="#4ade80"/>
+  <rect x="790" y="80" width="32" height="20" rx="5" fill="#052e16" stroke="#4ade80" stroke-width="1"/>
+  <text class="card-num" fill="#4ade80" x="806" y="94" text-anchor="middle">04</text>
+  <text class="card-title" x="790" y="122">Grounded Outputs</text>
+  <line x1="790" y1="134" x2="980" y2="134" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="794" cy="158" r="2.2" fill="#4ade80"/>
+  <text class="item" x="804" y="162">Panel, --plain, --explain</text>
+  <circle cx="794" cy="186" r="2.2" fill="#4ade80"/>
+  <text class="item" x="804" y="190">JSON v2, CSV, NDJSON</text>
+  <circle cx="794" cy="214" r="2.2" fill="#4ade80"/>
+  <text class="item" x="804" y="218">recon review bundle</text>
+  <circle cx="794" cy="242" r="2.2" fill="#4ade80"/>
+  <text class="item" x="804" y="246">MCP: 26 tools across 8 clients</text>
+
+  <!-- Footer bar -->
+  <rect x="24" y="296" width="972" height="44" rx="9" fill="#111827" stroke="#253247" stroke-width="1"/>
+  <text class="footer-text" x="510" y="322" text-anchor="middle">Zero API keys or port scans   |   Caller-safe DoH DNS isolation in MCP   |   Reproducible builds &amp; SBOM</text>
+</svg>
