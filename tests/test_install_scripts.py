@@ -208,6 +208,33 @@ def _legacy_powershell_script(tmp_path: Path) -> Path:
     return script
 
 
+_REAL_MANAGERS = frozenset({"uv", "uvx", "pipx", "recon"})
+
+
+def _isolated_system_path(tmp_path: Path, directory: str) -> str:
+    """Return ``directory``, or a mirror without package managers when it holds one.
+
+    Distributions package uv and pipx in /usr/bin. Left on PATH, the installer
+    under test finds the real one and changes the developer's own account.
+    """
+    source = Path(directory)
+    if not any((source / name).exists() for name in _REAL_MANAGERS):
+        return directory
+    mirror = tmp_path / "system" / source.name
+    if not mirror.exists():
+        mirror.mkdir(parents=True)
+        for entry in source.iterdir():
+            if entry.name not in _REAL_MANAGERS:
+                (mirror / entry.name).symlink_to(entry)
+    return str(mirror)
+
+
+def _throwaway_home(tmp_path: Path) -> Path:
+    home = tmp_path / "home"
+    home.mkdir()
+    return home
+
+
 def _run_unix_installer(
     tmp_path: Path,
     *,
@@ -267,12 +294,13 @@ def _run_unix_installer(
     system_paths = (
         [str(Path(bash).parent)] if (extra_env or {}).get("FAKE_SINGLE_SYSTEM_PATH") == "1" else ["/usr/bin", "/bin"]
     )
-    path_entries.extend((str(fake_bin), *system_paths))
+    path_entries.extend((str(fake_bin), *(_isolated_system_path(tmp_path, path) for path in system_paths)))
     log = tmp_path / "manager.log"
     env = os.environ.copy()
     env.update(
         {
             "PATH": os.pathsep.join(path_entries),
+            "HOME": str(_throwaway_home(tmp_path)),
             "INSTALLER_LOG": str(log),
             "FAKE_CREATE_RECON": "1",
             "FAKE_RECON_PATH": str(tool_bin / "recon"),
@@ -798,6 +826,18 @@ def test_installer_adds_missing_tool_directory_to_path(tmp_path: Path, manager: 
     assert ("uv tool update-shell" if manager == "uv" else "pipx ensurepath") in log
     assert f"reports recon {_VERSION}" in result.stdout
     assert "tool bin" in result.stdout
+
+
+def test_system_path_hides_packaged_managers(tmp_path: Path) -> None:
+    if os.name == "nt":
+        pytest.skip("behavioral installer execution runs on Unix CI")
+    packaged = tmp_path / "packaged"
+    packaged.mkdir()
+    assert _isolated_system_path(tmp_path, str(packaged)) == str(packaged)
+    for name in ("uv", "pipx", "env"):
+        (packaged / name).write_text("#!/bin/sh\n", encoding="utf-8")
+    mirror = Path(_isolated_system_path(tmp_path, str(packaged)))
+    assert {entry.name for entry in mirror.iterdir()} == {"env"}
 
 
 def test_installer_bootstraps_uv_on_a_fresh_machine(tmp_path: Path) -> None:
