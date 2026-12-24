@@ -1311,6 +1311,43 @@ values unchanged).
 
 ---
 
+## Closed in PR #536: December 2026 defense-in-depth audit
+
+A follow-up code security audit reviewed URL construction, Rich table rendering,
+CSV formula escaping, local SQLite history file handling, and installer TLS
+transport across the current tree. All concrete findings were closed cleanly
+with regression tests in `tests/test_security_audit_v2341.py`:
+
+- **URL delimiter and DNS boundary checks:** Exchange DKIM `onmicrosoft.com`
+  CNAME promotions (`sources/dns_email.py`), BFS `resolve_chain` candidates
+  (`chain.py`), MTA-STS policy fetches, and direct OIDC / UserRealm / Google
+  Identity / Google Workspace source entry points now enforce
+  `is_url_safe_domain_input` and `validate_domain(..., apex=False)` (or fail
+  closed) before building URLs, `crt.sh` queries pass parameters via `httpx`
+  `params` instead of raw string interpolation (`sources/cert_providers.py`),
+  and OIDC/UserRealm parsers handle nested-JSON `RecursionError` cleanly.
+- **Rich markup / OSC 8 and unknown-signal echoes:** `render_sources_detail`
+  (`formatter/panel.py`) wraps untrusted strings in `rich.text.Text`, and
+  `explain_signal` (`server/introspection.py`) strips control characters from
+  unknown-signal error messages.
+- **Direct CSE probe bounds:** `_probe_cse` (`sources/google.py`) disables
+  HTTP redirects (`follow_redirects=False`) and transient retries
+  (`retry_transient=False`).
+- **Unicode CSV formula bypass:** `_csv_safe` (`formatter/serialize.py`)
+  strips leading Unicode whitespace and `Cf` format characters before checking
+  formula prefixes (`docs/operational-contract.md`).
+- **Local history SQLite and batch file redirection:** History queries open
+  SQLite strictly with `?mode=ro` URI mode (`history.py`), while delete/prune
+  explicitly open an existing-DB write connection; store/DB paths reject
+  symlinks and Windows reparse points via `is_redirect_path` (`O_NOFOLLOW`
+  pre-creation with `0o700` directory and `0o600` DB modes); and
+  `recon discover --output` refuses symlink/reparse targets (`cli/batch.py`).
+- **Installer TLS floor:** `scripts/install.sh` pins `--proto '=https' --tlsv1.2`
+  on `curl` and `--https-only --secure-protocol=TLSv1_2` on `wget` for uv
+  bootstrap downloads.
+
+---
+
 ## Process notes
 
 * **Revision and attack-path triage.** Compare the scanned revision and concrete
