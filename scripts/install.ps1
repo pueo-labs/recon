@@ -16,7 +16,7 @@ $Package = "recon-tool"
 $Version = "2.34.1"
 $Spec = "$Package==$Version"
 $Cli = "recon"
-$UvVersion = "0.13.9"
+$UvVersion = "0.14.0"
 
 function Test-Have($name) {
     return [bool](Get-Command $name -ErrorAction SilentlyContinue)

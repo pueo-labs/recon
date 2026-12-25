@@ -75,14 +75,18 @@ registry publisher `v1.8.41`), plus the pre-`v2.34.1` bug-hunt and security-audi
 hardening passes (#535, #536: ReviewBundle MCP schema `1.1` alignment, soft-deadline
 and cache-reconstructed history fidelity, DoH pool retirement, URL/chain delimiter
 validation, Rich/OSC 8 and Unicode CSV neutralization, read-only history SQLite
-enforcement, and installer TLS pinning).
+enforcement, and installer TLS pinning), plus installer test isolation
+(#542), Python 3.15.3 / uv 0.14.0 toolchain currency and Dependabot `uv`
+Python 3.11 split-resolution fixes (#534), and ClusterFuzzLite / MCP Registry
+publisher currency (`v1.8.42`).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
-[v2.34.0 release](https://github.com/pueo-labs/recon/releases/tag/v2.34.0)
+[v2.34.1 release](https://github.com/pueo-labs/recon/releases/tag/v2.34.1)
 passed hosted CI and artifact verification.
 The public Scorecard service could not evaluate SAST on recent revisions
-(upstream `ossf/scorecard#5382`). Follow
-[#464](https://github.com/pueo-labs/recon/issues/464) without lowering the
-required score.
+(upstream `ossf/scorecard#5382`, tracked in
+[#464](https://github.com/pueo-labs/recon/issues/464), closed as an external
+third-party limitation) without lowering the required score; code-owned
+CodeQL stays blocking on every PR and push to `main`.
 
 1. Continue the catalog freshness queue using the
    [maintenance procedure](docs/catalog-maintenance.md#monthly-due-work-and-review-receipts):
@@ -124,7 +128,7 @@ handoff the single-namespace contract cannot solve.
 
 See [the changelog](CHANGELOG.md) for later milestones and the
 [Linux interface qualification](docs/interface-qualification-2026-10-20.md)
-for the desktop acceptance checks. Python 3.15.2 is the pinned local and
+for the desktop acceptance checks. Python 3.15.3 is the pinned local and
 container interpreter. CI tests 3.11 through 3.15 and includes a free-threaded
 probe. Jobs that sync the project use `uv sync --locked` with `UV_LOCKED`.
 

@@ -29,7 +29,7 @@ tracked separately from product work.
 > for idle redraws, QML singleton resolution and accent-colored input selection.
 > Typecheck and release jobs run Node 26 with `check-latest`, tracking each new
 > 26.x release, including security releases and the LTS line from 2026-10-28.
-> Python 3.15.2 is the pinned local and container interpreter. Earlier
+> Python 3.15.3 is the pinned local and container interpreter. Earlier
 > supported releases remain compatibility targets.
 > The [October review](maintenance-review-2026-10-08.md) records the dependency
 > refresh, synchronized build graph, current bug fixes and local security

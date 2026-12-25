@@ -50,7 +50,9 @@ dependencies = [
     # stays blocking in the compatibility matrix, so both generations remain
     # exercised. See docs/mcp-2026-07-28-readiness.md.
     "mcp>=2.0.0,<3",
-    "networkx>=3.0",
+    # networkx 3.7 drops Python 3.11 and excludes 3.14.1; cap below 3.7 so
+    # multi-version locking and Dependabot stay resolvable across 3.11-3.15.
+    "networkx>=3.0,<3.7",
     # Runtime validation applies the exact packaged Draft 2020-12 ReviewBundle
     # contract after semantic integrity checks. Keep this direct even while MCP
     # also pulls it transitively so the public loader never relies on SDK shape.
@@ -186,12 +188,12 @@ mutation = [
 ]
 
 [tool.uv]
-# CI, release, installers and the container select uv 0.13.9. The security
+# CI, release, installers and the container select uv 0.14.0. The security
 # floor excludes uv's affected bundled CA store (GHSA-hq85-5cpj-mr62).
 # Lock-update tooling, including Dependabot, must also satisfy this floor;
 # an older bundled uv must fail closed rather than retain the old exception.
-# Allow reviewed 0.13 patches; review the next minor before admitting it.
-required-version = ">=0.13.4,<0.14"
+# Admit reviewed 0.13.4+ updaters and 0.14 patches; review 0.15 before bumping.
+required-version = ">=0.13.4,<0.15"
 
 [tool.pytest.ini_options]
 asyncio_mode = "strict"

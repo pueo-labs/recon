@@ -38,7 +38,7 @@ See the [maintainer acceptance rule](maintainer-loop-runbook.md#acceptance-rule)
 
 ## Start offline, without private context
 
-Use a source checkout, Python 3.11-3.15 and the repository's pinned uv 0.13.9.
+Use a source checkout, Python 3.11-3.15 and the repository's pinned uv 0.14.0.
 The installed PyPI CLI does not include `validation/` or `agents/`. From the
 checkout root:
 
