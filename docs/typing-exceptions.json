@@ -927,24 +927,6 @@
           "digest": "75a0d4b8353f1e4243a4223993f4ef9ba6d5bd10ce57ba743be618a941ecd737"
         }
       },
-      "tests/test_build_constraints.py": {
-        "reportIndexIssue": {
-          "count": 7,
-          "digest": "6569aa636ec9a07ffd153607924e8ab009d7845981aa24f07ebfe8883a9f7141"
-        },
-        "reportUnknownArgumentType": {
-          "count": 5,
-          "digest": "b1d11ce63a75b2166f9a7336de444c046520ff04ecf1f11f93c0785a3c894f41"
-        },
-        "reportUnknownMemberType": {
-          "count": 1,
-          "digest": "5c2dfd815a0d34528c66874792c89a07beb255aa3b166f627d9561af82911310"
-        },
-        "reportUnknownVariableType": {
-          "count": 5,
-          "digest": "9d31eb9fc507763acce645e988b17da33c23f6f8f36704b73513709302f2c665"
-        }
-      },
       "tests/test_cache_cli.py": {
         "reportMissingParameterType": {
           "count": 1,
@@ -4328,12 +4310,6 @@
     "tests/test_bimi_vmc.py": [
       "reportPrivateUsage"
     ],
-    "tests/test_build_constraints.py": [
-      "reportIndexIssue",
-      "reportUnknownArgumentType",
-      "reportUnknownMemberType",
-      "reportUnknownVariableType"
-    ],
     "tests/test_cache_cli.py": [
       "reportMissingParameterType",
       "reportPrivateUsage",
@@ -6301,12 +6277,6 @@
     },
     "tests/test_bimi_vmc.py": {
       "reportPrivateUsage": "private-contract"
-    },
-    "tests/test_build_constraints.py": {
-      "reportIndexIssue": "dynamic-json-fixtures",
-      "reportUnknownArgumentType": "unknown-containers",
-      "reportUnknownMemberType": "unknown-containers",
-      "reportUnknownVariableType": "unknown-containers"
     },
     "tests/test_cache_cli.py": {
       "reportMissingParameterType": "fixture-parameters",

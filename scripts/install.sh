@@ -17,7 +17,7 @@ PACKAGE="recon-tool"
 VERSION="2.34.1"
 SPEC="${PACKAGE}==${VERSION}"
 CLI="recon"
-UV_VERSION="0.13.9"
+UV_VERSION="0.14.0"
 
 have() { command -v "$1" >/dev/null 2>&1; }
 

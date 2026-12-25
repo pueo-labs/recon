@@ -26,6 +26,37 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+## [2.34.2] - 2026-12-25
+
+### Fixed
+
+- Cap `networkx>=3.0,<3.7` in `pyproject.toml` and set
+  `versioning-strategy: "lockfile-only"` for Dependabot `uv` updates in
+  `.github/dependabot.yml` so multi-version lock resolution stays satisfiable
+  across Python 3.11 through 3.15 (`networkx 3.7` drops Python 3.11 and
+  excludes `3.14.1`, #534).
+- Isolate `tests/test_install_scripts.py` from host package managers and the
+  user's real `HOME` directory so hosts with packaged `uv` or `pipx` binaries
+  do not mutate host state (#542).
+
+### Changed
+
+- Update the pinned `uv` toolchain from `0.13.9` to `0.14.0` across CI and
+  release workflows, standalone POSIX and PowerShell installers, the draft
+  remote container `Dockerfile`, `scripts/release_readiness.py`, tests, and
+  documentation (`[tool.uv] required-version = ">=0.13.4,<0.15"`), and update
+  `.python-version` and the remote container base image from Python `3.15.2`
+  to `3.15.3` (#534).
+- Refresh the ClusterFuzzLite `base-builder-python` digest in
+  `.clusterfuzzlite/Dockerfile` (re-authoring Dependabot PR #543), bump
+  `MCP_PUBLISHER_VERSION` from `v1.8.41` to `v1.8.42` in
+  `.github/workflows/release.yml`, and regenerate `uv.lock` and
+  `.clusterfuzzlite/requirements.txt`.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
+
 ## [2.34.1] - 2026-12-23
 
 ### Fixed

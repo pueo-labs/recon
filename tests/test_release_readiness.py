@@ -174,7 +174,7 @@ def _happy_runner(cmd: list[str]) -> subprocess.CompletedProcess[str]:
         return _cp(cmd, stdout="## main...origin/main\n")
     uv_outputs = {
         ("uv", "lock", "--check"): "Resolved 1 package\n",
-        ("uv", "--version"): "uv 0.13.9 (synthetic build)\n",
+        ("uv", "--version"): "uv 0.14.0 (synthetic build)\n",
     }
     if tuple(cmd) in uv_outputs:
         return _cp(cmd, stdout=uv_outputs[tuple(cmd)])
@@ -212,8 +212,8 @@ def test_uv_toolchain_requires_the_reproducible_release_pin() -> None:
 
     assert check.status == "fail"
     assert "0.12.6" in check.detail
-    assert "0.13.9" in check.detail
-    assert check.action == "run uv self update 0.13.9, then confirm uv --version"
+    assert "0.14.0" in check.detail
+    assert check.action == "run uv self update 0.14.0, then confirm uv --version"
 
 
 def test_uv_toolchain_rejects_malformed_version_output() -> None:
