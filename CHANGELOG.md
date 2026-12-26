@@ -26,6 +26,9 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
+- Clarify the privacy boundaries of local history deletion, including exports,
+  backups and restored copies. Storage behavior is unchanged.
+
 ## [2.34.2] - 2026-12-25
 
 ### Fixed
