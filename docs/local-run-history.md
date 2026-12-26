@@ -36,6 +36,31 @@ resolved paths.
   Deletion and retention prune both the `runs` table and all indexed `run_facts`
   rows in one atomic transaction.
 
+### What remains after deletion
+
+Treat history as sensitive even when it contains no credentials. A sequence
+of names and timestamps can disclose the subjects of someone's work.
+Decide who may read the directory, which backups include it, and when those
+backups expire before enabling history on a shared computer.
+
+| Copy | Effect of deleting a run |
+| --- | --- |
+| Active history database | The run and its indexed facts disappear together after the transaction commits. |
+| Original imports and exported capsules | These independent files remain wherever their owners saved or shared them. |
+| Local caches and queue | These have separate lifecycles. History deletion leaves them alone. |
+| Backups and filesystem snapshots | Existing copies follow their own retention schedules. A restore can bring a deleted run back. |
+
+Verify the intended run is absent from the active history after pruning and
+again after a restore. If the goal includes removing exported copies, check
+their locations and recipients separately. Avoid attaching a history database
+or its journal files to a public support request.
+
+A successful deletion confirms a logical change. It does not certify physical
+erasure of database pages, journals or storage media. SQLite documents how
+[secure deletion depends on the database settings](https://www.sqlite.org/pragma.html#pragma_secure_delete)
+and how [write-ahead logs persist alongside a database](https://www.sqlite.org/wal.html).
+Never manually remove journal files from a live database.
+
 ## Opt-in recording for normal lookups
 
 Automatic recording of normal single-domain CLI lookups is disabled by default.
