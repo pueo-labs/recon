@@ -13,10 +13,12 @@ import asyncio
 import importlib
 import json
 import os
+import secrets
 import sqlite3
 import sys
+from contextlib import closing
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -130,6 +132,75 @@ def _make_capsule(
         vantage=cfg.vantage,
     )
     return build_capsule(info, results, ctx)
+
+
+def _snapshot(source: Path, target: Path) -> None:
+    target.mkdir()
+    with (
+        closing(sqlite3.connect((source / HISTORY_DB_NAME).as_uri() + "?mode=ro", uri=True)) as reader,
+        closing(sqlite3.connect(target / HISTORY_DB_NAME)) as writer,
+    ):
+        reader.backup(writer)
+
+
+def _inventory(store: Path | None, targets: set[str]) -> tuple[str, int, int] | None:
+    """Report only aggregate observations from known, disposable stores."""
+    if store is None or not (store / HISTORY_DB_NAME).is_file():
+        return None
+    with closing(sqlite3.connect((store / HISTORY_DB_NAME).as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("BEGIN")
+        runs = {row[0] for row in db.execute("SELECT run_id FROM runs")}
+        facts = {row[0] for row in db.execute("SELECT DISTINCT run_id FROM run_facts")}
+    assert runs == facts  # Every synthetic run has indexed facts.
+    matches = len(runs & targets)
+    return ("present" if matches else "absent", len(runs), matches)
+
+
+@pytest.mark.parametrize("method", ["delete", "count", "age", "combined", "rollback"])
+def test_history_restore_boundaries(tmp_path: Path, method: str) -> None:
+    """Reopen each copy independently. A missing location has no count."""
+    live, backup, restored = (tmp_path / name for name in ("live", "before", "restored"))
+    export = tmp_path / "copy.json"
+    first = datetime(2026, 1, 1, tzinfo=UTC)
+    now = first + timedelta(days=10)
+    domain = f"{secrets.token_hex(8)}.invalid"
+    records = [import_capsule(_make_capsule(domain, when=first + timedelta(days=i)), store_dir=live) for i in range(10)]
+    targets = {record.run_id for record in records[:5]}
+    before = ("present", 10, 5)
+    after = before if method == "rollback" else ("absent", 5, 0)
+    assert _inventory(live, targets) == before
+    export_run(live, records[0].run_id, export)
+    _snapshot(live, backup)
+    if method == "delete":
+        for run_id in targets:
+            assert delete_run(live, run_id).deleted
+    elif method == "rollback":
+        # Abort after deleting facts and at least one complete row.
+        with closing(sqlite3.connect(live / HISTORY_DB_NAME)) as db:
+            db.execute(
+                "CREATE TRIGGER interrupt BEFORE DELETE ON runs WHEN (SELECT COUNT(*) FROM runs) = 9 "
+                "BEGIN SELECT RAISE(ABORT, 'synthetic interruption'); END"
+            )
+        with pytest.raises(sqlite3.IntegrityError, match="synthetic interruption"):
+            prune_history(live, max_runs=5)
+    else:
+        # Day five is exactly on the age boundary. Combined applies both limits.
+        result = prune_history(
+            live,
+            max_runs=None if method == "age" else 5,
+            max_age_days={"age": 5, "combined": 7}.get(method),
+            now=now,
+        )
+        assert result.deleted_runs == 5
+    assert _inventory(live, targets) == after
+    assert _inventory(restored, targets) is None
+    assert not restored.exists()
+    _snapshot(backup, restored)
+    assert _inventory(restored, targets) == before
+    assert _inventory(backup, targets) == before
+    assert load_capsule(export)["content_digest"] == records[0].content_digest
+    assert _inventory(None, targets) is None
+    assert _inventory(live, targets) == after
 
 
 def _with_updated_catalog_digest(capsule: dict[str, Any]) -> dict[str, Any]:

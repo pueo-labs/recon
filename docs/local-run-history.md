@@ -55,6 +55,28 @@ again after a restore. If the goal includes removing exported copies, check
 their locations and recipients separately. Avoid attaching a history database
 or its journal files to a public support request.
 
+**Restore checklist.** Before opening a backup, write down which runs should
+be absent. Restore into a separate directory and check each copy independently.
+If a copy cannot be located, record its status as unknown. Leave the current
+database intact until you have checked the restored one.
+
+The offline [restore test](../tests/test_local_run_history.py) starts with ten
+synthetic runs, exports the oldest and makes a [SQLite snapshot](https://sqlite.org/backup.html).
+It checks the following expectations after closing and reopening each store.
+Counts refer to the five oldest runs targeted for removal.
+
+| Location | After successful cleanup | After an interrupted prune |
+| --- | --- | --- |
+| Active history | 0 of 5 present, 5 total remain | 5 of 5 present, 10 total remain |
+| Backup and separate restore | 5 of 5 present in each | 5 of 5 present in each |
+| Standalone export | Oldest run present | Oldest run present |
+| Copy at an unknown location | Unknown | Unknown |
+
+The test checks both records and indexed facts. It exercises individual
+deletion, count limits, age limits and both limits together. A run ending
+exactly at the cutoff survives age pruning. A forced transaction failure
+rolls back earlier deletions. These checks cover logical visibility only.
+
 A successful deletion confirms a logical change. It does not certify physical
 erasure of database pages, journals or storage media. SQLite documents how
 [secure deletion depends on the database settings](https://www.sqlite.org/pragma.html#pragma_secure_delete)
