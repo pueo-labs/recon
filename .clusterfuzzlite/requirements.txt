@@ -227,9 +227,9 @@ httpcore==1.0.9 \
     # via
     #   httpx
     #   recon-tool
-httpcore2==2.18.1 \
-    --hash=sha256:102fedc5041ea203b7776445c5a3a41566d8225b030a4bb33cd9c7486645cd5e \
-    --hash=sha256:7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252
+httpcore2==2.18.4 \
+    --hash=sha256:e9f94085143ae194800c2bc0278a4be9e313cab3924ee456471f3fd05145cc4e \
+    --hash=sha256:f8f285fb4c43aa6225502cedc15e12f0f92f1e1db336299f0e2992df9a925458
     # via
     #   dnspython
     #   httpx2
@@ -238,9 +238,9 @@ httpx==0.29.0 \
     --hash=sha256:6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1 \
     --hash=sha256:700928ee6c1f4213795e67c47eba8f8553639069fea89199f71d654e38edc593
     # via recon-tool
-httpx2==2.18.1 \
-    --hash=sha256:72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372 \
-    --hash=sha256:f88c9d269efd0b6ee4a8e646a58d2729e91deca8573c99b735de5c9623cb58d6
+httpx2==2.18.4 \
+    --hash=sha256:4927c24567c854a0dc8b36fdfad0c112145d201b6471da55e033bb12a1a7f689 \
+    --hash=sha256:7004a5b106745b48a99065df79d62b7718a5ae8808e50ed2dfc11b0609972e19
     # via
     #   dnspython
     #   mcp
@@ -296,9 +296,9 @@ opentelemetry-api==1.46.2 \
     # via
     #   mcp
     #   recon-tool
-publicsuffixlist==1.1.2.20261222 \
-    --hash=sha256:b23fa1d3b5fd59bffe21be78fc90cfc75c06870d517753e3a9bd4bb0a7ee6a2d \
-    --hash=sha256:ee472b3a7dc5ecf0e6b024b0cef44ad5ca979304075fbdabcf35674e4105f67d
+publicsuffixlist==1.1.2.20261224 \
+    --hash=sha256:7ae7540f5a942f1c5bf1f05a1483c297f8096cd9bcfc8ddb542d7119195b6b2c \
+    --hash=sha256:eff0dd27b7381c27e421bb2731a782ecc9635fcf9c82eb21873e7db94220c7d4
     # via recon-tool
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy' \
     --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e \
