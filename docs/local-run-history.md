@@ -77,6 +77,32 @@ deletion, count limits, age limits and both limits together. A run ending
 exactly at the cutoff survives age pruning. A forced transaction failure
 rolls back earlier deletions. These checks cover logical visibility only.
 
+The companion [restore count report benchmark](../tests/test_history_restore_report.py)
+compares the manual CLI checklist (`recon history status`, `recon history list`,
+and capsule digest checks) against a test-only, read-only SQLite and capsule
+count report across the same five cleanup modes, six held-out layouts, and a
+100-case synthetic suite. The report classifies each declared copy as
+`confirmed_absent`, `present`, or `outside_scope`, emits aggregate counts
+without paths, domains, or run identifiers, and never returns all-clear when any
+copy is `present` or `outside_scope` (such as an unknown or unmounted location).
+Because it remains a test-only harness, Recon keeps no second history store and
+adds no background process.
+
+| Evaluation (Python 3.15.3, Windows 11, synthetic temp stores) | Evaluator | Median / case | Total | Errors | False all-clear |
+| --- | --- | --- | --- | --- | --- |
+| Held-out layouts (6 cases) | Read-only count report | 3.16 ms | 38.6 ms | 0 | 0 |
+| Held-out layouts (6 cases) | Manual CLI checklist | 118.19 ms | 842.2 ms | 1 | 1 |
+| Held-out layouts (6 cases) | Naive control (ignores unknown) | 3.13 ms | 23.0 ms | 2 | 2 |
+| 100-case synthetic suite | Manual CLI checklist | 127.95 ms | 14.22 s | 0 | 0 |
+| 100-case synthetic suite | Read-only count report | 4.17 ms | 0.40 s | 0 | 0 |
+
+On the held-out set, the manual CLI checklist's single error occurs on the
+orphaned-facts layout where `runs` rows were removed externally while targeted
+`run_facts` rows remained; the read-only count report queries both tables and
+flags the store as `present`. Across 100 synthetic cases, the read-only count
+report ran in 2.8% of the manual checklist time (ratio 0.0282, well below the
+1/10 threshold) with zero false all-clear results.
+
 A successful deletion confirms a logical change. It does not certify physical
 erasure of database pages, journals or storage media. SQLite documents how
 [secure deletion depends on the database settings](https://www.sqlite.org/pragma.html#pragma_secure_delete)
