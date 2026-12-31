@@ -248,9 +248,11 @@ def test_hosted_ubuntu_jobs_stay_on_the_label_actionlint_recognizes() -> None:
     workflow = _CI_WORKFLOW.read_text(encoding="utf-8")
     assert "actionlint v1.7.12 does not" in workflow
     assert "recognize ubuntu-26.04" in workflow
-    pre_commit = yaml.safe_load(_PRE_COMMIT_CONFIG.read_text(encoding="utf-8"))
+    pre_commit_text = _PRE_COMMIT_CONFIG.read_text(encoding="utf-8")
+    pre_commit = yaml.safe_load(pre_commit_text)
     actionlint = next(repo for repo in pre_commit["repos"] if str(repo["repo"]).endswith("rhysd/actionlint"))
-    assert actionlint["rev"] == "v1.7.12"
+    assert actionlint["rev"] == "914e7df21a07ef503a81201c76d2b11c789d3fca"
+    assert "914e7df21a07ef503a81201c76d2b11c789d3fca  # v1.7.12" in pre_commit_text
     supply = " ".join((root / "docs" / "supply-chain.md").read_text(encoding="utf-8").split())
     assert "actionlint v1.7.12 does not recognize `ubuntu-26.04`" in supply
     assert "through 2026-11-19" in supply

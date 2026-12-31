@@ -6888,6 +6888,174 @@
       "reviewed_on": "2026-12-31",
       "source_checked_on": "2026-12-31",
       "reason": "First-party documentation verified 2026-12-31: https://docs.devin.ai/desktop/accounts/domain-verification. Updated provenance, metadata, or hedged claim wording without expanding match semantics."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "cosign-attestation",
+        "detection_type": "txt",
+        "pattern": "^cosign\\.pub=|cosign-verification="
+      },
+      "before": "776e5375c45cbc4a14b905697c30be1c6c5b14d469fbafc3c1f8b8a2ab48cd4c",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Retired partially unanchored alternation ^cosign\\.pub=|cosign-verification= where cosign-verification= could match mid-record; replaced with anchored ^(?:cosign\\.pub=|cosign-verification=)."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "cosign-attestation",
+        "detection_type": "txt",
+        "pattern": "^(?:cosign\\.pub=|cosign-verification=)"
+      },
+      "before": null,
+      "after": "599dc62e4d94d9206d5380cbcf7bc39b28a2cf00732f60d4b2ae3fa8baefc14e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "Narrowed existing cosign-attestation TXT alternation so both cosign.pub= and cosign-verification= are anchored to start-of-record without expanding match scope; hedged claim wording to TXT observation only."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "crowdstrike",
+        "detection_type": "txt",
+        "pattern": "^crowdstrike-falcon-site-verification="
+      },
+      "before": "c890b9c55edc85e7ac3ec1d4666758ac4d6e492cafac6bdf449b5592111a3b82",
+      "after": "6d399bc5af321e4b1a59c0b75321bf112cc1f876cf22fd0c6d60c1a4d88200fc",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Removed redundant match_mode: all alongside removal of the bare crowdstrike TXT rule; matching behavior for ^crowdstrike-falcon-site-verification= is unchanged."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "crowdstrike",
+        "detection_type": "txt",
+        "pattern": "crowdstrike"
+      },
+      "before": "20e0783422a461f8130ece270639dfe0a8786e551200f1ee5513190a16c340ce",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Removed redundant bare crowdstrike TXT rule that was strictly implied by ^crowdstrike-falcon-site-verification= under match_mode: all."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "ping-identity",
+        "detection_type": "txt",
+        "pattern": "pingoneemail="
+      },
+      "before": "74b9c49c3ca68cab92ba9ae3cfcf53502856b47e84bed37b37c2faf8f8839151",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Retired unanchored pingoneemail= TXT pattern that could match mid-record text; replaced with start-anchored ^pingoneemail=."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "ping-identity",
+        "detection_type": "txt",
+        "pattern": "^pingoneemail="
+      },
+      "before": null,
+      "after": "dc5729eb1bd5fb26025b603a15bacde80f4f59fb90f2a4bfff6e9b9aa12e0c43",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "Narrowed existing pingoneemail= TXT rule to start-anchored ^pingoneemail= without expanding match scope; retains hedged TXT-observation description noting public docs do not print the prefix verbatim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "zscaler",
+        "detection_type": "txt",
+        "pattern": "^zscaler-domain-verification="
+      },
+      "before": "b9abcd4395d6aa051ebf68bee2bf75ac46c135909060ceb288c2824600f1aa86",
+      "after": "04ab4099367a572a84f639b36ddbc7fa18eb934174973cab9e3eca90706a676f",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Removed redundant match_mode: all alongside removal of the bare zscaler TXT rule; matching behavior for ^zscaler-domain-verification= is unchanged."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "zscaler",
+        "detection_type": "txt",
+        "pattern": "zscaler"
+      },
+      "before": "7168fc89b9e523592bde342c0e5765a77d456e80f1699a715f4ccc4e45b460be",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Removed redundant bare zscaler TXT rule that was strictly implied by ^zscaler-domain-verification= under match_mode: all."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "cato-networks",
+        "detection_type": "cname_target",
+        "pattern": "cato-networks.com"
+      },
+      "before": "d700fac0096a8ea83da717b26b31c503de4103f5b57346d1d6578829b642b3d2",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Unified split slug cato-networks under canonical slug cato (matching security.yaml, signals.yaml, and posture.yaml)."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "cato",
+        "detection_type": "cname_target",
+        "pattern": "cato-networks.com"
+      },
+      "before": null,
+      "after": "bfcf71202c92082aa6468a124384d19b9140c3e50c1d6049e4d772037848c8ab",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "Unified existing cato-networks.com cname_target rule under canonical slug cato (name Cato Networks (SASE)) without expanding pattern semantics; hedged description to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "verticals.yaml",
+        "slug": "blackbaud",
+        "detection_type": "cname_target",
+        "pattern": "blackbaud.com"
+      },
+      "before": null,
+      "after": "be8d1a03174a33cad838a56a7c989f778267c8f89daf2d6d3fa19bc693a3783c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party Blackbaud documentation checked 2026-12-31: https://kb.blackbaud.com/knowledgebase/articles/Article/199948 prints example.blackbaud.com CNAME target. Added cname_target parity alongside existing cname rule, hedged to DNS routing only."
+    },
+    {
+      "rule": {
+        "source": "verticals.yaml",
+        "slug": "canvas-lms",
+        "detection_type": "cname_target",
+        "pattern": "instructure.com"
+      },
+      "before": null,
+      "after": "d6fd4f3f464e81c7d5b32cffbcb67e8a348c40938deabf4eadfb9115c44bfcac",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party Instructure documentation checked 2026-12-31: https://instructure.my.site.com/ChannelPartners/s/sales-desk/selling-services?language=en_US prints <institution>-vanity.instructure.com CNAME target. Added cname_target parity alongside existing cname rule, hedged to DNS routing only."
     }
   ]
 }

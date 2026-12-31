@@ -219,7 +219,7 @@ CATEGORY_BY_SLUG: dict[str, str] = {
     "lakera": "Security",
     # Cloud-vendor coverage additions (Security)
     "aws-waf": "Security",
-    "cato-networks": "Security",
+    "cato-networks": "Security",  # legacy alias for unified slug "cato"
     "prisma-access": "Security",
     "letsencrypt": "Security",
     "digicert": "Security",

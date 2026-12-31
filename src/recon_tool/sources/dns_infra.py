@@ -46,6 +46,9 @@ from recon_tool.sources.dns_tables import (
 from recon_tool.sources.dns_tables import (
     cname_pattern_matches as _cname_pattern_matches,
 )
+from recon_tool.sources.dns_tables import (
+    ns_pattern_matches as _ns_pattern_matches,
+)
 from recon_tool.validator import caa_issuer_host, host_has_suffix
 
 if TYPE_CHECKING:
@@ -64,17 +67,6 @@ _MAX_SUBDOMAIN_TXT_MATCH_LEN = 4096
 # Bounds backtracking amplification when a custom / injected cname pattern is
 # matched against an attacker-controlled CNAME target. 255 leaves a small margin.
 _MAX_CNAME_MATCH_LEN = 255
-
-
-def _ns_pattern_matches(host: str, pattern: str) -> bool:
-    """Match NS suffixes and legacy provider-label fragments safely."""
-    normalized_pattern = pattern.lower().rstrip(".")
-    if "." in normalized_pattern:
-        return host_has_suffix(host, normalized_pattern)
-    return any(
-        label == normalized_pattern or label.startswith(f"{normalized_pattern}-")
-        for label in host.lower().rstrip(".").split(".")
-    )
 
 
 def _dns_target_host(record: str) -> str:
@@ -441,7 +433,8 @@ async def detect_hosting_from_a_record(ctx: dns_base.DetectionCtx, domain: str) 
             compiled = compile_regex(region_regex)
             match = compiled.search(ptr_lower) if compiled is not None else None
             if match:
-                region_note = f" ({match.group(0)})"
+                region_token = match.group(1) if match.lastindex else match.group(0)
+                region_note = f" ({region_token})"
         ctx.add(
             name,
             slug,
@@ -495,7 +488,11 @@ async def detect_subdomain_txt(ctx: dns_base.DetectionCtx, domain: str) -> None:
     if not parsed:
         return
 
-    # Fire all subdomain TXT queries concurrently
+    # Deduplicate DNS queries and wildcard-answer tallies by distinct lowercase
+    # owner label so two rules targeting the same subdomain neither issue
+    # duplicate queries nor falsely trip wildcard detection.
+    unique_subdomains = list(dict.fromkeys(subdomain.lower() for subdomain, _, _, _, _ in parsed))
+
     tasks = [
         dns_base.safe_resolve(
             f"{subdomain}.{domain}",
@@ -503,15 +500,17 @@ async def detect_subdomain_txt(ctx: dns_base.DetectionCtx, domain: str) -> None:
             degraded_sources=ctx.degraded_sources,
             degraded_name="dns:subdomain_txt",
         )
-        for subdomain, _, _, _, _ in parsed
+        for subdomain in unique_subdomains
     ]
     ctx.record_catalog_query("subdomain_txt", len(tasks))
     results = await asyncio.gather(*tasks)
 
     wildcard_answers = _wildcard_txt_answers(results)
+    results_by_subdomain = dict(zip(unique_subdomains, results, strict=True))
 
-    for (_, regex, name, slug, original_pattern), txt_records in zip(parsed, results, strict=True):
-        owner = original_pattern.split(":", 1)[0]
+    for subdomain, regex, name, slug, original_pattern in parsed:
+        owner = subdomain
+        txt_records = results_by_subdomain[subdomain.lower()]
         detected = False
         if txt_records and frozenset(txt_records) in wildcard_answers:
             # A zone answering unrelated probe labels with one identical value

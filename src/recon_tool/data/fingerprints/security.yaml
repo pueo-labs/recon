@@ -8,7 +8,6 @@ fingerprints:
   slug: crowdstrike
   category: Security & Compliance
   confidence: high
-  match_mode: all
   detections:
   - type: txt
     pattern: ^crowdstrike-falcon-site-verification=
@@ -19,16 +18,6 @@ fingerprints:
       the domain is registered with a Falcon tenant. Does not
       prove sensor coverage on endpoints; sensor rollout is
       independent of the domain verification.
-  - type: txt
-    pattern: crowdstrike
-    reference: https://www.crowdstrike.com/platform/
-    description: >-
-      Catch-all TXT pattern containing the literal string
-      "crowdstrike". This is corroborating evidence for the
-      higher-specificity Falcon verification prefix, not a
-      standalone detection path. Requiring both patterns suppresses
-      unrelated TXT records that merely mention CrowdStrike in
-      procurement notes, asset tags, or similar contexts.
 - name: KnowBe4
   slug: knowbe4
   category: Security & Compliance
@@ -386,7 +375,6 @@ fingerprints:
   slug: zscaler
   category: Security & Compliance
   confidence: high
-  match_mode: all
   detections:
   - type: txt
     pattern: ^zscaler-domain-verification=
@@ -395,14 +383,6 @@ fingerprints:
       Zscaler domain-verification TXT prefix. Observes a DNS TXT
       record starting with `zscaler-domain-verification=`. Does not
       distinguish ZIA from ZPA or establish active deployment.
-  - type: txt
-    pattern: zscaler
-    reference: https://help.zscaler.com/zia
-    description: >-
-      Corroborating TXT pattern containing the literal string
-      "zscaler" paired under `match_mode: all` with the anchored
-      `^zscaler-domain-verification=` prefix so unrelated TXT notes
-      mentioning Zscaler cannot match standalone.
 - name: Wiz Security
   slug: wiz
   category: Security & Compliance
@@ -785,17 +765,18 @@ fingerprints:
       Indicates the domain delegates an authentication
       subdomain to PingOne.
   - type: txt
-    pattern: pingoneemail=
+    pattern: ^pingoneemail=
     # weight 0.6: narrower claim than core PingOne identity binding.
     # An email-trust TXT proves PingOne is authorized to send transactional
     # mail for the domain, not that PingOne is the primary IdP. Downweighted
     # so it corroborates rather than carries the identity inference.
     weight: 0.6
+    verified: '2026-12-31'
     description: >-
-      TXT record containing the `pingoneemail=` PingOne email-trust marker.
-      Observes a published TXT verification token only; inspected public
-      PingOne trusted-email-domain documentation does not print this prefix
-      verbatim. Publication does not establish completed email-domain
+      Apex TXT record starting with the `pingoneemail=` PingOne email-trust
+      marker. Observes a published TXT verification token only; inspected
+      public PingOne trusted-email-domain documentation does not print this
+      prefix verbatim. Publication does not establish completed email-domain
       verification, active PingOne sending, or primary IdP usage.
     reference: https://docs.pingidentity.com/pingone/settings/p1_set_up_trusted_email_domain.html
 - name: CyberArk
@@ -959,15 +940,12 @@ fingerprints:
   confidence: medium
   detections:
   - type: txt
-    pattern: ^cosign\.pub=|cosign-verification=
+    pattern: ^(?:cosign\.pub=|cosign-verification=)
+    verified: '2026-12-31'
     description: >-
-      Cosign container-image-signing public key or verification
-      TXT record. Indicates the domain publishes a Cosign
-      public key (or verification record) for supply-chain
-      attestation of container images. Confidence is medium
-      because the convention is not standardized across the
-      Sigstore ecosystem; some teams publish keys via other
-      mechanisms.
+      Apex TXT record starting with `cosign.pub=` or `cosign-verification=`.
+      Observes a published TXT record only; does not establish active image
+      signing, verification enforcement, or Sigstore trust-root adoption.
     reference: https://docs.sigstore.dev/cosign/key_management/signing_with_self-managed_keys/
 - name: Beyond Identity
   slug: beyond-identity

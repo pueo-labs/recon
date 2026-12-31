@@ -8,6 +8,19 @@ never promotes partial, truncated, or page-capped responses to complete.
 
 from __future__ import annotations
 
+__lazy_modules__: frozenset[str] = frozenset(
+    [
+        "httpx",
+        "recon_tool.ct_cache",
+        "recon_tool.http",
+        "recon_tool.infra_graph",
+        "recon_tool.json_limits",
+        "recon_tool.network_policy",
+        "recon_tool.sources.cert_issuer",
+        "recon_tool.validator",
+    ]
+)
+
 import math
 import re
 import time
@@ -34,11 +47,7 @@ from recon_tool.json_limits import is_json_object, load_bounded_json_file
 from recon_tool.models import CertSummary, InfrastructureClusterReport
 from recon_tool.network_policy import current_policy
 from recon_tool.sources.cert_issuer import certspotter_error_code, certspotter_link_has_no_more_results
-from recon_tool.sources.cert_providers import (
-    MAX_SUBDOMAINS,
-    build_cert_summary,
-    filter_subdomains,
-)
+from recon_tool.sources.cert_providers import MAX_SUBDOMAINS, build_cert_summary, filter_subdomains
 from recon_tool.validator import is_safe_dns_name, strip_control_chars, validate_domain
 
 __all__ = [
@@ -949,10 +958,8 @@ async def run_queue(
         cache_store=opts.cache_store or ct_cache_store,
     )
 
-    wire_total = 0
-    cache_total = 0
-    stopped = False
-    budget_blocked = False
+    wire_total = cache_total = 0
+    stopped = budget_blocked = False
 
     for domain in [item.domain for item in doc.items]:
         if ctx.stop_requested is not None and ctx.stop_requested():
@@ -983,14 +990,10 @@ async def run_queue(
 
     with exclusive_file_lock(_lock_path_for(queue_path)):
         final_doc = _load_queue_unlocked(queue_path)
-    return _build_summary(
-        queue_path,
-        final_doc,
-        active_budget,
-        _SummaryStats(
-            now=now_fn(),
-            wire_attempts_this_run=wire_total,
-            settled_from_cache_this_run=cache_total,
-            stopped_by_operator=stopped,
-        ),
+    stats = _SummaryStats(
+        now=now_fn(),
+        wire_attempts_this_run=wire_total,
+        settled_from_cache_this_run=cache_total,
+        stopped_by_operator=stopped,
     )
+    return _build_summary(queue_path, final_doc, active_budget, stats)

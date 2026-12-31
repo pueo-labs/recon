@@ -4,6 +4,16 @@
 
 from __future__ import annotations
 
+__lazy_modules__: frozenset[str] = frozenset(
+    {
+        "datetime",
+        "json",
+        "recon_tool.claim_contract",
+        "recon_tool.cohort_summary",
+        "recon_tool.formatter",
+    }
+)
+
 import json
 from datetime import UTC, datetime
 from typing import Any

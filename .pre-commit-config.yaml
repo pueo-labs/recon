@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.5
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # v0.17.8
     hooks:
       - id: ruff
         args: [--fix]
@@ -53,6 +53,6 @@ repos:
   #   - deprecated ``::set-output::`` and friends.
   # Runs against every ``.yml`` / ``.yaml`` file under ``.github/workflows/``.
   - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.12
+    rev: 914e7df21a07ef503a81201c76d2b11c789d3fca  # v1.7.12
     hooks:
       - id: actionlint

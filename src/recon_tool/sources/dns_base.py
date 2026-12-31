@@ -853,9 +853,6 @@ class DetectionCtx:
             slug = fp.slug
             name = fp.name
 
-            # Remove service name
-            self.services.discard(name)
-
             # Check if another fingerprint shares this slug and was fully matched
             other_has_slug = False
             for other_fp in load_fingerprints():
@@ -879,6 +876,7 @@ class DetectionCtx:
                         break
 
             if not other_has_slug:
+                self.services.discard(name)
                 self.slugs.discard(slug)
                 # Also remove evidence records for this slug
                 self.evidence = [e for e in self.evidence if e.slug != slug]

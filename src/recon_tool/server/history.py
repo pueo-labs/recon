@@ -243,6 +243,9 @@ async def list_history_runs(
     }
 
 
+_HISTORY_RUN_UNAVAILABLE_MSG = "Requested run not found or outside the configured RECON_HISTORY_AGENT_SCOPE."
+
+
 @mcp.tool(
     title="Inspect saved history run",
     annotations=tool_annotations(read_only=True, destructive=False, idempotent=True, open_world=False),
@@ -264,10 +267,12 @@ async def get_history_run(
     cfg = _require_local_agent_scope()
     try:
         detail = get_run(cfg.store_dir, run_id, fact_kind=fact_kind, source_role=source_role)
-    except (KeyError, ValueError) as exc:
+    except KeyError as exc:
+        raise ToolError(_HISTORY_RUN_UNAVAILABLE_MSG) from exc
+    except ValueError as exc:
         raise ToolError(strip_control_chars(str(exc))) from exc
     if not domain_in_scope(detail.summary.queried_domain, cfg.agent_scope):
-        raise ToolError("Requested run is outside the configured RECON_HISTORY_AGENT_SCOPE.")
+        raise ToolError(_HISTORY_RUN_UNAVAILABLE_MSG)
     sliced = detail.facts[:_MAX_MCP_FACTS]
     facts: list[HistoryFactReference] = [
         {
@@ -313,12 +318,14 @@ async def compare_history_runs(
     try:
         before_detail = get_run(cfg.store_dir, before_run_id)
         after_detail = get_run(cfg.store_dir, after_run_id)
-    except (KeyError, ValueError) as exc:
+    except KeyError as exc:
+        raise ToolError(_HISTORY_RUN_UNAVAILABLE_MSG) from exc
+    except ValueError as exc:
         raise ToolError(strip_control_chars(str(exc))) from exc
     if not domain_in_scope(before_detail.summary.queried_domain, cfg.agent_scope) or not domain_in_scope(
         after_detail.summary.queried_domain, cfg.agent_scope
     ):
-        raise ToolError("One or more requested runs are outside the configured RECON_HISTORY_AGENT_SCOPE.")
+        raise ToolError(_HISTORY_RUN_UNAVAILABLE_MSG)
     try:
         comp = compare_runs(
             cfg.store_dir,
@@ -330,7 +337,9 @@ async def compare_history_runs(
                 category=category,
             ),
         )
-    except (KeyError, ValueError) as exc:
+    except KeyError as exc:
+        raise ToolError(_HISTORY_RUN_UNAVAILABLE_MSG) from exc
+    except ValueError as exc:
         raise ToolError(strip_control_chars(str(exc))) from exc
     return {
         "record_type": "local_history_comparison",

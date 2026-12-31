@@ -74,13 +74,13 @@ class TestReDoSPrevention:
         assert _validate_regex("((a?))+", "test") is False
 
     def test_group_constructs_are_not_read_as_inner_quantifiers(self):
-        # The `?` in (?:, (?=, (?! and (?i) opens a construct rather than
+        # The `?` in (?: and (?i) opens a construct rather than
         # repeating an atom, so counting `?` must not reject ordinary
-        # non-capturing groups.
+        # non-capturing groups; lookarounds are rejected separately.
         assert _validate_regex("(?:abc)+", "test") is True
         assert _validate_regex("(?:foo|bar)+", "test") is True
         assert _validate_regex("(?i)^ok-verification=", "test") is True
-        assert _validate_regex("(?=x)abc", "test") is True
+        assert _validate_regex("(?=x)abc", "test") is False
 
     def test_nested_group_without_inner_quantifier_accepted(self):
         # An inner group with no quantifier inside the outer-quantified group is

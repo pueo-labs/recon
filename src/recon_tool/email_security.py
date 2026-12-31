@@ -167,13 +167,11 @@ def signal_context_from_tenant_info(info: TenantInfo) -> SignalContext:
     return signal_context_from_observable_info(info)
 
 
-def signal_context_from_observable_info(info: TenantInfo) -> SignalContext:
-    """Build signal context from an already collection-projected TenantInfo."""
-    from recon_tool.exposure_observability import ObservableEmailState
+def unavailable_signal_metadata_fields(degraded_sources: tuple[str, ...]) -> frozenset[str]:
+    """Return signal metadata fields masked by degraded collection channels."""
     from recon_tool.source_status import SourceStatus
 
-    observed = ObservableEmailState.from_info(info)
-    status = SourceStatus.from_degraded_sources(info.degraded_sources)
+    status = SourceStatus.from_degraded_sources(degraded_sources)
     unavailable_fields: set[str] = set()
     if status.channel_unavailable("dmarc"):
         unavailable_fields.update({"dmarc_policy", "dmarc_effective_policy", "dmarc_pct"})
@@ -183,6 +181,14 @@ def signal_context_from_observable_info(info: TenantInfo) -> SignalContext:
         unavailable_fields.update({"primary_email_provider", "likely_primary_email_provider"})
     if any(status.channel_unavailable(channel) for channel in ("dmarc", "dkim", "apex_txt", "mta_sts", "bimi")):
         unavailable_fields.add("email_security_score")
+    return frozenset(unavailable_fields)
+
+
+def signal_context_from_observable_info(info: TenantInfo) -> SignalContext:
+    """Build signal context from an already collection-projected TenantInfo."""
+    from recon_tool.exposure_observability import ObservableEmailState
+
+    observed = ObservableEmailState.from_info(info)
     return SignalContext(
         detected_slugs=frozenset(info.slugs),
         dmarc_policy=observed.dmarc_policy,
@@ -194,7 +200,7 @@ def signal_context_from_observable_info(info: TenantInfo) -> SignalContext:
         dmarc_pct=info.dmarc_pct if observed.dmarc_available else None,
         primary_email_provider=info.primary_email_provider,
         likely_primary_email_provider=info.likely_primary_email_provider,
-        unavailable_metadata_fields=frozenset(unavailable_fields),
+        unavailable_metadata_fields=unavailable_signal_metadata_fields(info.degraded_sources),
     )
 
 

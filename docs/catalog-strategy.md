@@ -57,7 +57,7 @@ no catalog promotion, and the exact catalog-driven `subdomain_txt`
 measurement-surface change. After the December 15, 2026 reference checks,
 the December 16-17 due-queue refresh, and the December 22 Wave 8 and Wave 9
 recheck passes,
-554 of 1,285 detections carry a `verified` date (43.1 percent).
+559 of 1,285 detections carry a `verified` date (43.5 percent).
 The date records a review of the public pattern. It says nothing about
 active use at any particular organization.
 That share is the dated floor, not a reason to stamp today's date on the
@@ -241,8 +241,8 @@ and the [documented CNAME round](../validation/2026-09-05-documented-cname-revie
 and 166 dated detections of 1,113 (14.9 percent) on 2026-09-08 after
 adding documented Tailscale, PostHog, and Resend rules
 ([review](../validation/2026-09-08-documented-fingerprint-review.md)).
-As of 2026-12-31, the catalog holds 554 dated detections of 1,285 (43.1 percent)
-across 924 entries and 736 unique slugs after the October through December
+As of 2026-12-31, the catalog holds 559 dated detections of 1,285 (43.5 percent)
+across 924 entries and 735 unique slugs after the October through December
 first-party documentation passes, the December 14-15 verified catalog rounds,
 the December 16-17 due-queue refresh, and the December 22 Wave 8 and Wave 9
 reference rechecks.

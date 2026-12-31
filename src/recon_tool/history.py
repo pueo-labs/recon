@@ -476,6 +476,8 @@ def _reconstruct_cached_source_results(info: TenantInfo) -> list[SourceResult]:
             ("dns:", "detector:", "resolver:", "http:")
         ):
             role_degraded.setdefault("dns_records", set()).add(deg)
+        elif deg.startswith("source:") and (source_role := deg.removeprefix("source:")):
+            role_degraded.setdefault(source_role, set()).add(deg)
         elif deg == "identity:oidc":
             role_degraded.setdefault("oidc_discovery", set()).add(deg)
         elif deg.startswith("identity:"):

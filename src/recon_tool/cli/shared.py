@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import contextlib
 import math
+import os
 import shutil
 import textwrap
 from collections.abc import Sequence
@@ -46,6 +47,8 @@ def cli_collection_context() -> AbstractContextManager[None]:
     Without an explicit ``RECON_DNS_VIEW=caller-safe`` the CLI keeps trusted
     host resolution, so the default experience is unchanged.
     """
+    if not os.environ.get("RECON_DNS_VIEW"):
+        return contextlib.nullcontext()
     from recon_tool.network_policy import cli_collection_policy, collection_scope
 
     policy = cli_collection_policy()

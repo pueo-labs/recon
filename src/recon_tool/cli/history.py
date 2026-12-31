@@ -2,6 +2,18 @@
 
 from __future__ import annotations
 
+__lazy_modules__: frozenset[str] = frozenset(
+    {
+        "dataclasses",
+        "json",
+        "recon_tool.cli.shared",
+        "recon_tool.exit_codes",
+        "recon_tool.formatter",
+        "recon_tool.history",
+        "recon_tool.validator",
+    }
+)
+
 import json
 from dataclasses import asdict
 from pathlib import Path
@@ -15,7 +27,6 @@ from recon_tool.exit_codes import EXIT_INTERNAL, EXIT_VALIDATION
 from recon_tool.formatter import get_console, render_error
 from recon_tool.history import (
     UNTRUSTED_DATA_NOTICE,
-    VALID_HISTORY_SOURCE_ROLES,
     HistoryCompareOptions,
     HistoryListQuery,
     HistoryRunSummary,
@@ -28,6 +39,7 @@ from recon_tool.history import (
     list_runs,
     prune_history,
 )
+from recon_tool.history_models import VALID_HISTORY_SOURCE_ROLES
 from recon_tool.validator import strip_control_chars
 
 history_app = typer.Typer(

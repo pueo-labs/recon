@@ -19,6 +19,7 @@ deterministic and bounded.
 from __future__ import annotations
 
 import logging
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -26,6 +27,7 @@ from typing import Any, Literal
 import yaml
 
 from recon_tool.validator import host_has_suffix, is_domain_shaped
+from recon_tool.yaml_loader import yaml_safe_load
 
 logger = logging.getLogger(__name__)
 
@@ -196,7 +198,7 @@ def _load_from_path(path: Path) -> list[ChainMotif]:
             logger.warning("Motif file %s exceeds %d bytes, skipped", path, _MAX_MOTIF_YAML_BYTES)
             return []
         text = path.read_text(encoding="utf-8")
-        loaded = yaml.safe_load(text)
+        loaded = yaml_safe_load(text)
     except (yaml.YAMLError, OSError, RecursionError) as exc:
         logger.warning("Failed to load motifs from %s: %s", path, exc)
         return []
@@ -234,6 +236,7 @@ class _MotifCacheState:
     motifs: tuple[ChainMotif, ...] | None = None
 
 
+_cache_lock = threading.RLock()
 _cache_state = _MotifCacheState()
 
 
@@ -245,22 +248,23 @@ def load_motifs(reload: bool = False) -> tuple[ChainMotif, ...]:
     Cached after first call; pass ``reload=True`` to refresh after a
     user-config change.
     """
-    if not reload and _cache_state.motifs is not None:
-        return _cache_state.motifs
-    motifs: list[ChainMotif] = []
-    seen_names: set[str] = set()
-    for path in (_BUILTIN_PATH, *_user_paths()):
-        for m in _load_from_path(path):
-            if m.name in seen_names:
-                continue
-            seen_names.add(m.name)
-            motifs.append(m)
+    with _cache_lock:
+        if not reload and _cache_state.motifs is not None:
+            return _cache_state.motifs
+        motifs: list[ChainMotif] = []
+        seen_names: set[str] = set()
+        for path in (_BUILTIN_PATH, *_user_paths()):
+            for m in _load_from_path(path):
+                if m.name in seen_names:
+                    continue
+                seen_names.add(m.name)
+                motifs.append(m)
+                if len(motifs) >= MAX_MOTIFS:
+                    break
             if len(motifs) >= MAX_MOTIFS:
                 break
-        if len(motifs) >= MAX_MOTIFS:
-            break
-    _cache_state.motifs = tuple(motifs)
-    return _cache_state.motifs
+        _cache_state.motifs = tuple(motifs)
+        return _cache_state.motifs
 
 
 def _marker_matches(marker: _MotifMarker, hop: str) -> bool:

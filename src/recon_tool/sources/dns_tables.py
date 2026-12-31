@@ -487,6 +487,17 @@ def ct_failure_outcome(failures: dict[str, int]) -> str:
     return "cache_miss"
 
 
+def ns_pattern_matches(host: str, pattern: str) -> bool:
+    """Match NS suffixes and legacy provider-label fragments safely."""
+    normalized_pattern = pattern.lower().rstrip(".")
+    if "." in normalized_pattern:
+        return host_has_suffix(host, normalized_pattern)
+    return any(
+        label == normalized_pattern or label.startswith(f"{normalized_pattern}-")
+        for label in host.lower().rstrip(".").split(".")
+    )
+
+
 def cname_pattern_matches(host: str, pattern: str) -> bool:
     """Match whole-domain CNAME patterns by labels and regex patterns as regex."""
     normalized_pattern = pattern.lower().rstrip(".")
@@ -602,7 +613,7 @@ HOSTING_PTR_PATTERNS: tuple[tuple[str, str, str, str | None], ...] = (
     ("elb.amazonaws.com", "AWS ELB", "aws-elb", r"[a-z]{2}-[a-z]+-\d+"),
     ("amazonaws.com", "AWS", "aws-compute", None),
     ("r.cloudfront.net", "AWS CloudFront", "aws-cloudfront", None),
-    ("cloudapp.azure.com", "Azure VM", "azure-vm", r"[a-z0-9-]+(?=\.cloudapp\.azure\.com$)"),
+    ("cloudapp.azure.com", "Azure VM", "azure-vm", r"([a-z0-9-]+)\.cloudapp\.azure\.com$"),
     ("cloudapp.net", "Azure VM (legacy)", "azure-vm", None),
     ("bc.googleusercontent.com", "GCP Compute Engine", "gcp-compute", None),
     ("googleusercontent.com", "GCP Compute Engine", "gcp-compute", None),

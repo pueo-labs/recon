@@ -26,6 +26,7 @@ from typing import Any
 import yaml
 
 from recon_tool.models import MetadataCondition, SignalContext
+from recon_tool.yaml_loader import yaml_safe_load
 
 logger = logging.getLogger("recon")
 
@@ -35,6 +36,7 @@ __all__ = [
     "canonicalize_signal_observation",
     "evaluate_signals",
     "load_signals",
+    "matched_signal_slugs",
     "public_signal_names",
     "reload_signals",
     "reportable_signals",
@@ -410,7 +412,7 @@ def _load_from_path(path: Path) -> list[Signal]:
         return []
     source = str(path)
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = yaml_safe_load(path.read_text(encoding="utf-8"))
     except (yaml.YAMLError, OSError) as exc:
         logger.warning("Failed to load signals from %s: %s", source, exc)
         return []
@@ -584,6 +586,36 @@ def _evaluate_metadata_condition(condition: MetadataCondition, context: SignalCo
     return False
 
 
+def matched_signal_slugs(signal: Signal, context: SignalContext) -> list[str] | None:
+    """Return matched candidate slugs after applying ``exclude_matches_in_primary``.
+
+    Returns ``None`` when ``exclude_matches_in_primary`` is set and neither a
+    primary nor a likely primary email provider is known (so the signal cannot
+    fire).
+    """
+    matched = [slug for slug in signal.candidates if slug in context.detected_slugs]
+    if not signal.exclude_matches_in_primary:
+        return matched
+    combined_primary = " | ".join(
+        p
+        for p in (
+            context.primary_email_provider,
+            context.likely_primary_email_provider,
+        )
+        if p
+    )
+    if not combined_primary:
+        return None
+    combined_primary_lower = combined_primary.lower()
+    filtered: list[str] = []
+    for slug in matched:
+        display = _PROVIDER_SLUG_DISPLAY_NAMES.get(slug, "")
+        if bool(display) and display.lower() in combined_primary_lower:
+            continue
+        filtered.append(slug)
+    return filtered
+
+
 def _evaluate_single_signal(signal: Signal, context: SignalContext) -> SignalMatch | None:
     """Evaluate a single signal against the context, returning a match or None.
 
@@ -593,32 +625,11 @@ def _evaluate_single_signal(signal: Signal, context: SignalContext) -> SignalMat
     if signal.contradicts and any(slug in context.detected_slugs for slug in signal.contradicts):
         return None
 
-    # Check slug matches (if signal has candidates)
-    matched = [slug for slug in signal.candidates if slug in context.detected_slugs]
-
-    # Optionally filter out matches whose display name is already present
-    # in the known primary email provider. Used by signals like "Legacy
-    # Provider Residue" to avoid flagging the current primary as residue
-    # of itself. The check considers both the strict primary (from MX) and
-    # the inferred likely_primary (from DKIM/identity evidence on
-    # gateway-fronted domains). When exclude_matches_in_primary is set and
-    # neither is known, the signal refuses to fire — a residue claim
-    # requires a known primary to be residue against.
-    if signal.exclude_matches_in_primary:
-        combined_primary = " | ".join(
-            p
-            for p in (
-                context.primary_email_provider,
-                context.likely_primary_email_provider,
-            )
-            if p
-        )
-        if not combined_primary:
-            return None
-        combined_primary_lower = combined_primary.lower()
-        matched = [
-            slug for slug in matched if _PROVIDER_SLUG_DISPLAY_NAMES.get(slug, "").lower() not in combined_primary_lower
-        ]
+    # Check slug matches (if signal has candidates), applying
+    # exclude_matches_in_primary when set.
+    matched = matched_signal_slugs(signal, context)
+    if matched is None:
+        return None
 
     slug_satisfied = len(matched) >= signal.min_matches
 

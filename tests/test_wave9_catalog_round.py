@@ -90,12 +90,18 @@ _WAVE9_DATED_RULES = (
         "https://www.cisa.gov/news-events/directives/bod-18-01-enhance-email-and-web-security",
         "2026-12-31",
     ),
+    (
+        "ping-identity",
+        "txt",
+        "^pingoneemail=",
+        "https://docs.pingidentity.com/pingone/settings/p1_set_up_trusted_email_domain.html",
+        "2026-12-31",
+    ),
 )
 
 _WAVE9_EDITORIAL_RULES = (
     ("docker", "txt", "^docker-verification="),
     ("dropbox", "txt", "^dropbox-domain-verification="),
-    ("ping-identity", "txt", "pingoneemail="),
     ("wiz", "txt", "^wiz-domain-verification="),
     ("github", "txt", "^github-site-verification="),
     ("github", "txt", "^_github-pages-challenge"),
@@ -295,3 +301,4 @@ def test_wave9_ping_identity_txt_positive_and_case_folding() -> None:
         matched = match_txt(candidate, patterns)
         assert matched is not None
         assert matched.slug == "ping-identity"
+    assert match_txt("note=pingoneemail=synthetictoken007", patterns) is None

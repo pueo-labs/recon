@@ -279,7 +279,15 @@ def _mta_sts_component(
     mode = observed.mta_sts_mode
     refs = mta_sts_mode_evidence(info, mode) if mode in {"enforce", "testing", "none"} else ()
     txt_refs = mta_sts_txt_evidence(info)
-    declared = SVC_MTA_STS in info.services or bool({"mta-sts", "mta-sts-enforce"} & set(info.slugs))
+    invalid_policy_refs = evidence_refs(
+        tuple(
+            record
+            for record in info.evidence
+            if record.source_type.upper() == "MTA_STS_POLICY" and record.slug == "mta-sts-invalid"
+        )
+    )
+    unresolved_refs = tuple(dict.fromkeys((*txt_refs, *invalid_policy_refs)))
+    declared = SVC_MTA_STS in info.services or bool({"mta-sts", "mta-sts-enforce", "mta-sts-invalid"} & set(info.slugs))
     if not observed.mta_sts_available:
         state: ExposureIndexState = "unavailable"
         points = 0
@@ -304,7 +312,7 @@ def _mta_sts_component(
         _ComponentProof(
             dependencies=(_dependency("mta_sts_mode", mode, mode),),
             scope=scope,
-            evidence=refs or txt_refs,
+            evidence=refs or unresolved_refs,
         ),
     )
 

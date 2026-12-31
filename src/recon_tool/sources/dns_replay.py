@@ -32,10 +32,11 @@ from recon_tool.sources.dns_tables import (
     cname_pattern_matches,
     is_spf_record,
     match_spf_targets,
+    ns_pattern_matches,
     select_spf_record,
     spf_targets,
 )
-from recon_tool.validator import host_has_suffix, is_domain_shaped
+from recon_tool.validator import host_has_suffix
 
 if TYPE_CHECKING:
     from recon_tool.fingerprints import Fingerprint
@@ -68,13 +69,11 @@ def _record_match(
     for detection in sorted(detections, key=lambda item: -len(item.pattern)):
         if regex:
             matched = cname_pattern_matches(candidate, detection.pattern)
+        elif record_type == "NS":
+            matched = ns_pattern_matches(target, detection.pattern)
         else:
-            # Match the live detector: compare DNS labels, not raw text. A
-            # substring test attributed a lookalike such as
-            # ``vendor.com.attacker-controlled.test`` to the vendor, which the
-            # live path documents as the reason it uses suffix matching.
-            pattern = detection.pattern.lower().rstrip(".")
-            matched = host_has_suffix(target, pattern) if is_domain_shaped(pattern) else pattern in candidate
+            # Match the live MX detector: compare DNS labels on suffix boundaries.
+            matched = host_has_suffix(target, detection.pattern.lower().rstrip("."))
         if not matched:
             continue
         ctx.add(

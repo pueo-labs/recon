@@ -2,6 +2,20 @@
 
 from __future__ import annotations
 
+__lazy_modules__: frozenset[str] = frozenset(
+    {
+        "asyncio",
+        "datetime",
+        "json",
+        "recon_tool.cli.batch",
+        "recon_tool.cli.shared",
+        "recon_tool.ct_queue",
+        "recon_tool.exit_codes",
+        "recon_tool.formatter",
+        "recon_tool.validator",
+    }
+)
+
 import asyncio
 import json
 import sys

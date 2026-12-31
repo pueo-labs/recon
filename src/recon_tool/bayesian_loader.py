@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import math
+import threading
 from dataclasses import replace
 from itertools import product
 from pathlib import Path
@@ -20,6 +21,7 @@ from typing import Any
 import yaml
 
 from recon_tool.bayesian_models import BayesianNetwork, CalibrationSettings, Evidence, Node
+from recon_tool.yaml_loader import yaml_safe_load
 
 logger = logging.getLogger(__name__)
 
@@ -28,15 +30,36 @@ logger = logging.getLogger(__name__)
 # / ``load_priors_override`` for testing.
 _DEFAULT_NETWORK_PATH = Path(__file__).resolve().parent / "data" / "bayesian_network.yaml"
 
+_network_cache_lock = threading.RLock()
+_network_cache: dict[tuple[Path, int, int], BayesianNetwork] = {}
+_MAX_NETWORK_CACHE_ENTRIES = 16
+
+
+def clear_network_cache() -> None:
+    """Drop cached parsed Bayesian networks."""
+    with _network_cache_lock:
+        _network_cache.clear()
+
 
 def load_network(path: Path | None = None) -> BayesianNetwork:
     """Load and validate the Bayesian network YAML.
 
+    Results are cached per ``(resolved_path, mtime_ns, size)`` under an
+    ``RLock`` so repeated inference calls do not re-parse the same immutable
+    network definition while still noticing on-disk edits immediately.
+
     Raises ``ValueError`` for malformed schema (unknown parents,
     missing CPT entries, cycles, probabilities outside [0, 1]).
     """
-    target = path or _DEFAULT_NETWORK_PATH
-    raw = yaml.safe_load(target.read_text(encoding="utf-8"))
+    target = (path or _DEFAULT_NETWORK_PATH).resolve()
+    stat = target.stat()
+    cache_key = (target, stat.st_mtime_ns, stat.st_size)
+    with _network_cache_lock:
+        cached = _network_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+    raw = yaml_safe_load(target.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raise ValueError(f"bayesian_network: expected mapping at top level, got {type(raw).__name__}")
 
@@ -57,7 +80,12 @@ def load_network(path: Path | None = None) -> BayesianNetwork:
     # Validate: parents reference known nodes, DAG, CPT covers all parent assignments.
     _validate_topology(nodes)
 
-    return BayesianNetwork(version=version, nodes=tuple(nodes), calibration=calibration)
+    network = BayesianNetwork(version=version, nodes=tuple(nodes), calibration=calibration)
+    with _network_cache_lock:
+        if len(_network_cache) >= _MAX_NETWORK_CACHE_ENTRIES:
+            _network_cache.clear()
+        _network_cache[cache_key] = network
+    return network
 
 
 def _parse_calibration(raw: Any) -> CalibrationSettings:
@@ -308,7 +336,7 @@ def load_priors_override(path: Path | None = None) -> dict[str, float]:
     if not target.exists():
         return {}
     try:
-        raw = yaml.safe_load(target.read_text(encoding="utf-8"))
+        raw = yaml_safe_load(target.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
         logger.warning("priors override at %s could not be read: %s", target, exc)
         return {}
