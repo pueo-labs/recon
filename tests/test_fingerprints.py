@@ -345,12 +345,29 @@ class TestMatchTxt:
         assert "Microsoft" in result.name
 
     def test_all_matches_preserves_same_record_corroboration(self):
-        patterns = get_txt_patterns()
-        result = match_txt_all("crowdstrike-falcon-site-verification=abc123", patterns)
+        from recon_tool.fingerprints import Detection
 
-        crowdstrike_patterns = [match.pattern for match in result if match.slug == "crowdstrike"]
-        assert "^crowdstrike-falcon-site-verification=" in crowdstrike_patterns
-        assert "crowdstrike" in crowdstrike_patterns
+        patterns = [
+            Detection(
+                pattern="^vendor-site-verification=",
+                name="Vendor",
+                slug="vendor",
+                category="Security",
+                confidence="high",
+            ),
+            Detection(
+                pattern="vendor-site",
+                name="Vendor",
+                slug="vendor",
+                category="Security",
+                confidence="high",
+            ),
+        ]
+        result = match_txt_all("vendor-site-verification=abc123", patterns)
+
+        matched_patterns = [match.pattern for match in result if match.slug == "vendor"]
+        assert "^vendor-site-verification=" in matched_patterns
+        assert "vendor-site" in matched_patterns
 
     def test_all_matches_honors_length_bound(self):
         patterns = get_txt_patterns()

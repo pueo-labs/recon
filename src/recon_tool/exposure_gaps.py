@@ -98,7 +98,9 @@ def mta_sts_txt_evidence(info: TenantInfo) -> tuple[EvidenceReference, ...]:
     """Return one syntactically valid retained MTA-STS TXT declaration."""
     records = tuple(
         dict.fromkeys(
-            record for record in info.evidence if record.source_type.upper() == "MTA_STS" and record.slug == "mta-sts"
+            record
+            for record in info.evidence
+            if record.source_type.upper() == "MTA_STS" and record.slug in {"mta-sts", "mta-sts-invalid"}
         )
     )
     selected = select_mta_sts_record(record.raw_value for record in records)
@@ -380,11 +382,17 @@ def detect_missing_controls(info: TenantInfo, *, applicability: MailApplicabilit
 
     # A valid TXT declaration activates the HTTP observation. A stable HTTP
     # response without one valid mode is distinct from the DNS-only absence.
+    has_valid_mta_sts_policy = any(e.slug != "mta-sts-invalid" for e in mta_sts_policy_evidence)
+    invalid_mta_sts_policy_refs = tuple(
+        EvidenceReference(record.source_type, record.raw_value, record.rule_name, record.slug)
+        for record in mta_sts_policy_evidence
+        if record.slug == "mta-sts-invalid"
+    )
     if (
         mta_sts_policy_scopes_available
         and info.mta_sts_mode is None
         and mta_sts_txt_refs
-        and not mta_sts_policy_evidence
+        and not has_valid_mta_sts_policy
     ):
         gaps.append(
             _gap(
@@ -399,7 +407,7 @@ def detect_missing_controls(info: TenantInfo, *, applicability: MailApplicabilit
                 severity="medium",
                 observation="MTA-STS TXT declaration observed without a valid policy mode",
                 recommendation="Consider reviewing the published MTA-STS policy document",
-                evidence=mta_sts_txt_refs,
+                evidence=tuple(dict.fromkeys((*mta_sts_txt_refs, *invalid_mta_sts_policy_refs))),
             )
         )
 

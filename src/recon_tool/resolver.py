@@ -436,6 +436,12 @@ async def _enrich_from_related(
         insight_claims_out=enriched_claims,
         name_nxdomain=info.dns_name_status == "nxdomain",
     )
+    for existing in reversed(info.insights):
+        if existing.startswith("Conflicting tenant IDs detected:") and existing not in enriched_insights:
+            enriched_insights.insert(0, existing)
+    for observation in info.lexical_observations:
+        if observation not in enriched_insights:
+            enriched_insights.append(observation)
 
     # Build enriched TenantInfo, keeping identity fields and updating
     # services, slugs, and insights.

@@ -418,14 +418,14 @@ async def explain_signal(
 
     from recon_tool.collection_view import collection_observable_evidence, collection_observable_info
     from recon_tool.email_security import signal_context_from_observable_info, signal_context_metadata
-    from recon_tool.signals import evaluate_signals
+    from recon_tool.signals import evaluate_signals, matched_signal_slugs
 
     info = collection_observable_info(info)
     observable_evidence = collection_observable_evidence(info)
     context = signal_context_from_observable_info(info)
     signal_matches = evaluate_signals(context)
     fired = any(m.name == sig.name for m in signal_matches)
-    matched_slugs = [slug for slug in sig.candidates if slug in context.detected_slugs]
+    matched_slugs = matched_signal_slugs(sig, context) or []
 
     # Build domain-specific weakening conditions
     from recon_tool.explanation import _weakening_conditions_for_signal  # pyright: ignore[reportPrivateUsage]

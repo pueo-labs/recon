@@ -10,6 +10,18 @@ facade. Imports the shared cli helpers / formatter; never imports cli.py.
 
 from __future__ import annotations
 
+__lazy_modules__: frozenset[str] = frozenset(
+    {
+        "asyncio",
+        "recon_tool.cache_paths",
+        "recon_tool.cli.batch_summary",
+        "recon_tool.cli.shared",
+        "recon_tool.exit_codes",
+        "recon_tool.formatter",
+        "recon_tool.validator",
+    }
+)
+
 import asyncio
 import io
 import logging
@@ -205,8 +217,7 @@ async def discover(
             render_error(f"Cannot write output file {out}: target must not be a symbolic link")
             raise typer.Exit(code=EXIT_VALIDATION) from None
         try:
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(payload, encoding="utf-8")
+            _write_text_atomic(out, payload)
         except OSError as exc:
             # A bad --output path (a directory, read-only, or missing
             # permission) is a user error, not a recon bug: report it cleanly
@@ -214,6 +225,30 @@ async def discover(
             render_error(f"Cannot write output file {out}: {exc}")
             raise typer.Exit(code=EXIT_VALIDATION) from None
         typer.echo(f"wrote {out} ({len(candidates)} candidates)", err=True)
+
+
+def _write_text_atomic(path: Path, payload: str) -> None:
+    """Write ``payload`` via a sibling temp file and atomic ``os.replace``."""
+    import contextlib
+    import os
+    import tempfile
+
+    if is_redirect_path(path):
+        raise OSError(f"target must not be a symbolic link: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        if is_redirect_path(path):
+            raise OSError(f"target must not be a symbolic link: {path}")
+        os.replace(temporary_name, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(temporary_name)
+        raise
 
 
 def batch_validate_flags(

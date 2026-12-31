@@ -16,7 +16,7 @@ from recon_tool.exposure_models import HardeningControl, HardeningStatus
 from recon_tool.models import TenantInfo
 
 
-def _dmarc_hardening_control(info: TenantInfo, *, dmarc_available: bool, slugs: set[str]) -> HardeningControl:
+def _dmarc_hardening_control(info: TenantInfo, *, dmarc_available: bool) -> HardeningControl:
     """Credit DMARC only when the effective policy enforces.
 
     A published ``p=none`` record, and a stricter ``p=`` whose ``pct`` or
@@ -42,7 +42,7 @@ def _dmarc_hardening_control(info: TenantInfo, *, dmarc_available: bool, slugs: 
         name="DMARC",
         present=present,
         detail=detail,
-        evidence=_build_evidence_refs(info, {"dmarc"} & slugs) if observed else (),
+        evidence=_build_evidence_refs(info, {"dmarc"}) if observed else (),
     )
 
 
@@ -51,9 +51,7 @@ def compute_hardening_status(info: TenantInfo, *, applicability: MailApplicabili
     observed = observability.ObservableEmailState.from_info(info)
     services_set = observed_email_control_services(info.evidence)
     slugs_set = set(info.slugs)
-    controls: list[HardeningControl] = [
-        _dmarc_hardening_control(info, dmarc_available=observed.dmarc_available, slugs=slugs_set)
-    ]
+    controls: list[HardeningControl] = [_dmarc_hardening_control(info, dmarc_available=observed.dmarc_available)]
 
     # DKIM
     dkim_available = observed.dkim_available
@@ -74,10 +72,14 @@ def compute_hardening_status(info: TenantInfo, *, applicability: MailApplicabili
     mta_available = observed.mta_sts_available
     mta_declared_off = mta_available and info.mta_sts_mode == "none"
     mta_present = mta_available and info.mta_sts_mode is not None and not mta_declared_off
+    mta_txt_refs = gap_detection.mta_sts_txt_evidence(info)
+    mta_txt_only = mta_available and info.mta_sts_mode is None and bool(mta_txt_refs)
     if not mta_available:
         mta_detail = "source unavailable"
     elif mta_declared_off:
         mta_detail = "policy published with mode none (not in effect)"
+    elif mta_txt_only:
+        mta_detail = "TXT observed without valid policy"
     else:
         mta_detail = info.mta_sts_mode or "not configured"
     controls.append(
@@ -85,8 +87,8 @@ def compute_hardening_status(info: TenantInfo, *, applicability: MailApplicabili
             name="MTA-STS",
             present=mta_present,
             detail=mta_detail,
-            evidence=_build_evidence_refs(info, {"mta-sts", "mta-sts-enforce"} & slugs_set)
-            if mta_present or mta_declared_off
+            evidence=_build_evidence_refs(info, {"mta-sts", "mta-sts-enforce", "mta-sts-invalid"})
+            if mta_present or mta_declared_off or mta_txt_only
             else (),
         )
     )
@@ -99,7 +101,7 @@ def compute_hardening_status(info: TenantInfo, *, applicability: MailApplicabili
             name="BIMI",
             present=bimi_present,
             detail=("configured" if bimi_present else "not configured") if bimi_available else "source unavailable",
-            evidence=_build_evidence_refs(info, {"bimi"} & slugs_set) if bimi_present else (),
+            evidence=_build_evidence_refs(info, {"bimi"}) if bimi_present else (),
         )
     )
 

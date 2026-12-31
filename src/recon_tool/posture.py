@@ -24,6 +24,7 @@ import yaml
 from recon_tool.constants import effective_dmarc_policy, email_security_score
 from recon_tool.models import Observation, PostureMetadataDependency, TenantInfo
 from recon_tool.posture_models import metadata_predicate_satisfied
+from recon_tool.yaml_loader import yaml_safe_load
 
 logger = logging.getLogger("recon")
 
@@ -233,7 +234,7 @@ def _load_from_path(path: Path) -> list[_PostureRule]:
         return []
     source = str(path)
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = yaml_safe_load(path.read_text(encoding="utf-8"))
     except (yaml.YAMLError, OSError) as exc:
         logger.warning("Failed to load posture rules from %s: %s", source, exc)
         return []

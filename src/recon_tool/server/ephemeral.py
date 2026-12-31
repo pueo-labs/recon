@@ -19,7 +19,7 @@ from recon_tool.formatter import format_tenant_dict
 from recon_tool.mcp_client.sdk_compat import ToolError, tool_annotations
 from recon_tool.server.app import internal_lookup_error, invalid_domain_message, mcp
 from recon_tool.server.runtime import cache, cache_get, cache_refresh_info
-from recon_tool.validator import validate_domain
+from recon_tool.validator import strip_control_chars, validate_domain
 
 logger = logging.getLogger("recon")
 
@@ -340,8 +340,9 @@ async def inject_ephemeral_fingerprint(
     }
     validated = _validate_fingerprint(fp_dict, "ephemeral")
     if validated is None:
+        safe_name = strip_control_chars(name, max_len=64)
         raise ToolError(
-            f"Validation failed for fingerprint '{name}'. Check detection types, patterns, and confidence level."
+            f"Validation failed for fingerprint '{safe_name}'. Check detection types, patterns, and confidence level."
         )
 
     # Ephemeral injection goes through the same specificity gate
@@ -414,7 +415,10 @@ async def clear_ephemeral_fingerprints() -> EphemeralClearResult:
 
     Returns confirmation with the count of fingerprints removed.
     """
+    from dataclasses import replace
+
     from recon_tool.fingerprints import clear_ephemeral, get_ephemeral
+    from recon_tool.fusion_apply import apply_fusion
     from recon_tool.merger import merge_results
     from recon_tool.sources.dns_replay import remove_fingerprint_projection
 
@@ -426,7 +430,14 @@ async def clear_ephemeral_fingerprints() -> EphemeralClearResult:
                 continue
             stripped_results = tuple(remove_fingerprint_projection(result, removed) for result in results)
             try:
-                refreshed = merge_results(list(stripped_results), domain)
+                refreshed = apply_fusion(
+                    replace(
+                        merge_results(list(stripped_results), domain),
+                        resolved_at=_info.resolved_at,
+                        resolution_vantage=_info.resolution_vantage,
+                        resolution_policy_id=_info.resolution_policy_id,
+                    )
+                )
             except Exception:
                 logger.exception(
                     "Failed to remove cleared ephemeral projections for %s",
@@ -495,17 +506,21 @@ async def reevaluate_domain(domain: str) -> LookupResult:
     # Replay retained DNS observations through the current fingerprint catalog,
     # then re-run the merge pipeline. The original source results stay in the
     # cache so clearing process-local fingerprints removes their projection.
+    from dataclasses import replace
+
+    from recon_tool.fusion_apply import apply_fusion
     from recon_tool.merger import merge_results
     from recon_tool.sources.dns_replay import replay_cached_dns_fingerprints
 
     try:
         replayed_results = [replay_cached_dns_fingerprints(result) for result in results]
-        from dataclasses import replace
-
-        new_info = replace(
-            merge_results(replayed_results, validated),
-            resolution_vantage=_info.resolution_vantage,
-            resolution_policy_id=_info.resolution_policy_id,
+        new_info = apply_fusion(
+            replace(
+                merge_results(replayed_results, validated),
+                resolved_at=_info.resolved_at,
+                resolution_vantage=_info.resolution_vantage,
+                resolution_policy_id=_info.resolution_policy_id,
+            )
         )
     except Exception as exc:
         request_id = uuid.uuid4().hex[:12]

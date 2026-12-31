@@ -760,9 +760,10 @@ async def _doctor_ct_checks() -> list[DoctorCheck]:
     """Probe crt.sh, then CertSpotter, once each for the reserved example.com name."""
     import httpx
 
+    from recon_tool.http import http_client
     from recon_tool.sources.cert_providers import CertSpotterProvider
 
-    async with httpx.AsyncClient(timeout=8.0) as client:
+    async with http_client(timeout=8.0, retry_transient=False) as client:
         try:
             resp = await client.get("https://crt.sh/?q=%.example.com&output=json")
             crtsh = _doctor_ct_status(CT_CHECK_NAME, resp.status_code)

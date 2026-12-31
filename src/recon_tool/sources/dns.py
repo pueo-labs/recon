@@ -352,6 +352,7 @@ async def lightweight_subdomain_lookup(subdomain: str) -> SourceResult:
         )
     except Exception as exc:
         return SourceResult(source_name="dns_records", error=str(exc), source_unavailable=True)
+    ctx.enforce_match_mode_all()
     return SourceResult(
         source_name="dns_records",
         detected_services=tuple(sorted(ctx.services)),
@@ -383,6 +384,7 @@ async def medium_subdomain_lookup(subdomain: str) -> SourceResult:
         )
     except Exception as exc:
         return SourceResult(source_name="dns_records", error=str(exc), source_unavailable=True)
+    ctx.enforce_match_mode_all()
     return SourceResult(
         source_name="dns_records",
         detected_services=tuple(sorted(ctx.services)),
@@ -679,39 +681,49 @@ async def _classify_related_surface(ctx: _DetectionCtx, queried_domain: str) -> 
 
         primary = application if application is not None else infrastructure
         if primary is None:
-            # Defensive: control flow above guarantees at least one match,
-            # but the type checker can't prove it. Skip rather than crash.
             continue
         infra = infrastructure if (application is not None and infrastructure is not None) else None
+        _record_surface_attribution(ctx, host, chain, primary, infra)
 
-        ctx.surface_attributions.append(
-            SurfaceAttribution(
-                subdomain=host,
-                primary_slug=primary.slug,
-                primary_name=primary.name,
-                primary_tier=primary.tier,
-                infra_slug=infra.slug if infra is not None else None,
-                infra_name=infra.name if infra is not None else None,
-            )
-        )
 
-        # Emit an EvidenceRecord so --explain and JSON consumers can trace
-        # the resolution path. We deliberately do NOT union the slug or
-        # service name into ctx.services / ctx.slugs: apex DNS evidence
-        # and subdomain CNAME-chain evidence answer different questions
-        # ("what does the org use" vs "what is each subdomain hosting"),
-        # and conflating them in the apex Services block makes the default
-        # panel double-count items that already show up under the
-        # Subdomain summary line.
-        chain_repr = f"{host}: " + " -> ".join(chain)
-        ctx.evidence.append(
-            EvidenceRecord(
-                source_type="CNAME",
-                raw_value=chain_repr,
-                rule_name=primary.name,
-                slug=primary.slug,
-            )
+def _record_surface_attribution(
+    ctx: _DetectionCtx,
+    host: str,
+    chain: list[str],
+    primary: Any,
+    infra: Any | None,
+) -> None:
+    """Record surface attribution, match bookkeeping, and CNAME evidence."""
+    ctx.record_fp_match(primary.slug, "cname_target", primary.pattern)
+    if infra is not None:
+        ctx.record_fp_match(infra.slug, "cname_target", infra.pattern)
+    ctx.surface_attributions.append(
+        SurfaceAttribution(
+            subdomain=host,
+            primary_slug=primary.slug,
+            primary_name=primary.name,
+            primary_tier=primary.tier,
+            infra_slug=infra.slug if infra is not None else None,
+            infra_name=infra.name if infra is not None else None,
         )
+    )
+    # Emit an EvidenceRecord so --explain and JSON consumers can trace
+    # the resolution path. We deliberately do NOT union the slug or
+    # service name into ctx.services / ctx.slugs: apex DNS evidence
+    # and subdomain CNAME-chain evidence answer different questions
+    # ("what does the org use" vs "what is each subdomain hosting"),
+    # and conflating them in the apex Services block makes the default
+    # panel double-count items that already show up under the
+    # Subdomain summary line.
+    chain_repr = f"{host}: " + " -> ".join(chain)
+    ctx.evidence.append(
+        EvidenceRecord(
+            source_type="CNAME",
+            raw_value=chain_repr,
+            rule_name=primary.name,
+            slug=primary.slug,
+        )
+    )
 
 
 # ── Main source class ──────────────────────────────────────────────────

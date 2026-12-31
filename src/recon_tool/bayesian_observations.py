@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from recon_tool.constants import effective_dmarc_policy
+from recon_tool.merger_tables import GATEWAY_SLUGS
 from recon_tool.source_status import SourceStatus
 
 
@@ -50,7 +51,7 @@ def _role_observations(info: object, evidence: tuple[object, ...]) -> set[str]:
     if getattr(info, "email_gateway", None) is not None and _has_evidence(
         evidence,
         frozenset({"MX"}),
-        frozenset({"proofpoint", "mimecast", "barracuda"}),
+        GATEWAY_SLUGS,
     ):
         observed.add("email_gateway_mx_observed")
     if _has_evidence(

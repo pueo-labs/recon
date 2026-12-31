@@ -74,6 +74,17 @@ fingerprints:
       the SSO and custom-domain precondition. Does not prove active
       enrollment; verification can persist on a domain after the
       tenant is wound down.
+  - type: cname_target
+    pattern: instructure.com
+    tier: application
+    reference: https://instructure.my.site.com/ChannelPartners/s/sales-desk/selling-services?language=en_US
+    verified: '2026-12-31'
+    description: >-
+      Subdomain CNAME target terminating in Instructure's documented
+      `instructure.com` Canvas LMS vanity-domain suffix
+      (`<institution>-vanity.instructure.com`). Observes DNS routing on the
+      queried related host only; does not establish active enrollment, SSO
+      depth, or account ownership.
 - name: Blackboard Learn
   slug: blackboard
   category: Education
@@ -218,6 +229,16 @@ fingerprints:
       managed service rather than self-hosted. Does not by itself
       indicate product mix; cross-check with the `blackbaud.com`
       chain.
+  - type: cname_target
+    pattern: blackbaud.com
+    tier: application
+    reference: https://kb.blackbaud.com/knowledgebase/articles/Article/199948
+    verified: '2026-12-31'
+    description: >-
+      Subdomain CNAME target terminating in Blackbaud's documented
+      `blackbaud.com` custom-domain suffix (`example.blackbaud.com`).
+      Observes DNS routing on the queried related host only; does not
+      distinguish specific Blackbaud products or establish account ownership.
 - name: Classy (GoFundMe)
   slug: classy
   parent_vendor: GoFundMe

@@ -4050,8 +4050,8 @@ fingerprints:
       line, or account ownership.
     reference: https://docs.netskope.com/en
 
-- name: Cato Networks
-  slug: cato-networks
+- name: Cato Networks (SASE)
+  slug: cato
   category: Security
   confidence: high
   product_family: Cato SASE
@@ -4060,7 +4060,12 @@ fingerprints:
   - type: cname_target
     pattern: cato-networks.com
     tier: infrastructure
-    description: Cato Networks SASE PoP endpoint; tenant traffic CNAMEs through Cato's named PoPs (``*.cato-networks.com``).
+    verified: '2026-12-31'
+    description: >-
+      Subdomain CNAME target terminating in `cato-networks.com` (unified
+      under the canonical `cato` slug matching `security.yaml`, `signals.yaml`,
+      and `posture.yaml`). Observes DNS routing on the queried related host
+      only; does not establish active SASE enforcement or account ownership.
     reference: https://www.catonetworks.com/
 
 - name: Palo Alto Prisma Access

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from recon_tool.absence import evaluate_absence_signals, evaluate_positive_absence
 from recon_tool.constants import effective_dmarc_policy
+from recon_tool.email_security import unavailable_signal_metadata_fields
 from recon_tool.insight_scopes import observation_scopes_available
 from recon_tool.insights import InsightContext, generate_insight_claims
 from recon_tool.merger_tables import SLUG_ACRONYMS, SLUG_HUMAN_NAMES, VARIANT_SLUG_PARENTS
@@ -118,6 +119,7 @@ def build_insights_with_signals(
         dmarc_pct=dmarc_pct,
         primary_email_provider=primary_email_provider,
         likely_primary_email_provider=likely_primary_email_provider,
+        unavailable_metadata_fields=unavailable_signal_metadata_fields(degraded_sources),
     )
     active_signals = evaluate_signals(signal_context)
     for signal in active_signals:

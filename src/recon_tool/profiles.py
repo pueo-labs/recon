@@ -65,6 +65,7 @@ from typing import Any
 import yaml
 
 from recon_tool.models import Observation, PostureMetadataDependency
+from recon_tool.yaml_loader import yaml_safe_load
 
 logger = logging.getLogger("recon")
 
@@ -294,7 +295,7 @@ def _load_all_profiles() -> dict[str, Profile]:
                         _MAX_PROFILE_YAML_BYTES,
                     )
                     continue
-                raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+                raw = yaml_safe_load(path.read_text(encoding="utf-8"))
             except (yaml.YAMLError, OSError, RecursionError) as exc:
                 logger.warning("Failed to load profile from %s: %s", path, exc)
                 continue

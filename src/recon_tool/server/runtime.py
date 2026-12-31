@@ -136,6 +136,7 @@ class _ServerRuntimeState:
         if existing is not None and existing[1].resolution_policy_id is not None:
             info = replace(
                 info,
+                resolved_at=existing[1].resolved_at,
                 resolution_vantage=existing[1].resolution_vantage,
                 resolution_policy_id=existing[1].resolution_policy_id,
             )
@@ -144,16 +145,20 @@ class _ServerRuntimeState:
         self.cache_policies[domain] = MCP_COLLECTION_POLICY.identity
 
     def remerge_cached_infos(self) -> None:
+        from recon_tool.fusion_apply import apply_fusion
         from recon_tool.merger import merge_results
 
         for domain, (_ts, _info, results) in list(self.cache.items()):
             if self.cache_get(domain) is None:
                 continue
             try:
-                refreshed = replace(
-                    merge_results(list(results), domain),
-                    resolution_vantage=_info.resolution_vantage,
-                    resolution_policy_id=_info.resolution_policy_id,
+                refreshed = apply_fusion(
+                    replace(
+                        merge_results(list(results), domain),
+                        resolved_at=_info.resolved_at,
+                        resolution_vantage=_info.resolution_vantage,
+                        resolution_policy_id=_info.resolution_policy_id,
+                    )
                 )
             except Exception:
                 logger.exception("Failed to refresh cached TenantInfo")

@@ -8,6 +8,16 @@ Built-ins use deterministic generated package data. Additive custom YAML under
 
 from __future__ import annotations
 
+__lazy_modules__: frozenset[str] = frozenset(
+    {
+        "yaml",
+        "recon_tool.fingerprint_artifact",
+        "recon_tool.fingerprint_index",
+        "recon_tool.regex_safety",
+        "recon_tool.yaml_loader",
+    }
+)
+
 import logging
 import re
 import threading
@@ -24,6 +34,7 @@ from recon_tool.fingerprint_index import clear_txt_pattern_index_cache, get_txt_
 from recon_tool.regex_safety import clear_compiled_regex_cache
 from recon_tool.regex_safety import validate_regex as _validate_regex
 from recon_tool.validator import has_no_control_chars, strip_control_chars
+from recon_tool.yaml_loader import yaml_safe_load
 
 logger = logging.getLogger("recon")
 
@@ -174,18 +185,12 @@ def _parse_detection_weight(raw_weight: Any, name: str, source: str) -> float:
         weight = float(raw_weight)
     except (TypeError, ValueError):
         logger.warning(
-            "Fingerprint %r detection has non-numeric weight %r in %s; defaulting to 1.0",
-            name,
-            raw_weight,
-            source,
+            "Fingerprint %r detection has non-numeric weight %r in %s; defaulting to 1.0", name, raw_weight, source
         )
         return 1.0
     if weight < 0.0 or weight > 1.0:
         logger.warning(
-            "Fingerprint %r detection has out-of-range weight %r in %s; defaulting to 1.0",
-            name,
-            raw_weight,
-            source,
+            "Fingerprint %r detection has out-of-range weight %r in %s; defaulting to 1.0", name, raw_weight, source
         )
         return 1.0
     return weight
@@ -197,10 +202,7 @@ def _parse_cname_target_tier(det: dict[str, Any], name: str, source: str) -> str
     if isinstance(raw_tier, str) and raw_tier in _VALID_CNAME_TARGET_TIERS:
         return raw_tier
     logger.warning(
-        "Fingerprint %r cname_target detection has invalid tier %r in %s; defaulting to application",
-        name,
-        raw_tier,
-        source,
+        "Fingerprint %r cname_target has invalid tier %r in %s; defaulting to application", name, raw_tier, source
     )
     return "application"
 
@@ -282,12 +284,14 @@ def _parse_fingerprint_fields(fp: dict[str, Any], name: str, source: str) -> tup
         )
         confidence = "medium"
     slug = fp.get("slug", name.lower().replace(" ", "-"))
-    if not isinstance(slug, str) or not slug:
-        logger.warning("Fingerprint %r has invalid slug %r in %s - skipped", name, slug, source)
+    if not isinstance(slug, str) or not slug or not has_no_control_chars(slug):
+        safe_slug = strip_control_chars(slug, 64) if isinstance(slug, str) else slug
+        logger.warning("Fingerprint %r has invalid slug %r in %s - skipped", name, safe_slug, source)
         return None
     category = fp.get("category", "Misc")
-    if not isinstance(category, str) or not category:
-        logger.warning("Fingerprint %r has invalid category %r in %s - skipped", name, category, source)
+    if not isinstance(category, str) or not category or not has_no_control_chars(category):
+        safe_cat = strip_control_chars(category, 64) if isinstance(category, str) else category
+        logger.warning("Fingerprint %r has invalid category %r in %s - skipped", name, safe_cat, source)
         return None
     m365 = fp.get("m365", False)
     if not isinstance(m365, bool):
@@ -340,27 +344,31 @@ def _validate_fingerprint(fp: dict[str, Any], source: str) -> Fingerprint | None
         logger.warning("Fingerprint %r has no valid detections in %s; skipped", name, source)
         return None
 
-    def _opt_str(field_name: str) -> str | None:
+    opt_values: dict[str, str | None] = {}
+    for field_name in ("provider_group", "display_group", "product_family", "parent_vendor", "bimi_org"):
         raw = fp.get(field_name)
-        if isinstance(raw, str):
-            cleaned = raw.strip()
-            if cleaned:
-                return cleaned
-        return None
-
-    return Fingerprint(
-        name=name,
-        slug=slug,
-        category=category,
-        confidence=confidence,
-        m365=m365,
-        detections=tuple(valid_detections),
-        provider_group=_opt_str("provider_group"),
-        display_group=_opt_str("display_group"),
-        match_mode=match_mode,
-        product_family=_opt_str("product_family"),
-        parent_vendor=_opt_str("parent_vendor"),
-        bimi_org=_opt_str("bimi_org"),
+        if isinstance(raw, str) and not has_no_control_chars(raw):
+            logger.warning("Fingerprint %r has control chars in %s in %s - skipped", name, field_name, source)
+            opt_values = {}
+            break
+        opt_values[field_name] = raw.strip() or None if isinstance(raw, str) else None
+    return (
+        None
+        if not opt_values
+        else Fingerprint(
+            name=name,
+            slug=slug,
+            category=category,
+            confidence=confidence,
+            m365=m365,
+            detections=tuple(valid_detections),
+            provider_group=opt_values["provider_group"],
+            display_group=opt_values["display_group"],
+            match_mode=match_mode,
+            product_family=opt_values["product_family"],
+            parent_vendor=opt_values["parent_vendor"],
+            bimi_org=opt_values["bimi_org"],
+        )
     )
 
 
@@ -371,8 +379,7 @@ def _load_from_path(path: Path) -> list[Fingerprint]:
 
     source = str(path)
     try:
-        text = path.read_text(encoding="utf-8")
-        loaded = yaml.safe_load(text)
+        loaded = yaml_safe_load(path.read_text(encoding="utf-8"))
     except (yaml.YAMLError, OSError) as exc:
         logger.warning("Failed to load fingerprints from %s: %s", source, exc)
         return []
@@ -383,10 +390,7 @@ def _load_from_path(path: Path) -> list[Fingerprint]:
     elif isinstance(loaded, list):
         raw = loaded
     else:
-        logger.warning(
-            "Unexpected YAML structure in %s; expected dict with 'fingerprints' key or list",
-            source,
-        )
+        logger.warning("Unexpected YAML structure in %s; expected dict with 'fingerprints' key or list", source)
         return []
 
     if not isinstance(raw, list):

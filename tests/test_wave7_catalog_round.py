@@ -91,7 +91,8 @@ async def test_wave7_zscaler_uses_match_mode_all_and_rejects_unrelated_txt_menti
         fp for fp in load_fingerprints() if fp.slug == "zscaler" and any(d.type == "txt" for d in fp.detections)
     ]
     assert len(zscaler_txt_entries) == 1
-    assert zscaler_txt_entries[0].match_mode == "all"
+    assert zscaler_txt_entries[0].match_mode == "any"
+    assert [rule.pattern for rule in zscaler_txt_entries[0].detections] == ["^zscaler-domain-verification="]
     assert all(not rule.verified for rule in zscaler_txt_entries[0].detections)
 
     monkeypatch.setattr(
