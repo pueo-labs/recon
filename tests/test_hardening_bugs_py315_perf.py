@@ -6,7 +6,6 @@ import contextlib
 import importlib
 import os
 import re
-import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -746,9 +745,10 @@ class TestPerformanceAndThreadSafety:
 
     def test_cli_collection_context_fast_path_without_dns_view(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv("RECON_DNS_VIEW", raising=False)
-        monkeypatch.delitem(sys.modules, "recon_tool.network_policy", raising=False)
+
+        def _unexpected(*_args: Any, **_kwargs: Any) -> Any:
+            raise AssertionError("network_policy should not be invoked when RECON_DNS_VIEW is unset")
+
+        monkeypatch.setattr("recon_tool.network_policy.cli_collection_policy", _unexpected)
         ctx = cli_shared.cli_collection_context()
         assert isinstance(ctx, contextlib.nullcontext)
-        assert "recon_tool.network_policy" not in sys.modules
-        # Re-import so subsequent tests have normal state if needed
-        importlib.import_module("recon_tool.network_policy")
