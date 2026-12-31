@@ -260,6 +260,14 @@ def test_documented_current_catalog_counts_match_the_generated_catalog() -> None
     for guide in ("docs/catalog-strategy.md", "docs/strategic-gap-audit.md"):
         assert share in " ".join(_read(guide).split())
 
+    readme = _read("README.md")
+    assert f"**{entries:,} vendor entries ({detections:,} rules)**" in readme
+    assert f"{entries:,} vendor entries and {detections:,} rules" in readme
+
+    pipeline_svg = _read("docs/assets/pipeline-overview.svg")
+    assert f"{entries:,}-entry detection catalog" in pipeline_svg
+    assert f"{entries:,} vendors, {detections:,} rules" in pipeline_svg
+
 
 def test_batch_csv_documentation_matches_runtime_contract() -> None:
     operational_contract = _read("docs/operational-contract.md")

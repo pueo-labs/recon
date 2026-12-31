@@ -438,13 +438,36 @@ review dispositions live in
 lookalike-rejection, case-folding, and degraded-source tests live in
 [the Wave 9 catalog tests](../tests/test_wave9_catalog_round.py).
 
+## December 31 Wave 10 parser hardening and catalog expansion
+
+A tenth first-party documentation and parser-hardening pass on 2026-12-31
+(#565) added 130 first-party verified 2025-2026 detection rules across AI,
+cloud, DNS, CAA, security, email, CRM, data, and productivity catalogs,
+removed or narrowed seven broken, redundant, or misattributed rules (apex TXT
+`tls-rpt`, misattributed `mailprotector` `mxrecord.io`, redundant `fastly.net`,
+dotless `azure-dns` and `ultradns`, and broad `cloudflare.net` and `dhs.gov`
+DMARC RUA patterns), corrected Sendmarc (`sdmarc`), Cloudflare Email Security
+(`Area 1` / `mxrecord`), and `msecnd_to_zeta` (Edgecast/Edgio CDN) attribution,
+and added four edge-to-origin motifs (`akamai_to_gcp`, `cloudflare_to_vercel`,
+`cloudflare_to_shopify`, and `azurefd_to_azure_origin`).
+
+A same-day follow-up hardening and catalog cleanup pass (#566) tightened
+`security.yaml` rules (`cosign-attestation`, `ping-identity`, `crowdstrike`,
+`zscaler`), unified `surface.yaml` `cato-networks` into `cato`, and added
+verified `cname_target` parity for `canvas-lms` and `blackbaud`. Together,
+these passes brought the catalog to **924 entries, 735 unique slugs, and 1,285
+rules** with **559 dated detections (43.5 percent)**. Exact before/after review
+dispositions live in [catalog-rule-reviews.json](catalog-rule-reviews.json),
+and synthetic positive, lookalike, parser, and degraded-source tests live in
+[the Wave 10 parser and catalog tests](../tests/test_wave10_parser_and_catalog_upgrades.py).
+
 ## Monthly due work and review receipts
 
 The versioned [public ledger](catalog-freshness-ledger.json) records each
 dated monthly review batch from 2026-10-23 through 2026-11-17 across CRM,
 marketing, analytics, email, DNS, CDN, cloud, CAA, and verification families,
 and [catalog-rule-reviews.json](catalog-rule-reviews.json) records every exact
-before/after rule disposition through 2026-12-22.
+before/after rule disposition through 2026-12-31.
 It is a bounded
 review record, not a claim that every rule was reviewed that month. Private monthly receipts
 bind due rules to their exact claim/catalog digest, prior/new reference, actual

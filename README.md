@@ -9,9 +9,9 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/pueo-labs/recon/badge)](https://scorecard.dev/viewer/?uri=github.com/pueo-labs/recon)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15800/badge)](https://www.bestpractices.dev/projects/15800)
 
-Point `recon` at any domain to map its **public email, identity, cloud, and SaaS footprint** with zero API keys, zero credentials, and zero port scans. Run it as a fast terminal lookup, versioned automation JSON, tamper-evident review bundle, or local MCP server.
+Point `recon` at any domain to map its **public email, identity, cloud, AI, and SaaS footprint** with zero API keys, zero credentials, and zero port scans. Run it as a fast terminal lookup, versioned automation JSON, tamper-evident review bundle, or local MCP server.
 
-- **Evidence-first, never black-box guesses:** Matches public DNS, certificate transparency (CT), and unauthenticated identity metadata against **890 vendor entries (1,162 rules)** plus custom local YAML rules. Run `--explain` to trace any claim to raw records, and keep missing data explicitly "not observed" rather than guessed.
+- **Evidence-first, never black-box guesses:** Matches public DNS, certificate transparency (CT), and unauthenticated identity metadata against **924 vendor entries (1,285 rules)** plus custom local YAML rules. Run `--explain` to trace any claim to raw records, and keep missing data explicitly "not observed" rather than guessed.
 - **CLI, audit bundles, and AI agents in one package:** Ships a compact terminal panel, `--plain`, `--json` (versioned v2 schema), `--md`, `--csv`, `recon review` handoff bundles, schema `1.1` observation capsules, opt-in local SQLite run history, and a **26-tool local MCP server** across 8 agent clients.
 - **Agent-safe by construction:** When launched via MCP, `recon` automatically isolates lookups to **caller-safe encrypted DNS-over-HTTPS** so an untrusted or prompt-injected agent cannot probe your host, VPN, or split-horizon internal DNS.
 
@@ -50,6 +50,7 @@ Services
   Identity         Okta
   Cloud            Cloudflare (CDN/edge), AWS Route 53 (DNS)
   Security         Wiz Security
+  AI               Anthropic (Claude)
   Data & Analytics Snowflake, Datadog
   Collaboration    Slack, Atlassian (Jira/Confluence), GitHub, Zoom
                    Evidence roles: --explain
@@ -73,7 +74,7 @@ Insights
 |---|---|
 | Identity & tenancy | Microsoft 365 / Entra tenant ID and region, Google Workspace, federation state, IdP TXT/CNAME indicators |
 | Email routing & controls | Mail gateways (Proofpoint, Mimecast, etc.), SPF strictness, DKIM selectors, DMARC policy/`rua`, MTA-STS mode |
-| Cloud, CDN & SaaS footprint | Authoritative DNS, CDN/edge CNAMEs, CAA issuers, verification markers, and high-signal CT subdomains |
+| Cloud, AI & SaaS footprint | Authoritative DNS, CDN/edge CNAMEs, CAA issuers, AI/SaaS verification markers, and high-signal CT subdomains |
 | Drift & audit handoffs | Cached baseline deltas (`recon delta`), signed/verifiable bundles (`recon review`, `recon capsule`), local SQLite history |
 
 ## Quick Start
@@ -172,13 +173,17 @@ Inspect alpha.invalid using recon and report observed email security controls, i
 Compare alpha.invalid and beta.invalid without inferring ownership or corporate affiliation.
 ```
 
-See [MCP setup and supported clients](https://github.com/pueo-labs/recon/blob/main/docs/mcp.md) and [agent skills and plugins](https://github.com/pueo-labs/recon/blob/main/agents/README.md).
+**Machine-readable discovery for agents and tooling:**
+
+- [docs/surface-inventory.json](https://github.com/pueo-labs/recon/blob/main/docs/surface-inventory.json) and [docs/cli-surface.md](https://github.com/pueo-labs/recon/blob/main/docs/cli-surface.md): generated discovery index of CLI commands, flags, MCP tools, and resources (non-runtime discovery context; see [docs/schema.md](https://github.com/pueo-labs/recon/blob/main/docs/schema.md)).
+- [AGENTS.md](https://github.com/pueo-labs/recon/blob/main/AGENTS.md): operating rules, evidence boundaries, and verification gates for coding agents.
+- [docs/mcp.md](https://github.com/pueo-labs/recon/blob/main/docs/mcp.md) and [agents/README.md](https://github.com/pueo-labs/recon/blob/main/agents/README.md): MCP setup, supported clients, tool contracts, skills, and plugins.
 
 ## How It Works
 
 ![recon observation and assurance pipeline](https://raw.githubusercontent.com/pueo-labs/recon/main/docs/assets/pipeline-overview.svg)
 
-- **Deterministic observation catalog:** 890 vendor entries and 1,162 rules match normalized DNS, CT, and identity records cleanly with lookalike-resistant label and prefix boundaries, separating what was observed from what timed out or failed.
+- **Deterministic observation catalog:** 924 vendor entries and 1,285 rules match normalized DNS, CT, and identity records cleanly with lookalike-resistant label and prefix boundaries, separating what was observed from what timed out or failed.
 - **Exact nine-node Bayesian network (zero LLM in core):** Runs exact variable elimination to compute model-relative support intervals alongside the panel's corroboration-based **Confidence** tier; intervals quantify model support, not real-world probability.
 - **Fail-closed claim governance:** Every default claim family (30/30) and score surface maps to explicit provenance contracts audited in CI.
 - **Verifiable software supply chain:** Releases ship with reproducible builds, CycloneDX SBOMs, and GitHub/PyPI provenance attestations tracked alongside OpenSSF Best Practices.

@@ -5,7 +5,7 @@
     xmlns="http://www.w3.org/2000/svg">
   <title id="recon-pipeline-accessible-title">recon observation and assurance pipeline</title>
   <desc id="recon-pipeline-accessible-description">
-    Four-stage deterministic pipeline: passive public sources feed an 890-entry detection catalog,
+    Four-stage deterministic pipeline: passive public sources feed a 924-entry detection catalog,
     exact nine-node Bayesian inference and fail-closed claim audits, and grounded terminal, JSON,
     review-bundle, and caller-safe MCP outputs.
   </desc>
@@ -55,8 +55,8 @@
 
   <!-- Canvas and header -->
   <rect fill="#0b1220" stroke="#334155" stroke-width="1" x="0.5" y="0.5" width="1018" height="359" rx="14"/>
-  <path fill="#111827" d="M 15 1 H 1003 A 14 14 0 0 1 1017 15 V 41 H 1 V 15 A 14 14 0 0 1 15 1 Z"/>
-  <line x1="1" y1="41" x2="1017" y2="41" stroke="#253247" stroke-width="1"/>
+  <path fill="#111827" d="M 15 1 H 1004 A 14 14 0 0 1 1018 15 V 41 H 1 V 15 A 14 14 0 0 1 15 1 Z"/>
+  <line x1="1" y1="41" x2="1018" y2="41" stroke="#253247" stroke-width="1"/>
   <g fill="none" stroke="#67e8f9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
     <circle cx="24" cy="21" r="6"/>
     <circle cx="24" cy="21" r="2"/>
@@ -92,7 +92,7 @@
   <text class="card-title" x="290" y="122">Deterministic Catalog</text>
   <line x1="290" y1="134" x2="480" y2="134" stroke="#1e293b" stroke-width="1"/>
   <circle cx="294" cy="158" r="2.2" fill="#60a5fa"/>
-  <text class="item" x="304" y="162">890 vendors, 1,162 rules</text>
+  <text class="item" x="304" y="162">924 vendors, 1,285 rules</text>
   <circle cx="294" cy="186" r="2.2" fill="#60a5fa"/>
   <text class="item" x="304" y="190">Label and prefix matching</text>
   <circle cx="294" cy="214" r="2.2" fill="#60a5fa"/>

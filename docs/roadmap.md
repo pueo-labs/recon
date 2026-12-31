@@ -215,7 +215,7 @@ and per-domain rows never leave the private workspace.
 
 ### Maintenance waves
 
-Completed maintenance waves through December 15:
+Completed maintenance waves through December 31:
 
 - Partial Microsoft identity evidence visibility ([#437](https://github.com/pueo-labs/recon/issues/437)),
   provider-drift fixture-refusal separation ([#426](https://github.com/pueo-labs/recon/issues/426)),
@@ -260,6 +260,15 @@ Completed maintenance waves through December 15:
   provenance envelope Stage 2 under #512, MCP single-flight and
   `deadline_seconds`, Wave 8 and Wave 9 catalog refreshes, source-ingestion
   sanitization, and MCP SDK 2.4.1; 425 of 1,162 detections dated / 36.6 percent).
+- December 26-31 waves (#548, #552, #553, #562, #563, #565, #566): local
+  history deletion privacy boundaries, rollback regressions, and 100-case
+  synthetic restore benchmark; CertSpotter terminal `Link` header pagination
+  and CT failure diagnostics; Terraform and pre-commit Dependabot coverage plus
+  Typer/Cosmic Ray/ClusterFuzzLite refreshes; [Wave 10 parser hardening and
+  130 verified 2025-2026 fingerprints](catalog-maintenance.md#december-31-wave-10-parser-hardening-and-catalog-expansion);
+  regex/input security hardening, 12 logic and catalog bug fixes, and Python 3.15
+  PEP 810 lazy-import / Bayesian-loader-cache / `CSafeLoader` startup speedups
+  (924 entries, 735 unique slugs, 1,285 detections; 559 dated / 43.5 percent).
 
 Next waves:
 

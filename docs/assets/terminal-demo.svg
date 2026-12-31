@@ -1,12 +1,12 @@
 <svg class="rich-terminal"
     role="img"
     aria-labelledby="recon-demo-accessible-title recon-demo-accessible-description"
-    viewBox="0 0 1019 806.4"
+    viewBox="0 0 1019 830.8"
     xmlns="http://www.w3.org/2000/svg">
     <title id="recon-demo-accessible-title">recon synthetic terminal demo</title>
     <desc id="recon-demo-accessible-description">
       Synthetic output for Example Industries Ltd (example.com) showing public email, identity,
-      cloud, security, data and analytics, collaboration, related-domain, and insight observations.
+      cloud, security, AI, data and analytics, collaboration, related-domain, and insight observations.
     </desc>
     <style>
     .recon-demo-matrix {
@@ -42,7 +42,7 @@
     </style>
     <defs>
     <clipPath id="recon-demo-clip-terminal">
-      <rect x="0" y="0" width="999.4" height="755.4" />
+      <rect x="0" y="0" width="999.4" height="779.8" />
     </clipPath>
     <clipPath id="recon-demo-line-0">
     <rect x="0" y="1.5" width="1000.4" height="24.65"/>
@@ -134,10 +134,13 @@
 <clipPath id="recon-demo-line-29">
     <rect x="0" y="709.1" width="1000.4" height="24.65"/>
             </clipPath>
+<clipPath id="recon-demo-line-30">
+    <rect x="0" y="733.5" width="1000.4" height="24.65"/>
+            </clipPath>
     </defs>
-    <rect fill="#0b1220" stroke="#334155" stroke-width="1" x="0.5" y="0.5" width="100%" height="100%" rx="14"/>
-    <path fill="#111827" d="M 15 1 H 1003 A 14 14 0 0 1 1017 15 V 41 H 1 V 15 A 14 14 0 0 1 15 1 Z"/>
-    <line x1="1" y1="41" x2="1017" y2="41" stroke="#253247" stroke-width="1"/>
+    <rect fill="#0b1220" stroke="#334155" stroke-width="1" x="0.5" y="0.5" width="1018" height="829.8" rx="14"/>
+    <path fill="#111827" d="M 15 1 H 1004 A 14 14 0 0 1 1018 15 V 41 H 1 V 15 A 14 14 0 0 1 15 1 Z"/>
+    <line x1="1" y1="41" x2="1018" y2="41" stroke="#253247" stroke-width="1"/>
     <g fill="none" stroke="#67e8f9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
       <rect x="18" y="14" width="18" height="13" rx="3"/>
       <path d="M 22 18 L 25 20.5 L 22 23 M 28 23 H 32"/>
@@ -167,18 +170,19 @@
 </text><text class="recon-demo-r7" x="24.4" y="410.4" textLength="207.4" clip-path="url(#recon-demo-line-16)">Identity&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="recon-demo-r5" x="231.8" y="410.4" textLength="48.8" clip-path="url(#recon-demo-line-16)">Okta</text><text class="recon-demo-r5" x="1000.4" y="410.4" textLength="12.2" clip-path="url(#recon-demo-line-16)">
 </text><text class="recon-demo-r7" x="24.4" y="434.8" textLength="207.4" clip-path="url(#recon-demo-line-17)">Cloud&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="recon-demo-r5" x="231.8" y="434.8" textLength="500.2" clip-path="url(#recon-demo-line-17)">Cloudflare&#160;(CDN/edge),&#160;AWS&#160;Route&#160;53&#160;(DNS)</text><text class="recon-demo-r5" x="1000.4" y="434.8" textLength="12.2" clip-path="url(#recon-demo-line-17)">
 </text><text class="recon-demo-r7" x="24.4" y="459.2" textLength="207.4" clip-path="url(#recon-demo-line-18)">Security&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="recon-demo-r5" x="231.8" y="459.2" textLength="146.4" clip-path="url(#recon-demo-line-18)">Wiz&#160;Security</text><text class="recon-demo-r5" x="1000.4" y="459.2" textLength="12.2" clip-path="url(#recon-demo-line-18)">
-</text><text class="recon-demo-r7" x="24.4" y="483.6" textLength="207.4" clip-path="url(#recon-demo-line-19)">Data&#160;&amp;&#160;Analytics&#160;</text><text class="recon-demo-r5" x="231.8" y="483.6" textLength="219.6" clip-path="url(#recon-demo-line-19)">Snowflake,&#160;Datadog</text><text class="recon-demo-r5" x="1000.4" y="483.6" textLength="12.2" clip-path="url(#recon-demo-line-19)">
-</text><text class="recon-demo-r7" x="24.4" y="508" textLength="207.4" clip-path="url(#recon-demo-line-20)">Collaboration&#160;&#160;&#160;&#160;</text><text class="recon-demo-r5" x="231.8" y="508" textLength="585.6" clip-path="url(#recon-demo-line-20)">Slack,&#160;Atlassian&#160;(Jira/Confluence),&#160;GitHub,&#160;Zoom</text><text class="recon-demo-r5" x="1000.4" y="508" textLength="12.2" clip-path="url(#recon-demo-line-20)">
-</text><text class="recon-demo-r9" x="231.8" y="532.4" textLength="305" clip-path="url(#recon-demo-line-21)">Evidence&#160;roles:&#160;--explain</text><text class="recon-demo-r5" x="1000.4" y="532.4" textLength="12.2" clip-path="url(#recon-demo-line-21)">
-</text><text class="recon-demo-r5" x="1000.4" y="556.8" textLength="12.2" clip-path="url(#recon-demo-line-22)">
+</text><text class="recon-demo-r7" x="24.4" y="483.6" textLength="207.4" clip-path="url(#recon-demo-line-19)">AI&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="recon-demo-r5" x="231.8" y="483.6" textLength="219.6" clip-path="url(#recon-demo-line-19)">Anthropic&#160;(Claude)</text><text class="recon-demo-r5" x="1000.4" y="483.6" textLength="12.2" clip-path="url(#recon-demo-line-19)">
+</text><text class="recon-demo-r7" x="24.4" y="508" textLength="207.4" clip-path="url(#recon-demo-line-20)">Data&#160;&amp;&#160;Analytics&#160;</text><text class="recon-demo-r5" x="231.8" y="508" textLength="219.6" clip-path="url(#recon-demo-line-20)">Snowflake,&#160;Datadog</text><text class="recon-demo-r5" x="1000.4" y="508" textLength="12.2" clip-path="url(#recon-demo-line-20)">
+</text><text class="recon-demo-r7" x="24.4" y="532.4" textLength="207.4" clip-path="url(#recon-demo-line-21)">Collaboration&#160;&#160;&#160;&#160;</text><text class="recon-demo-r5" x="231.8" y="532.4" textLength="585.6" clip-path="url(#recon-demo-line-21)">Slack,&#160;Atlassian&#160;(Jira/Confluence),&#160;GitHub,&#160;Zoom</text><text class="recon-demo-r5" x="1000.4" y="532.4" textLength="12.2" clip-path="url(#recon-demo-line-21)">
+</text><text class="recon-demo-r9" x="231.8" y="556.8" textLength="305" clip-path="url(#recon-demo-line-22)">Evidence&#160;roles:&#160;--explain</text><text class="recon-demo-r5" x="1000.4" y="556.8" textLength="12.2" clip-path="url(#recon-demo-line-22)">
 </text><text class="recon-demo-r5" x="1000.4" y="581.2" textLength="12.2" clip-path="url(#recon-demo-line-23)">
-</text><text class="recon-demo-r6" x="0" y="605.6" textLength="329.4" clip-path="url(#recon-demo-line-24)">High-signal&#160;related&#160;domains</text><text class="recon-demo-r5" x="1000.4" y="605.6" textLength="12.2" clip-path="url(#recon-demo-line-24)">
-</text><text class="recon-demo-r7" x="24.4" y="630" textLength="707.6" clip-path="url(#recon-demo-line-25)">login.example.com,&#160;support.example.com,&#160;status.example.com</text><text class="recon-demo-r5" x="1000.4" y="630" textLength="12.2" clip-path="url(#recon-demo-line-25)">
-</text><text class="recon-demo-r5" x="1000.4" y="654.4" textLength="12.2" clip-path="url(#recon-demo-line-26)">
-</text><text class="recon-demo-r6" x="0" y="678.8" textLength="97.6" clip-path="url(#recon-demo-line-27)">Insights</text><text class="recon-demo-r5" x="1000.4" y="678.8" textLength="12.2" clip-path="url(#recon-demo-line-27)">
-</text><text class="recon-demo-r6" x="24.4" y="703.2" textLength="902.8" clip-path="url(#recon-demo-line-28)">Email&#160;security:&#160;observed&#160;controls:&#160;DMARC&#160;reject,&#160;DKIM,&#160;SPF&#160;strict,&#160;MTA-STS</text><text class="recon-demo-r5" x="1000.4" y="703.2" textLength="12.2" clip-path="url(#recon-demo-line-28)">
-</text><text class="recon-demo-r7" x="24.4" y="727.6" textLength="744.2" clip-path="url(#recon-demo-line-29)">Federated&#160;identity&#160;observed;&#160;identity-vendor&#160;indicators:&#160;Okta</text><text class="recon-demo-r5" x="1000.4" y="727.6" textLength="12.2" clip-path="url(#recon-demo-line-29)">
-</text><text class="recon-demo-r5" x="1000.4" y="752" textLength="12.2" clip-path="url(#recon-demo-line-30)">
+</text><text class="recon-demo-r5" x="1000.4" y="605.6" textLength="12.2" clip-path="url(#recon-demo-line-24)">
+</text><text class="recon-demo-r6" x="0" y="630" textLength="329.4" clip-path="url(#recon-demo-line-25)">High-signal&#160;related&#160;domains</text><text class="recon-demo-r5" x="1000.4" y="630" textLength="12.2" clip-path="url(#recon-demo-line-25)">
+</text><text class="recon-demo-r7" x="24.4" y="654.4" textLength="707.6" clip-path="url(#recon-demo-line-26)">login.example.com,&#160;support.example.com,&#160;status.example.com</text><text class="recon-demo-r5" x="1000.4" y="654.4" textLength="12.2" clip-path="url(#recon-demo-line-26)">
+</text><text class="recon-demo-r5" x="1000.4" y="678.8" textLength="12.2" clip-path="url(#recon-demo-line-27)">
+</text><text class="recon-demo-r6" x="0" y="703.2" textLength="97.6" clip-path="url(#recon-demo-line-28)">Insights</text><text class="recon-demo-r5" x="1000.4" y="703.2" textLength="12.2" clip-path="url(#recon-demo-line-28)">
+</text><text class="recon-demo-r6" x="24.4" y="727.6" textLength="902.8" clip-path="url(#recon-demo-line-29)">Email&#160;security:&#160;observed&#160;controls:&#160;DMARC&#160;reject,&#160;DKIM,&#160;SPF&#160;strict,&#160;MTA-STS</text><text class="recon-demo-r5" x="1000.4" y="727.6" textLength="12.2" clip-path="url(#recon-demo-line-29)">
+</text><text class="recon-demo-r7" x="24.4" y="752" textLength="744.2" clip-path="url(#recon-demo-line-30)">Federated&#160;identity&#160;observed;&#160;identity-vendor&#160;indicators:&#160;Okta</text><text class="recon-demo-r5" x="1000.4" y="752" textLength="12.2" clip-path="url(#recon-demo-line-30)">
+</text><text class="recon-demo-r5" x="1000.4" y="776.4" textLength="12.2" clip-path="url(#recon-demo-line-31)">
 </text>
     </g>
     </g>

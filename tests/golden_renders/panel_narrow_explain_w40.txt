@@ -30,6 +30,9 @@ Services
   Security         Wiz Security (public
                    TXT account
                    indicator)
+  AI               Anthropic (Claude)
+                   (public TXT account
+                   indicator)
   Data & Analytics Snowflake (public TXT
                    account indicator),
                    Datadog (public TXT
