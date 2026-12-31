@@ -319,11 +319,21 @@ def test_dependency_update_automation_is_configured_low_noise_for_scorecard_chec
         ("github-actions", "/"),
         ("docker", "/deploy/container"),
         ("docker", "/.clusterfuzzlite"),
+        ("terraform", "/deploy/gcp-cloud-run"),
+        ("pre-commit", "/"),
     }
     for entry in entries.values():
         assert entry["schedule"] == {"interval": "daily"}
         assert entry["open-pull-requests-limit"] <= 2
         assert "ignore" not in entry
+    for key in (("uv", "/"), ("github-actions", "/"), ("terraform", "/deploy/gcp-cloud-run"), ("pre-commit", "/")):
+        groups = entries[key]["groups"]
+        assert len(groups) == 1
+        group = next(iter(groups.values()))
+        assert group["patterns"] == ["*"]
+        assert group["update-types"] == ["minor", "patch"]
+    assert "versioning-strategy" not in entries[("terraform", "/deploy/gcp-cloud-run")]
+    assert "versioning-strategy" not in entries[("pre-commit", "/")]
 
 
 def test_codeowners_routes_repository_changes_to_maintainer() -> None:
