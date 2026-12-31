@@ -33,6 +33,7 @@ from recon_tool.infra_graph import build_infrastructure_clusters
 from recon_tool.json_limits import is_json_object, load_bounded_json_file
 from recon_tool.models import CertSummary, InfrastructureClusterReport
 from recon_tool.network_policy import current_policy
+from recon_tool.sources.cert_issuer import certspotter_error_code, certspotter_link_has_no_more_results
 from recon_tool.sources.cert_providers import (
     MAX_SUBDOMAINS,
     build_cert_summary,
@@ -265,7 +266,7 @@ class CertSpotterLivePageFetcher:
         return parse_certspotter_response(resp, domain)
 
 
-def _parse_page_payload(payload: object) -> PageOutcome:
+def _parse_page_payload(payload: object, *, terminal_link: bool = False) -> PageOutcome:
     if not isinstance(payload, list):
         return PageOutcome(kind="truncated", error="CertSpotter payload was not a JSON array")
     raw_items = cast("list[object]", payload)
@@ -283,7 +284,7 @@ def _parse_page_payload(payload: object) -> PageOutcome:
             last_id = str(raw_id)
     if last_id is None:
         return PageOutcome(kind="truncated", error="CertSpotter non-empty page lacked an issuance cursor id")
-    return PageOutcome(kind="page", issuances=tuple(issuances), last_id=last_id, complete=False)
+    return PageOutcome(kind="page", issuances=tuple(issuances), last_id=last_id, complete=terminal_link)
 
 
 def parse_certspotter_response(resp: httpx.Response, domain: str) -> PageOutcome:
@@ -292,14 +293,22 @@ def parse_certspotter_response(resp: httpx.Response, domain: str) -> PageOutcome
         retry_after = _parse_retry_after_header(resp)
         return PageOutcome(kind="rate_limited", retry_after_s=retry_after, error="CertSpotter returned HTTP 429")
     if 500 <= resp.status_code < 600:
-        return PageOutcome(kind="transient_error", error=f"CertSpotter returned HTTP {resp.status_code}")
+        retry_after = _parse_retry_after_header(resp)
+        code = certspotter_error_code(resp)
+        detail = f" ({code})" if code else ""
+        return PageOutcome(
+            kind="transient_error",
+            retry_after_s=retry_after,
+            error=f"CertSpotter returned HTTP {resp.status_code}{detail}",
+        )
     if resp.status_code != 200:
         return PageOutcome(kind="terminal_error", error=f"CertSpotter returned HTTP {resp.status_code} for {domain}")
     try:
         payload: object = resp.json()
     except (ValueError, RecursionError) as exc:
         return PageOutcome(kind="truncated", error=f"CertSpotter returned invalid or truncated JSON: {exc}")
-    return _parse_page_payload(payload)
+    terminal_link = certspotter_link_has_no_more_results(resp.headers.get("link"))
+    return _parse_page_payload(payload, terminal_link=terminal_link)
 
 
 def _item_to_dict(item: QueueItem) -> dict[str, object]:
@@ -751,11 +760,12 @@ def _apply_non_page_outcome(
             last_error=outcome.error or "truncated",
             updated_at=_iso_utc(now),
         )
+    retry_until = now + outcome.retry_after_s if outcome.retry_after_s is not None else 0.0
     return replace(
         item,
         status="deferred",
         consecutive_failures=failures,
-        not_before=max(now + _TRANSIENT_DEFER_S, backoff_until),
+        not_before=max(now + _TRANSIENT_DEFER_S, backoff_until, retry_until),
         defer_reason=outcome.kind,
         last_error=outcome.error or outcome.kind,
         updated_at=_iso_utc(now),
@@ -769,9 +779,19 @@ def _apply_page_outcome(
     now: float,
 ) -> tuple[QueueItem, bool]:
     ctx.budget.record_success(now=now)
-    if outcome.complete:
+    if outcome.complete and not outcome.issuances:
         return _finalize_item(item, provider=ctx.config.provider, now=now, cache_store=ctx.cache_store), True
     raw_names, cert_entries, capped = _accumulate_page(item, outcome.issuances)
+    pages_fetched = item.pages_fetched + 1
+    if outcome.complete and not capped:
+        completed_item = replace(
+            item,
+            pages_fetched=pages_fetched,
+            consecutive_failures=0,
+            pending_raw_names=raw_names,
+            pending_cert_entries=cert_entries,
+        )
+        return _finalize_item(completed_item, provider=ctx.config.provider, now=now, cache_store=ctx.cache_store), True
     subdomains = filter_subdomains(list(raw_names), item.domain)
     now_dt = datetime.fromtimestamp(now, tz=UTC)
     cert_summary = build_cert_summary(list(cert_entries), now_dt) if cert_entries else None
@@ -786,7 +806,6 @@ def _apply_page_outcome(
             complete=False,
         )
     )
-    pages_fetched = item.pages_fetched + 1
     hit_cap = capped or pages_fetched >= ctx.config.max_pages_per_domain
     updated = replace(
         item,

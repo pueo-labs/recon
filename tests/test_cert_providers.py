@@ -963,3 +963,200 @@ class TestCertDataSanitization:
         assert summary is not None
         assert all("\x1b" not in name and "\x00" not in name for name in summary.top_issuers)
         assert "Evil[31m CA" in summary.top_issuers
+
+
+class TestCertSpotterLinkAndOutageHandling:
+    """Offline regression tests for observed CertSpotter Link headers and 503 service_outage bodies."""
+
+    @pytest.mark.parametrize(
+        ("header", "expected"),
+        [
+            (
+                "<https://api.certspotter.com/issuances?after=18605860762&domain=example.com>;"
+                ' rel="next"; results="false"',
+                True,
+            ),
+            (
+                "<https://api.certspotter.com/issuances?after=1>; rel=next; results=false",
+                True,
+            ),
+            (
+                '<https://api.certspotter.com/issuances?after=1>; REL="NEXT"; RESULTS="FALSE"',
+                True,
+            ),
+            (
+                '<https://api.certspotter.com/issuances?after=1>; rel="prev"; results="true", '
+                '<https://api.certspotter.com/issuances?after=2>; rel="next"; results="false"',
+                True,
+            ),
+            (
+                '<https://api.certspotter.com/issuances?after=1>; rel="next"; results="true"',
+                False,
+            ),
+            (
+                '<https://api.certspotter.com/issuances?after=1>; rel="prev"; results="false"',
+                False,
+            ),
+            (None, False),
+            (123, False),
+            ("not-a-link-header", False),
+            ("<https://api.certspotter.com/issuances?after=1>; rel=next; results=false" + " " * 8200, False),
+        ],
+    )
+    def test_link_header_terminal_detection(self, header: object, expected: bool) -> None:
+        from recon_tool.sources.cert_issuer import certspotter_link_has_no_more_results
+
+        assert certspotter_link_has_no_more_results(header) is expected
+
+    @pytest.mark.parametrize(
+        ("response", "expected"),
+        [
+            (
+                httpx.Response(
+                    503,
+                    json={
+                        "code": "service_outage",
+                        "message": "The CT Search API is temporarily unavailable due to high demand.",
+                    },
+                    request=httpx.Request("GET", "https://api.certspotter.com/v1/issuances"),
+                ),
+                "service_outage",
+            ),
+            (
+                httpx.Response(
+                    503,
+                    content=b"<html>503</html>",
+                    request=httpx.Request("GET", "https://api.certspotter.com/v1/issuances"),
+                ),
+                None,
+            ),
+            (
+                httpx.Response(
+                    503,
+                    json={"code": "bad\x1b[31mcode"},
+                    request=httpx.Request("GET", "https://api.certspotter.com/v1/issuances"),
+                ),
+                None,
+            ),
+            (
+                httpx.Response(
+                    503,
+                    json={"code": "x" * 65},
+                    request=httpx.Request("GET", "https://api.certspotter.com/v1/issuances"),
+                ),
+                None,
+            ),
+            (object(), None),
+        ],
+    )
+    def test_error_code_extraction_is_bounded_and_safe(self, response: object, expected: str | None) -> None:
+        from recon_tool.sources.cert_issuer import certspotter_error_code
+
+        assert certspotter_error_code(response) == expected
+
+    @pytest.mark.asyncio
+    async def test_link_results_false_stops_on_page_one_and_avoids_page_two_outage(self) -> None:
+        """Terminal Link header finishes in one request so a page-2 503 cannot discard page 1."""
+        provider = CertSpotterProvider()
+        req = httpx.Request("GET", "https://api.certspotter.com/v1/issuances")
+        page1 = httpx.Response(
+            200,
+            json=[_issuance(18605860762, "emudhra-lab.example.com")],
+            headers={
+                "Link": (
+                    "<https://api.certspotter.com/issuances?after=18605860762&domain=example.com"
+                    '&expand=dns_names&expand=issuer&include_subdomains=true>; rel="next"; results="false"'
+                ),
+            },
+            request=req,
+        )
+        page2_outage = httpx.Response(
+            503,
+            headers={"Retry-After": "34"},
+            json={"code": "service_outage", "message": "temporarily unavailable"},
+            request=req,
+        )
+        client = AsyncMock()
+        client.get = AsyncMock(side_effect=[page1, page2_outage])
+        limiter = MagicMock()
+        limiter.acquire = AsyncMock()
+
+        with (
+            patch("recon_tool.sources.cert_providers.http_client", return_value=_mock_http_context(client)),
+            patch("recon_tool.sources.cert_providers.ct_rate_limiter_certspotter", return_value=limiter),
+        ):
+            subs, summary, _clusters = await provider.query("example.com")
+
+        assert client.get.call_count == 1
+        assert provider.last_query_complete is True
+        assert subs == ["emudhra-lab.example.com"]
+        assert summary is not None
+        limiter.on_success.assert_called_once_with()
+        limiter.on_other_failure.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_link_results_true_still_fetches_page_two(self) -> None:
+        provider = CertSpotterProvider()
+        req = httpx.Request("GET", "https://api.certspotter.com/v1/issuances")
+        page1 = httpx.Response(
+            200,
+            json=[_issuance(1, "a.example.com")],
+            headers={
+                "Link": (
+                    '<https://api.certspotter.com/issuances?after=1&domain=example.com>; rel="next"; results="true"'
+                ),
+            },
+            request=req,
+        )
+        page2 = httpx.Response(
+            200,
+            json=[_issuance(2, "b.example.com")],
+            headers={
+                "Link": (
+                    '<https://api.certspotter.com/issuances?after=2&domain=example.com>; rel="next"; results="false"'
+                ),
+            },
+            request=req,
+        )
+        client = AsyncMock()
+        client.get = AsyncMock(side_effect=[page1, page2])
+        limiter = MagicMock()
+        limiter.acquire = AsyncMock()
+
+        with (
+            patch("recon_tool.sources.cert_providers.http_client", return_value=_mock_http_context(client)),
+            patch("recon_tool.sources.cert_providers.ct_rate_limiter_certspotter", return_value=limiter),
+        ):
+            subs, _summary, _clusters = await provider.query("example.com")
+
+        assert client.get.call_count == 2
+        assert provider.last_query_complete is True
+        assert subs == ["a.example.com", "b.example.com"]
+
+    @pytest.mark.asyncio
+    async def test_503_service_outage_preserves_error_code_and_failure_accounting(self) -> None:
+        provider = CertSpotterProvider()
+        req = httpx.Request("GET", "https://api.certspotter.com/v1/issuances")
+        resp = httpx.Response(
+            503,
+            headers={"Retry-After": "34"},
+            json={
+                "code": "service_outage",
+                "message": "The CT Search API is temporarily unavailable due to high demand.",
+            },
+            request=req,
+        )
+        client = AsyncMock()
+        client.get = AsyncMock(return_value=resp)
+        limiter = MagicMock()
+        limiter.acquire = AsyncMock()
+
+        with (
+            patch("recon_tool.sources.cert_providers.http_client", return_value=_mock_http_context(client)),
+            patch("recon_tool.sources.cert_providers.ct_rate_limiter_certspotter", return_value=limiter),
+            pytest.raises(httpx.HTTPStatusError, match=r"HTTP 503 \(service_outage\) for example\.com"),
+        ):
+            await provider.query("example.com")
+
+        limiter.on_other_failure.assert_called_once_with()
+        limiter.on_rate_limited.assert_not_called()

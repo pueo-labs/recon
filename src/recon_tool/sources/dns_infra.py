@@ -709,7 +709,8 @@ async def _query_cert_providers(ctx: dns_base.DetectionCtx, domain: str) -> tupl
             return True, None, failures
         except Exception as exc:
             failures[classify_ct_failure(exc)] += 1
-            logger.debug("cert intel provider %s failed for %s: %s", provider.name, domain, exc)
+            exc_detail = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
+            logger.debug("cert intel provider %s failed for %s: %s", provider.name, domain, exc_detail)
             ctx.degraded_sources.add(provider.name)
             continue
 

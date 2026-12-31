@@ -95,6 +95,31 @@ def test_healthy_provider_response_requires_the_namespace_field(domain: str) -> 
         _realm_namespace_from_response(domain, httpx.Response(200, json={}))
 
 
+def test_ct_failure_assertion_reports_provider_diagnostics() -> None:
+    info = TenantInfo(
+        tenant_id=None,
+        display_name="example.com",
+        default_domain="example.com",
+        queried_domain="example.com",
+        sources=("dns_records",),
+    )
+    results = [
+        SourceResult(
+            source_name="dns_records",
+            detected_services=("DMARC", "SPF: strict (-all)"),
+            ct_attempt_outcome="live_other_failure",
+            ct_provider_used=None,
+            degraded_sources=("certspotter", "crt.sh"),
+        ),
+        SourceResult(source_name="user_realm", source_unavailable=False),
+    ]
+    with pytest.raises(
+        AssertionError,
+        match=r"CT enumeration failed for example\.com:.*live_other_failure.*certspotter.*crt\.sh",
+    ):
+        _assert_reserved_domain_provider_health(info, results, "Unknown")
+
+
 async def _resolve_past_transient_identity_loss(domain: str) -> tuple[TenantInfo, list[SourceResult]]:
     """Resolve ``domain``, retrying only while the identity source is transport-unavailable.
 
@@ -129,7 +154,12 @@ def _assert_reserved_domain_provider_health(
     assert dns.error is None
     assert "dns_records" in info.sources
     assert set(dns.detected_services) >= _EXPECTED_RESERVED_DNS_SERVICES
-    assert dns.ct_attempt_outcome in _CT_HEALTHY_OUTCOMES
+    assert dns.ct_attempt_outcome in _CT_HEALTHY_OUTCOMES, (
+        f"CT enumeration failed for {info.queried_domain}: "
+        f"ct_attempt_outcome={dns.ct_attempt_outcome!r}, "
+        f"ct_provider_used={dns.ct_provider_used!r}, "
+        f"degraded_sources={dns.degraded_sources!r}"
+    )
 
     user_realm = _source(results, "user_realm")
     if realm_namespace is None:

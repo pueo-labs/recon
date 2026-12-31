@@ -890,3 +890,79 @@ def test_ct_queue_add_names_bad_line_and_missing_queue_gives_next_step(
     assert default_status.exit_code == EXIT_VALIDATION
     assert "recon ct-queue add <file>" in default_status.output
     assert "--queue default" not in default_status.output
+
+
+@pytest.mark.asyncio
+async def test_terminal_link_completes_queue_item_in_one_page_and_503_honors_retry_after(
+    tmp_path: Path,
+) -> None:
+    req = httpx.Request("GET", "https://api.certspotter.com/v1/issuances")
+    terminal_resp = httpx.Response(
+        200,
+        json=[
+            {
+                "id": "18605860762",
+                "dns_names": ["api.onepage.invalid"],
+                "issuer": {"friendly_name": "Let's Encrypt"},
+                "not_before": "2026-12-01T00:00:00Z",
+                "not_after": "2027-03-01T00:00:00Z",
+            }
+        ],
+        headers={
+            "Link": '<https://api.certspotter.com/issuances?after=18605860762>; rel="next"; results="false"',
+        },
+        request=req,
+    )
+    outage_resp = httpx.Response(
+        503,
+        headers={"Retry-After": "900"},
+        json={"code": "service_outage", "message": "temporarily unavailable"},
+        request=req,
+    )
+
+    terminal_outcome = parse_certspotter_response(terminal_resp, "onepage.invalid")
+    assert terminal_outcome.kind == "page"
+    assert terminal_outcome.complete is True
+    assert len(terminal_outcome.issuances) == 1
+
+    outage_outcome = parse_certspotter_response(outage_resp, "outage.invalid")
+    assert outage_outcome.kind == "transient_error"
+    assert outage_outcome.retry_after_s == 900.0
+    assert outage_outcome.error == "CertSpotter returned HTTP 503 (service_outage)"
+
+    qpath = tmp_path / "terminal-and-outage.json"
+    clock = _FakeClock()
+
+    enqueue_domains(qpath, ["onepage.invalid", "outage.invalid"], state_root=tmp_path, clock=clock)
+    stored: dict[str, CTCacheRecord] = {}
+    calls: list[str] = []
+
+    class _LocalScriptedFetcher:
+        async def fetch_page(self, domain: str, after_cursor: str | None) -> PageOutcome:
+            assert after_cursor is None
+            calls.append(domain)
+            return terminal_outcome if domain == "onepage.invalid" else outage_outcome
+
+    opts = QueueRunOptions(
+        fetcher=_LocalScriptedFetcher(),
+        state_root=tmp_path,
+        clock=clock,
+        cache_get=lambda _d, _ttl: None,
+        cache_store=lambda rec: stored.__setitem__(rec.domain, rec),
+    )
+    await run_queue(qpath, options=opts)
+    clock.advance(400.0)
+    summary = await run_queue(qpath, options=opts)
+
+    by = {item.domain: item for item in summary.items}
+    assert calls == ["onepage.invalid", "outage.invalid"]
+    assert by["onepage.invalid"].status == "complete"
+    assert by["onepage.invalid"].pages_fetched == 1
+    assert by["onepage.invalid"].subdomain_count == 1
+    assert stored["onepage.invalid"].complete is True
+    assert stored["onepage.invalid"].subdomains == ["api.onepage.invalid"]
+
+    assert by["outage.invalid"].status == "deferred"
+    assert by["outage.invalid"].last_error == "CertSpotter returned HTTP 503 (service_outage)"
+    assert by["outage.invalid"].not_before is not None
+    assert by["outage.invalid"].not_before >= clock.now + 900.0
