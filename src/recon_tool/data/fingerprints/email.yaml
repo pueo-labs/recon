@@ -50,6 +50,25 @@ fingerprints:
       with M365 use. Does not prove M365 is the primary sender;
       many domains include M365 as one of several authorized
       senders.
+  - type: mx
+    pattern: mail.protection.partner.outlook.cn
+    reference: https://learn.microsoft.com/en-us/microsoft-365/enterprise/dns-records-for-microsoft-365-operated-by-21vianet
+    verified: '2026-12-31'
+    description: >-
+      Apex MX terminating at Microsoft 365 operated by 21Vianet's
+      documented China Exchange Online Protection host suffix
+      (`*.mail.protection.partner.outlook.cn`). Observes inbound SMTP
+      routing toward the 21Vianet sovereign cloud only; does not
+      establish mailbox activity or absence of an upstream gateway.
+  - type: spf
+    pattern: spf.protection.partner.outlook.cn
+    reference: https://learn.microsoft.com/en-us/microsoft-365/enterprise/dns-records-for-microsoft-365-operated-by-21vianet
+    verified: '2026-12-31'
+    description: >-
+      SPF policy reference to Microsoft 365 operated by 21Vianet's
+      documented `spf.protection.partner.outlook.cn` include target.
+      Observes declared sender policy only; does not establish active
+      sending, primary mail hosting, or account ownership.
 - name: Azure Communication Services Email
   slug: azure-communication-services-email
   category: Email & Communication
@@ -294,6 +313,138 @@ fingerprints:
       observes that suffix. It does not prove that Zoho Mail is
       the only inbound provider. The specific hosts were not
       added.
+  - type: mx
+    pattern: zohomail.com
+    reference: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Zoho Mail's documented US `zohomail.com`
+      mail-exchanger suffix (`mx.zohomail.com`, `mx2.zohomail.com`,
+      `mx3.zohomail.com`). Observes inbound SMTP routing toward Zoho
+      Mail only; does not establish mailbox activity or sole hosting.
+  - type: mx
+    pattern: zoho.eu
+    reference: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Zoho Mail's documented EU regional
+      `zoho.eu` mail-exchanger suffix. Observes inbound SMTP routing
+      toward Zoho Mail EU only; does not establish mailbox activity.
+  - type: mx
+    pattern: zoho.in
+    reference: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Zoho Mail's documented India regional
+      `zoho.in` mail-exchanger suffix. Observes inbound SMTP routing
+      toward Zoho Mail IN only; does not establish mailbox activity.
+  - type: mx
+    pattern: zoho.com.au
+    reference: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Zoho Mail's documented Australia
+      regional `zoho.com.au` mail-exchanger suffix. Observes inbound
+      SMTP routing toward Zoho Mail AU only; does not establish mailbox
+      activity.
+  - type: mx
+    pattern: zoho.jp
+    reference: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Zoho Mail's documented Japan regional
+      `zoho.jp` mail-exchanger suffix. Observes inbound SMTP routing
+      toward Zoho Mail JP only; does not establish mailbox activity.
+  - type: mx
+    pattern: zoho.ca
+    reference: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Zoho Mail's documented Canada regional
+      `zoho.ca` mail-exchanger suffix. Observes inbound SMTP routing
+      toward Zoho Mail CA only; does not establish mailbox activity.
+  - type: mx
+    pattern: zohocloud.ca
+    reference: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Zoho Mail's documented Canada
+      `zohocloud.ca` mail-exchanger suffix. Observes inbound SMTP
+      routing toward Zoho Mail CA only; does not establish mailbox
+      activity.
+  - type: mx
+    pattern: zoho.sa
+    reference: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Zoho Mail's documented Saudi Arabia
+      regional `zoho.sa` mail-exchanger suffix. Observes inbound SMTP
+      routing toward Zoho Mail SA only; does not establish mailbox
+      activity.
+  - type: mx
+    pattern: zoho.uk
+    reference: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Zoho Mail's documented UK regional
+      `zoho.uk` mail-exchanger suffix. Observes inbound SMTP routing
+      toward Zoho Mail UK only; does not establish mailbox activity.
+  - type: mx
+    pattern: zoho.com.cn
+    reference: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Zoho Mail's documented China regional
+      `zoho.com.cn` mail-exchanger suffix. Observes inbound SMTP routing
+      toward Zoho Mail CN only; does not establish mailbox activity.
+  - type: spf
+    pattern: zohomail.com
+    reference: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html
+    verified: '2026-12-31'
+    description: >-
+      SPF policy reference to Zoho Mail's documented `zohomail.com`
+      include target (`include:zohomail.com`). Observes declared sender
+      policy only; does not establish active sending or sole hosting.
+  - type: spf
+    pattern: zoho.eu
+    reference: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html
+    verified: '2026-12-31'
+    description: >-
+      SPF policy reference to Zoho Mail's documented EU `zoho.eu`
+      include target. Observes declared sender policy only; does not
+      establish active sending or sole hosting.
+  - type: spf
+    pattern: zoho.in
+    reference: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html
+    verified: '2026-12-31'
+    description: >-
+      SPF policy reference to Zoho Mail's documented India `zoho.in`
+      include target. Observes declared sender policy only; does not
+      establish active sending or sole hosting.
+  - type: spf
+    pattern: zoho.com.au
+    reference: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html
+    verified: '2026-12-31'
+    description: >-
+      SPF policy reference to Zoho Mail's documented Australia
+      `zoho.com.au` include target. Observes declared sender policy
+      only; does not establish active sending or sole hosting.
+  - type: spf
+    pattern: zoho.jp
+    reference: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html
+    verified: '2026-12-31'
+    description: >-
+      SPF policy reference to Zoho Mail's documented Japan `zoho.jp`
+      include target. Observes declared sender policy only; does not
+      establish active sending or sole hosting.
+  - type: spf
+    pattern: zoho.com.cn
+    reference: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html
+    verified: '2026-12-31'
+    description: >-
+      SPF policy reference to Zoho Mail's documented China `zoho.com.cn`
+      include target. Observes declared sender policy only; does not
+      establish active sending or sole hosting.
 - name: ProtonMail
   slug: protonmail
   category: Email & Communication
@@ -436,6 +587,15 @@ fingerprints:
       verification TXT. Same administrative-binding semantics
       as the legacy `Sendinblue-code` form. New verifications
       use this prefix.
+  - type: spf
+    pattern: spf.brevo.com
+    reference: https://help.brevo.com/hc/en-us/articles/12163873383186-Authenticate-your-domain-with-Brevo-Brevo-code-DKIM-record-DMARC-record
+    verified: '2026-12-31'
+    description: >-
+      SPF policy reference to Brevo's documented `spf.brevo.com`
+      include target (`include:spf.brevo.com`). Observes declared
+      sender policy only; does not establish active sending or
+      account ownership.
 - name: Mailchimp
   slug: mailchimp
   category: Email & Communication
@@ -460,22 +620,6 @@ fingerprints:
       behalf of the domain. Distinct product from Mailchimp's
       marketing mail; presence indicates transactional or API-
       driven mail use, not necessarily marketing campaigns.
-- name: TLS-RPT
-  slug: tls-rpt
-  category: Email & Communication
-  confidence: high
-  display_group: Email Security
-  detections:
-  - type: txt
-    pattern: ^v=TLSRPTv1
-    reference: https://datatracker.ietf.org/doc/html/rfc8460
-    verified: '2026-11-16'
-    description: >-
-      SMTP TLS reporting policy prefix documented by RFC 8460
-      (`v=TLSRPTv1`). The RFC prints that prefix on the
-      `_smtp._tls` TXT record. This observes the prefix. It
-      does not prove that reports are delivered or that TLS is
-      enforced.
 - name: AutoSPF
   slug: autospf
   category: Email & Communication
@@ -534,6 +678,15 @@ fingerprints:
       DMARC `rua=` aggregate-report target at dmarcian.
       Indicates the domain sends DMARC aggregate reports to
       dmarcian for analysis.
+  - type: dmarc_rua
+    pattern: dmarcian.eu
+    reference: https://dmarcian.com/eu/
+    verified: '2026-12-31'
+    description: >-
+      DMARC `rua=` aggregate-report destination under dmarcian Europe's
+      documented `dmarcian.eu` reporting domain. Observes the published
+      reporting URI only; does not establish active report delivery or
+      account ownership.
 - name: EasyDMARC
   slug: easydmarc
   category: Email & Communication
@@ -589,6 +742,15 @@ fingerprints:
       SPF include matching Valimail, an email-authentication-
       automation and SPF-management vendor. Indicates the
       domain uses Valimail's tooling.
+  - type: spf
+    pattern: _spf.vali.email
+    reference: https://support.valimail.com/en/articles/9143142-valimail-spf-macro-syntax
+    verified: '2026-12-31'
+    description: >-
+      SPF policy reference matching Valimail's documented macro-based
+      Instant SPF target suffix `_spf.vali.email`. Observes declared
+      SPF delegation only; does not establish active sending or
+      current contract status.
   - type: dmarc_rua
     pattern: valimail.com
     reference: https://help.valimail.com/
@@ -796,3 +958,64 @@ fingerprints:
       SPF include referencing Migadu's documented `spf.migadu.com` sending
       policy. Observes declared sender policy only; does not establish active
       outbound delivery, primary mail hosting, or account ownership.
+- name: Resend
+  slug: resend
+  category: Email & Communication
+  confidence: high
+  parent_vendor: Resend
+  detections:
+  - type: mx
+    pattern: forge.rmta.net
+    reference: https://resend.com/docs/dashboard/receiving/custom-domains
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX record terminating in Resend's documented receiving
+      exchanger suffix (`inbound-smtp.<region>.forge.rmta.net`). Observes
+      inbound SMTP routing toward Resend Receiving only; does not establish
+      active email processing or account ownership.
+- name: MailerSend
+  slug: mailersend
+  category: Email & Communication
+  confidence: high
+  parent_vendor: MailerSend
+  detections:
+  - type: spf
+    pattern: _spf.mailersend.net
+    reference: https://www.mailersend.com/help/managing-domains
+    verified: '2026-12-31'
+    description: >-
+      SPF include referencing MailerSend's documented `_spf.mailersend.net`
+      sending policy. Observes declared sender policy only; does not
+      establish active transactional delivery or account ownership.
+  - type: mx
+    pattern: mailersend.net
+    reference: https://www.mailersend.com/help/inbound-routing
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX record terminating in MailerSend's documented inbound
+      routing exchanger suffix (`mta.mailersend.net`). Observes inbound
+      SMTP routing toward MailerSend only; does not establish active
+      message ingestion or account ownership.
+- name: Tuta
+  slug: tuta
+  category: Email & Communication
+  confidence: high
+  parent_vendor: Tuta
+  detections:
+  - type: mx
+    pattern: mail.tutanota.de
+    reference: https://tuta.com/support#custom-domains
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX record terminating at Tuta's (formerly Tutanota)
+      documented custom-domain exchanger `mail.tutanota.de`. Observes
+      inbound SMTP routing toward Tuta only; does not establish active
+      mailboxes or account ownership.
+  - type: spf
+    pattern: spf.tutanota.de
+    reference: https://tuta.com/support#custom-domains
+    verified: '2026-12-31'
+    description: >-
+      SPF include referencing Tuta's documented `spf.tutanota.de` sending
+      policy (`include:spf.tutanota.de`). Observes declared sender policy
+      only; does not establish active outbound mail or account ownership.

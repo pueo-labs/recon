@@ -339,11 +339,12 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^lovable_verification=
-    reference: https://lovable.dev/
+    reference: https://docs.lovable.dev/features/verified-domains
+    verified: '2026-12-31'
     description: >-
-      Lovable domain-verification TXT (`lovable_verification=`), an AI
-      app-builder platform. Indicates the domain is bound to a Lovable
-      project. Account-binding signal only.
+      Observes an apex TXT record carrying Lovable's documented
+      `lovable_verification=` workspace domain-verification prefix. Does not
+      establish completed verification, active projects, or account ownership.
 - name: LinkedIn
   slug: linkedin
   category: Marketing
@@ -436,11 +437,13 @@ fingerprints:
   detections:
   - type: txt
     pattern: ^tollbit-domain-verification=
-    reference: https://tollbit.com/
+    reference: https://docs.tollbit.com/docs/verifying-a-property
+    verified: '2026-12-31'
     description: >-
-      TollBit domain-verification TXT (`tollbit-domain-verification=`), an
-      AI-content-licensing / bot-monetization platform. Indicates the domain
-      is enrolled with TollBit.
+      Observes an apex TXT record carrying TollBit's documented
+      `tollbit-domain-verification=` property-verification prefix. Does not
+      establish completed property verification, active bot monetization, or
+      account ownership.
 - name: Statuspage (Atlassian)
   slug: statuspage
   category: Productivity & Collaboration
@@ -488,10 +491,9 @@ fingerprints:
   - type: txt
     pattern: ^drift-domain-verification=
     description: >-
-      Drift Chat domain-verification TXT (`drift-domain-verification=`). Indicates the
-      domain is bound to a Drift Chat account or tenant for SSO /
-      provisioning. Account-binding signal only; it does not prove
-      active usage.
+      Drift Chat domain-verification TXT (`drift-domain-verification=`). Drift
+      was sunset by Salesloft in March 2026; this observes legacy verification
+      residue only and does not establish active chat or Salesloft usage.
 - name: Shopify
   slug: shopify
   category: Commerce
@@ -685,18 +687,21 @@ fingerprints:
       domain is bound to a Nitro account or tenant for SSO /
       provisioning. Account-binding signal only; it does not prove
       active usage.
-- name: Windsurf (Codeium)
+- name: Windsurf (Devin Desktop / Cognition)
   slug: windsurf
   category: AI
   confidence: high
+  parent_vendor: Cognition
   detections:
   - type: txt
     pattern: ^windsurf-verification=
+    reference: https://docs.devin.ai/desktop/accounts/domain-verification
+    verified: '2026-12-31'
     description: >-
-      Windsurf (Codeium) domain-verification TXT (`windsurf-verification=`). Indicates the
-      domain is bound to a Windsurf (Codeium) account or tenant for SSO /
-      provisioning. Account-binding signal only; it does not prove
-      active usage.
+      Observes an apex TXT record carrying the documented
+      `windsurf-verification=` domain-verification prefix for Windsurf / Devin
+      Desktop (Cognition). Does not establish completed verification, enforced
+      SSO, or active seat usage.
 - name: Insomnia (Kong)
   slug: insomnia
   category: Business Apps

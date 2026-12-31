@@ -490,11 +490,12 @@ async def detect_dkim(ctx: dns_base.DetectionCtx, domain: str) -> None:
             degraded_name="dns:dkim",
         )
 
+    unique_esp_selectors = list(dict.fromkeys(sel for sel, _, _, _ in ESP_DKIM_SELECTORS))
     sel1_task = resolve_selector("selector1", "CNAME")
     sel2_task = resolve_selector("selector2", "CNAME")
     google_txt_task = resolve_selector("google", "TXT")
     google_cname_task = resolve_selector("google", "CNAME")
-    esp_tasks = [resolve_selector(sel, "CNAME") for sel, _, _, _ in ESP_DKIM_SELECTORS]
+    esp_tasks = [resolve_selector(sel, "CNAME") for sel in unique_esp_selectors]
     generic_dkim_tasks = [resolve_selector(sel, "TXT") for sel in GENERIC_DKIM_SELECTORS]
 
     all_results = await asyncio.gather(
@@ -506,9 +507,10 @@ async def detect_dkim(ctx: dns_base.DetectionCtx, domain: str) -> None:
         *generic_dkim_tasks,
     )
 
-    esp_end = 4 + len(ESP_DKIM_SELECTORS)
+    esp_end = 4 + len(unique_esp_selectors)
     sel1_results, sel2_results, google_txt_results, google_cname_results = all_results[:4]
-    esp_results = all_results[4:esp_end]
+    esp_by_selector = dict(zip(unique_esp_selectors, all_results[4:esp_end], strict=True))
+    esp_results = [esp_by_selector[sel] for sel, _, _, _ in ESP_DKIM_SELECTORS]
     generic_dkim_results = all_results[esp_end:]
 
     _apply_exchange_dkim(ctx, (sel1_results, sel2_results))
@@ -539,7 +541,7 @@ async def _parse_bimi_vmc(ctx: dns_base.DetectionCtx, bimi_txt: str) -> None:
                 return
             pem_data = resp.text
 
-        if not _has_certificate_pem_shape(pem_data):
+        if not has_certificate_pem_shape(pem_data):
             return
         ctx.slugs.add("bimi-vmc")
         ctx.evidence.append(
@@ -555,19 +557,45 @@ async def _parse_bimi_vmc(ctx: dns_base.DetectionCtx, bimi_txt: str) -> None:
         logger.debug("BIMI VMC parsing failed: %s", exc)
 
 
-def _has_certificate_pem_shape(pem_data: str) -> bool:
-    """Return whether text has one bounded PEM certificate envelope."""
-    lines = pem_data.strip().splitlines()
-    if len(lines) < 3:
+_PEM_BEGIN = "-----BEGIN CERTIFICATE-----"
+_PEM_END = "-----END CERTIFICATE-----"
+_MAX_BIMI_PEM_CERTS = 8
+
+
+def _is_valid_der_certificate_block(body_lines: list[str]) -> bool:
+    """Return whether PEM body lines decode to a DER SEQUENCE-prefixed payload."""
+    encoded = "".join(body_lines)
+    if not encoded:
         return False
-    if lines[0] != "-----BEGIN CERTIFICATE-----" or lines[-1] != "-----END CERTIFICATE-----":
-        return False
-    encoded = "".join(line.strip() for line in lines[1:-1])
     try:
         der = base64.b64decode(encoded, validate=True)
     except (ValueError, binascii.Error):
         return False
     return len(der) >= 2 and der[0] == 0x30
+
+
+def has_certificate_pem_shape(pem_data: str) -> bool:
+    """Return whether text contains 1..8 bounded PEM certificate blocks with no stray text."""
+    blocks = 0
+    current_body: list[str] | None = None
+    for raw_line in pem_data.strip().splitlines():
+        line = raw_line.strip()
+        if current_body is None:
+            if not line:
+                continue
+            if line != _PEM_BEGIN:
+                return False
+            current_body = []
+        elif line == _PEM_END:
+            if not _is_valid_der_certificate_block(current_body):
+                return False
+            blocks += 1
+            if blocks > _MAX_BIMI_PEM_CERTS:
+                return False
+            current_body = None
+        else:
+            current_body.append(line)
+    return current_body is None and 1 <= blocks <= _MAX_BIMI_PEM_CERTS
 
 
 async def _fetch_mta_sts_policy(domain: str, degraded_sources: set[str] | None = None) -> str | None:
@@ -882,15 +910,29 @@ async def _apply_mta_sts(ctx: dns_base.DetectionCtx, mta_sts_results: list[str],
     mta_sts_txt = select_mta_sts_record(mta_sts_results)
     if mta_sts_txt is None:
         return
+    degraded_before = "http:mta_sts_policy" in ctx.degraded_sources
+    policy_mode = await _fetch_mta_sts_policy(domain, ctx.degraded_sources)
+    policy_degraded = "http:mta_sts_policy" in ctx.degraded_sources and not degraded_before
+    if policy_mode is None and not policy_degraded:
+        ctx.evidence.append(
+            EvidenceRecord(
+                "MTA_STS", mta_sts_txt, "MTA-STS TXT record observed without valid policy", "mta-sts-invalid"
+            )
+        )
+        ctx.evidence.append(
+            EvidenceRecord("MTA_STS_POLICY", "policy: invalid", "MTA-STS policy invalid", "mta-sts-invalid")
+        )
+        return
     ctx.services.add(SVC_MTA_STS)
     ctx.evidence.append(EvidenceRecord("MTA_STS", mta_sts_txt, SVC_MTA_STS, "mta-sts"))
-    policy_mode = await _fetch_mta_sts_policy(domain, ctx.degraded_sources)
     if policy_mode:
         ctx.mta_sts_mode = policy_mode
         policy_slug = "mta-sts-enforce" if policy_mode == "enforce" else "mta-sts"
         ctx.evidence.append(EvidenceRecord("MTA_STS_POLICY", f"mode: {policy_mode}", SVC_MTA_STS, policy_slug))
         if policy_mode == "enforce":
             ctx.slugs.add("mta-sts-enforce")
+        elif policy_mode == "none":
+            ctx.services.discard(SVC_MTA_STS)
 
 
 def _apply_tls_rpt(ctx: dns_base.DetectionCtx, tls_rpt_results: list[str]) -> None:

@@ -51,6 +51,10 @@ _ALLOWED_SHADOWS: frozenset[tuple[str, str, str, str, str]] = frozenset(
         # endpoint. OCI is infrastructure tier and Fusion application tier:
         # both are retained as distinct roles from the same CNAME observation.
         ("cname_target", "oraclecloud.com", "oracle-cloud", "fa.oraclecloud.com", "oracle-fusion"),
+        # ssl.com (SSL.com) is a raw string suffix of rapidssl.com (DigiCert),
+        # but CAA matching enforces DNS label boundaries (host_has_suffix),
+        # so rapidssl.com never matches ssl-com-caa at runtime.
+        ("caa", "ssl.com", "ssl-com-caa", "rapidssl.com", "digicert"),
     }
 )
 

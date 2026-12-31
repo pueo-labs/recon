@@ -59,6 +59,7 @@ _EMAIL_CONTROL_SLUGS = frozenset(
         "dmarc-invalid",
         "mta-sts",
         "mta-sts-enforce",
+        "mta-sts-invalid",
         "null-mx",
         "self-hosted-mail",
         "spf",
@@ -82,14 +83,17 @@ def observed_email_control_services(evidence: Iterable[EvidenceRecord]) -> set[s
         elif source_type == "SPF" and record.slug in _SPF_CONTROL_BY_SLUG:
             controls.add(_SPF_CONTROL_BY_SLUG[record.slug])
         elif source_type in {"MTA_STS", "MTA_STS_POLICY"}:
-            controls.add(SVC_MTA_STS)
-            # dns_email records the fetched policy as ``mode: <mode>``.
-            # RFC 8461 defines mode "none" as "policy not in effect", so a
-            # fetched none-mode policy revokes the credit the TXT record
-            # earned; before this check a declared-off policy scored better
-            # than never deploying MTA-STS at all.
-            if source_type == "MTA_STS_POLICY" and record.raw_value.strip().lower() == "mode: none":
+            # dns_email records a fetched policy as ``mode: <mode>`` or
+            # ``policy: invalid`` when a non-degraded fetch returned 404 or
+            # an unparseable policy. RFC 8461 mode "none" and invalid/missing
+            # policy files mean MTA-STS is not in effect and revoke TXT credit.
+            if source_type == "MTA_STS_POLICY" and record.raw_value.strip().lower() in {
+                "mode: none",
+                "policy: invalid",
+            }:
                 mta_sts_not_in_effect = True
+            elif record.slug != "mta-sts-invalid":
+                controls.add(SVC_MTA_STS)
         elif source_type == "BIMI":
             controls.add(SVC_BIMI)
         elif source_type == "TXT" and record.slug == "tls-rpt":

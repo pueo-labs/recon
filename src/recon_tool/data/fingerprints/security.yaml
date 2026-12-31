@@ -100,6 +100,22 @@ fingerprints:
       Alternative Proofpoint SPF include (`_spf.proofpoint.com`),
       used by some tenant configurations. Same authorization
       semantics as `spf.pphosted.com`.
+  - type: spf
+    pattern: _spf-us.ppe-hosted.com
+    reference: https://proofpoint.my.site.com/community/s/article/SPF-Records-Explained-for-Proofpoint-Essentials
+    verified: '2026-12-31'
+    description: >-
+      SPF include referencing Proofpoint Essentials US documented
+      `_spf-us.ppe-hosted.com` sending policy. Observes declared sender
+      policy only; does not establish inbound MX routing or active mail flow.
+  - type: spf
+    pattern: _spf-eu.ppe-hosted.com
+    reference: https://proofpoint.my.site.com/community/s/article/SPF-Records-Explained-for-Proofpoint-Essentials
+    verified: '2026-12-31'
+    description: >-
+      SPF include referencing Proofpoint Essentials EU documented
+      `_spf-eu.ppe-hosted.com` sending policy. Observes declared sender
+      policy only; does not establish inbound MX routing or active mail flow.
 - name: Mimecast
   slug: mimecast
   category: Security & Compliance
@@ -154,6 +170,46 @@ fingerprints:
       records point to this suffix. This observes inbound mail
       routing through Barracuda. It does not identify a
       downstream mailbox provider.
+  - type: spf
+    pattern: spf.ess.barracudanetworks.com
+    reference: https://campus.barracuda.com/product/emailgatewaydefense/doc/3866643/spf-records/
+    verified: '2026-12-31'
+    description: >-
+      SPF include referencing Barracuda Email Gateway Defense US
+      documented `spf.ess.barracudanetworks.com` policy. Observes
+      declared sender policy only; does not establish inbound MX routing.
+  - type: spf
+    pattern: spf.ess.uk.barracudanetworks.com
+    reference: https://campus.barracuda.com/product/emailgatewaydefense/doc/3866643/spf-records/
+    verified: '2026-12-31'
+    description: >-
+      SPF include referencing Barracuda Email Gateway Defense UK
+      documented `spf.ess.uk.barracudanetworks.com` policy. Observes
+      declared sender policy only; does not establish inbound MX routing.
+  - type: spf
+    pattern: spf.ess.de.barracudanetworks.com
+    reference: https://campus.barracuda.com/product/emailgatewaydefense/doc/3866643/spf-records/
+    verified: '2026-12-31'
+    description: >-
+      SPF include referencing Barracuda Email Gateway Defense Germany
+      documented `spf.ess.de.barracudanetworks.com` policy. Observes
+      declared sender policy only; does not establish inbound MX routing.
+  - type: spf
+    pattern: spf.ess.au.barracudanetworks.com
+    reference: https://campus.barracuda.com/product/emailgatewaydefense/doc/3866643/spf-records/
+    verified: '2026-12-31'
+    description: >-
+      SPF include referencing Barracuda Email Gateway Defense Australia
+      documented `spf.ess.au.barracudanetworks.com` policy. Observes
+      declared sender policy only; does not establish inbound MX routing.
+  - type: spf
+    pattern: spf.ess.ca.barracudanetworks.com
+    reference: https://campus.barracuda.com/product/emailgatewaydefense/doc/3866643/spf-records/
+    verified: '2026-12-31'
+    description: >-
+      SPF include referencing Barracuda Email Gateway Defense Canada
+      documented `spf.ess.ca.barracudanetworks.com` policy. Observes
+      declared sender policy only; does not establish inbound MX routing.
 - name: Trend Micro Email Security
   slug: trendmicro
   category: Security & Compliance
@@ -196,8 +252,8 @@ fingerprints:
     verified: 2026-08-20
     description: >-
       Current Germany TrendAI Email Security SPF include
-      (`spf.tmes.trendmicro.eu`). It authorizes Trend Micro to
-      send mail for the queried namespace and does not establish
+      (`spf.tmes.trendmicro.eu`). It authorizes Trend Micro
+      to send mail for the queried namespace and does not establish
       inbound MX routing.
   - type: spf
     pattern: spf.tmes-anz.trendmicro.com
@@ -294,6 +350,24 @@ fingerprints:
       registered with a Sophos Central tenant. Does not
       identify which Sophos product (Intercept X, Email,
       Firewall, MDR, and so on) is in use.
+  - type: mx
+    pattern: prod.hydra.sophos.com
+    reference: https://docs.sophos.com/central/customer/help/en-us/ManageYourProducts/EmailSecurity/Domains/ExternalDependencies/index.html
+    verified: '2026-12-31'
+    description: >-
+      Inbound MX terminating in Sophos Email Security's documented
+      gateway suffix (`mx-01-<region>.prod.hydra.sophos.com`). Observes
+      inbound SMTP routing through Sophos Email only; does not identify
+      a downstream mailbox provider or active filtering policy.
+  - type: spf
+    pattern: ctr.sophos.com
+    reference: https://docs.sophos.com/central/customer/help/en-us/ManageYourProducts/EmailSecurity/Domains/ExternalDependencies/index.html
+    verified: '2026-12-31'
+    description: >-
+      SPF include referencing Sophos Email Security's documented
+      regional outbound policy suffix (`_spf.<region>.ctr.sophos.com`).
+      Observes declared sender policy only; does not establish inbound
+      MX routing or active sending.
 - name: Palo Alto Networks
   slug: paloalto
   category: Security & Compliance
@@ -338,11 +412,12 @@ fingerprints:
     pattern: ^wiz-domain-verification=
     reference: https://docs.wiz.io/
     description: >-
-      Apex TXT record carrying the `wiz-domain-verification=` prefix.
-      Observes a published Wiz verification marker only; inspected public
-      Wiz documentation portals do not print this prefix verbatim.
-      Publication does not establish completed verification, cloud-account
-      coverage, or active scanning.
+      Apex TXT record carrying the `wiz-domain-verification=` prefix
+      (Wiz was acquired by Google in March 2026). Observes a published
+      Wiz verification marker only; inspected public Wiz documentation
+      portals do not print this prefix verbatim. Publication does not
+      establish completed verification, cloud-account coverage, or
+      active scanning.
 - name: OneTrust
   slug: onetrust
   category: Security & Compliance
@@ -423,6 +498,22 @@ fingerprints:
       the configured-domain example for preview orgs. This
       observes a preview or staging Okta host, not a production
       Workforce tenant.
+  - type: cname
+    pattern: okta-dnssec.com
+    reference: https://developer.okta.com/docs/guides/custom-url-domain/main/
+    verified: '2026-12-31'
+    description: >-
+      CNAME pointing into Okta's documented DNSSEC custom-domain target
+      suffix (`okta-dnssec.com`). Observes DNS routing toward Okta only;
+      does not establish active sign-in traffic or sole IdP status.
+  - type: cname
+    pattern: okta-gov.com
+    reference: https://developer.okta.com/docs/guides/custom-url-domain/main/
+    verified: '2026-12-31'
+    description: >-
+      CNAME pointing into Okta for Government's documented `okta-gov.com`
+      custom-domain suffix. Observes DNS routing toward Okta Government
+      cloud only; does not establish active sign-in traffic or sole IdP.
 - name: 1Password
   slug: 1password
   category: Security & Compliance
@@ -504,10 +595,18 @@ fingerprints:
     reference: https://docs.imperva.com/howto/d8fa5dd6/
     description: >-
       CNAME pointing into incapdns.net (Imperva Cloud WAF,
-      formerly Incapsula). Indicates the apex or a subdomain
-      sits behind Imperva's WAF and CDN edge. Does not
-      distinguish Imperva's WAF tier (Essentials, Plus,
-      Premier) on its own.
+      formerly Incapsula, now part of Thales). Indicates the apex or
+      a subdomain sits behind Imperva's WAF and CDN edge. Does not
+      distinguish Imperva's WAF tier (Essentials, Plus, Premier) on
+      its own.
+  - type: cname
+    pattern: impervadns.net
+    reference: https://docs.imperva.com/bundle/cloud-application-security/page/onboarding/dns-configuration.htm
+    verified: '2026-12-31'
+    description: >-
+      CNAME pointing into Imperva's (Thales) documented `impervadns.net`
+      Cloud WAF custom-domain suffix. Observes DNS routing through
+      Imperva only; does not establish active WAF rules or tier.
 - name: Sucuri WAF
   slug: sucuri
   category: Security & Compliance
@@ -660,11 +759,10 @@ fingerprints:
     pattern: ^kandji-domain-verification=
     reference: https://support.kandji.io/
     description: >-
-      Kandji domain-verification TXT (Kandji is an Apple
-      device management vendor, comparable to Jamf for the
-      Apple-only segment). Indicates the domain is registered
-      with a Kandji tenant. Does not indicate enrollment
-      scope.
+      Kandji domain-verification TXT (Kandji rebranded to Iru in
+      October 2025; Apple device management vendor). Indicates the
+      domain is registered with a Kandji/Iru tenant. Does not
+      indicate enrollment scope.
 - name: Ping Identity (PingOne)
   slug: ping-identity
   category: Security & Compliance
@@ -709,10 +807,10 @@ fingerprints:
     pattern: ^cyberark-domain-verification=
     reference: https://docs.cyberark.com/identity/
     description: >-
-      CyberArk domain-verification TXT (CyberArk is a
-      privileged-access-management vendor). Indicates the
-      domain is registered with a CyberArk tenant, typically
-      for Identity or Privilege Cloud setup. Does not
+      CyberArk domain-verification TXT (CyberArk is a privileged-access
+      and identity vendor acquired by Palo Alto Networks in February
+      2026). Indicates the domain is registered with a CyberArk tenant,
+      typically for Identity or Privilege Cloud setup. Does not
       identify which CyberArk product is in use.
   - type: cname
     pattern: \.idaptive\.(?:com|app)$
@@ -728,6 +826,14 @@ fingerprints:
       Idaptive, acquired by CyberArk in 2020). Indicates
       active CyberArk Identity portal use; the legacy domain
       is still in service after the rebrand.
+  - type: cname
+    pattern: cyberark.cloud
+    reference: https://docs.cyberark.com/identity/latest/en/content/coreservices/getstarted/custom-domain-url.htm
+    verified: '2026-12-31'
+    description: >-
+      CNAME pointing into CyberArk Identity's documented `cyberark.cloud`
+      custom-domain target suffix. Observes DNS routing toward CyberArk
+      only; does not establish active sign-in traffic or sole IdP status.
 - name: Lakera (LLM Guardrails)
   slug: lakera
   category: Security & Compliance
@@ -737,11 +843,11 @@ fingerprints:
     pattern: ^lakera-domain-verification=
     reference: https://www.lakera.ai/
     description: >-
-      Lakera domain-verification TXT (Lakera is an LLM-
-      security and prompt-injection-defense vendor).
-      Indicates the domain is registered with a Lakera
-      tenant. Does not prove Lakera Guard or Lakera Chrome
-      is currently inline on application traffic.
+      Lakera domain-verification TXT (Lakera is an LLM-security and
+      prompt-injection-defense vendor acquired by Check Point in 2025).
+      Indicates the domain is registered with a Lakera tenant. Does
+      not prove Lakera Guard or Lakera Chrome is currently inline on
+      application traffic.
 - name: Cato Networks (SASE)
   slug: cato
   category: Security & Compliance
@@ -891,7 +997,7 @@ fingerprints:
       Observes DNS routing only; does not establish active passwordless MFA
       enrollment, rollout scope, or account ownership.
     reference: https://docs.beyondidentity.com/docs/resources/proxy-end-user
-- name: VMware Workspace ONE
+- name: Omnissa Workspace ONE (VMware)
   slug: workspace-one
   category: Identity
   confidence: medium

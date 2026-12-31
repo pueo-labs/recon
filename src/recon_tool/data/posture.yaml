@@ -11,7 +11,7 @@ observations:
     category: email
     salience: high
     condition:
-      slugs_any: [proofpoint, mimecast, barracuda, trendmicro, cisco-ironport, cisco-email, symantec, trellix]
+      slugs_any: [proofpoint, mimecast, barracuda, trendmicro, cisco-ironport, cisco-email, symantec, trellix, sophos, hornetsecurity, mxrecord]
       slugs_min: 1
       metadata:
         - field: dmarc_effective_policy
@@ -59,7 +59,7 @@ observations:
     category: email
     salience: medium
     condition:
-      slugs_any: [sendgrid, mailgun, postmark, sparkpost, brevo, mailchimp, aws-ses]
+      slugs_any: [sendgrid, mailgun, postmark, sparkpost, brevo, mailchimp, aws-ses, mailersend, resend]
       slugs_min: 2
     template: "Multiple email-sender vendor indicators observed ({matched_slugs})"
 
@@ -111,7 +111,7 @@ observations:
     category: identity
     salience: medium
     condition:
-      slugs_any: [okta, auth0, descope, onelogin, duo, ping-identity, cyberark]
+      slugs_any: [okta, auth0, descope, onelogin, duo, ping-identity, cyberark, stytch]
       slugs_min: 1
     template: "Identity-vendor indicator observed ({matched_slugs})"
 
@@ -121,7 +121,7 @@ observations:
     category: infrastructure
     salience: medium
     condition:
-      slugs_any: [aws-route53, aws-cloudfront, aws-elb, aws-s3, azure-dns, azure-cdn, azure-appservice, gcp-dns, gcp-app]
+      slugs_any: [aws-route53, aws-cloudfront, aws-elb, aws-s3, aws-app-runner, azure-dns, azure-cdn, azure-appservice, azure-container-apps, azure-static-web-apps, gcp-dns, gcp-app, scaleway, coreweave]
       slugs_min: 3
     template: "Multiple cloud-vendor catalog indicators co-observed ({matched_slugs}); provider roles and diversity are unresolved"
 
@@ -129,7 +129,7 @@ observations:
     category: infrastructure
     salience: medium
     condition:
-      slugs_any: [cloudflare, akamai, fastly, imperva]
+      slugs_any: [cloudflare, akamai, fastly, imperva, bunnycdn, gcore]
       slugs_min: 2
     template: "Multiple edge-vendor catalog indicators co-observed ({matched_slugs}); source roles may differ"
 
@@ -146,7 +146,7 @@ observations:
     category: infrastructure
     salience: low
     condition:
-      slugs_any: [vercel, netlify, flyio, railway, fastly, render]
+      slugs_any: [vercel, netlify, flyio, railway, fastly, render, cloudflare-pages, modal, convex]
       slugs_min: 2
     template: "Multiple edge or serverless platform indicators observed ({matched_slugs})"
 
@@ -164,7 +164,7 @@ observations:
     category: saas_footprint
     salience: medium
     condition:
-      slugs_any: [openai, anthropic, mistral, perplexity, langsmith, dify, n8n, autogen]
+      slugs_any: [openai, anthropic, mistral, perplexity, langsmith, dify, n8n, autogen, huggingface-spaces, modal, bolt-new, gamma, lovable, windsurf, sourcegraph]
       slugs_min: 1
     template: "AI/LLM vendor indicator observed ({matched_slugs})"
 

@@ -11,8 +11,31 @@ from recon_tool.models import CertSummary
 from recon_tool.validator import is_safe_dns_name, strip_control_chars
 
 # Exact display aliases, not certificate or organization authentication.
-# https://www.ssl.com/repository/ and https://www.sectigo.com/legal
-_ALIASES = {"ssl corporation": "SSL.com", "ssl.com": "SSL.com", "sectigo limited": "Sectigo", "sectigo": "Sectigo"}
+# Grounded in public CA CPS and Chrome Root Store issuer O= spellings.
+_ALIASES = {
+    "ssl corporation": "SSL.com",
+    "ssl.com": "SSL.com",
+    "sectigo limited": "Sectigo",
+    "sectigo": "Sectigo",
+    "comodo ca limited": "Sectigo",
+    "google trust services llc": "Google Trust Services",
+    "google trust services": "Google Trust Services",
+    "digicert inc": "DigiCert",
+    "digicert, inc.": "DigiCert",
+    "digicert": "DigiCert",
+    "globalsign nv-sa": "GlobalSign",
+    "globalsign": "GlobalSign",
+    "hellenic academic and research institutions cert. authority": "HARICA",
+    "hellenic academic and research institutions ca": "HARICA",
+    "harica": "HARICA",
+    "godaddy.com, inc.": "GoDaddy",
+    "godaddy.com": "GoDaddy",
+    "godaddy": "GoDaddy",
+    "the go daddy group, inc.": "GoDaddy",
+    "entrust, inc.": "Entrust",
+    "entrust.net": "Entrust",
+    "entrust": "Entrust",
+}
 _HEX = frozenset("0123456789abcdefABCDEF")
 
 

@@ -16,6 +16,12 @@ aliases.
 
 from __future__ import annotations
 
+from recon_tool.formatter.classify_cloud_tables import (
+    CLOUD_SLUG_QUALIFIERS,
+    CLOUD_VENDOR_BY_SLUG,
+    CLOUD_VENDOR_ROLLUP_EXCLUSIONS,
+)
+
 __all__ = [
     "CATEGORY_BY_SLUG",
     "CLOUD_SLUG_QUALIFIERS",
@@ -614,6 +620,35 @@ CATEGORY_BY_SLUG: dict[str, str] = {
     "platform-sh": "Cloud",
     "whecloud": "Cloud",
     "inxmail": "Email",
+    # 2025-2026 catalog and parser additions
+    "mailersend": "Email",
+    "tuta": "Email",
+    "kit": "Email",
+    "mcp-registry": "AI",
+    "huggingface-spaces": "AI",
+    "modal": "AI",
+    "bolt-new": "AI",
+    "sourcegraph": "AI",
+    "gamma": "AI",
+    "clickhouse-cloud": "Data & Analytics",
+    "simple-analytics": "Data & Analytics",
+    "front": "Collaboration",
+    "attio": "Business Apps",
+    "certainly-caa": "Security",
+    "harica-caa": "Security",
+    "identrust-caa": "Security",
+    "swisssign-caa": "Security",
+    "certum-caa": "Security",
+    "actalis-caa": "Security",
+    "scaleway": "Cloud",
+    "scaleway-dns": "Cloud",
+    "gcore": "Cloud",
+    "coreweave": "Cloud",
+    "ovhcloud-dns": "Cloud",
+    "namecheap-dns": "Cloud",
+    "squarespace-dns": "Cloud",
+    "ionos-dns": "Cloud",
+    "porkbun-dns": "Cloud",
 }
 
 # Email service-name prefixes that bypass slug lookup. These catch
@@ -645,64 +680,6 @@ FILTERED_SERVICE_PREFIXES: tuple[str, ...] = (
     "Domain Connect",  # registrar handoff metadata, not a deployed product
 )
 
-# Qualifier map for Cloud-category services. Without
-# this, "AWS Route 53" under "Cloud" reads as "primary cloud = AWS",
-# which is almost always wrong - Route 53 is authoritative DNS, not
-# compute. The qualifier makes the service type explicit so a CISO
-# scanning the output can't accidentally confuse DNS hosting with a
-# cloud compute / storage platform.
-#
-# Values:
-#   "DNS"   - authoritative DNS hosting only
-#   "CDN"   - content delivery / edge network
-#   "WAF"   - web application firewall
-#   "edge"  - edge compute / JAMstack platforms
-CLOUD_SLUG_QUALIFIERS: dict[str, str] = {
-    # DNS hosting
-    "aws-route53": "DNS",
-    "azure-dns": "DNS",
-    "gcp-dns": "DNS",
-    "google-domains-dns": "DNS",
-    "digitalocean-dns": "DNS",
-    "digitalocean-app": "App Platform",
-    "hetzner-dns": "DNS",
-    "linode-dns": "DNS",
-    "vultr-dns": "DNS",
-    "bunny-dns": "DNS",
-    # CDN
-    "aws-cloudfront": "CDN",
-    "azure-cdn": "CDN",
-    "akamai": "CDN",
-    "fastly": "CDN",
-    "cloudflare": "CDN",
-    "cdn77": "CDN",
-    "bunnycdn": "CDN",
-    # WAF
-    "imperva": "WAF",
-    # Edge / serverless / JAMstack
-    "vercel": "edge",
-    "netlify": "edge",
-    "flyio": "edge",
-    "railway": "edge",
-    "render": "edge",
-    # Hosting provider detected via A → PTR reverse DNS.
-    # The "(hosting)" qualifier disambiguates from CDN / DNS
-    # entries so a CISO reading the Cloud row can tell at a glance
-    # which services are delivering compute vs which are just
-    # fronting traffic.
-    "aws-ec2": "hosting",
-    "aws-compute": "hosting",
-    "azure-vm": "hosting",
-    "gcp-compute": "hosting",
-    "linode": "hosting",
-    "digitalocean": "hosting",
-    "hetzner": "hosting",
-    "ovh": "hosting",
-    "vultr": "hosting",
-    # Non-DNS AWS / Azure / GCP - these ARE compute/storage so no suffix
-    # (the raw name is enough - "AWS S3", "Azure App Service", …).
-}
-
 # Explicit display names for slugs whose
 # corresponding fingerprint name is different, OR whose slug has no
 # fingerprint entry at all. Without this, slugs like "google-managed"
@@ -711,13 +688,6 @@ SLUG_DISPLAY_OVERRIDES: dict[str, str] = {
     "google-managed": "Google Workspace (managed identity)",
     "google-federated": "Google Workspace (federated identity)",
     # Hosting-provider slugs emitted by dns._detect_hosting_from_a_record.
-    # These come from A → PTR reverse-DNS matching, not from the
-    # regular fingerprints.yaml pipeline, so there's no fingerprint
-    # name to fall back to. Give them explicit user-facing names
-    # here. The per-run region (e.g. "ca-central-1") is preserved
-    # in the evidence record's raw_value, visible via --explain /
-    # --json. The default panel shows the provider only, to keep
-    # the Cloud row compact.
     "aws-ec2": "AWS EC2",
     "aws-compute": "AWS",
     "aws-elb": "AWS ELB",
@@ -731,13 +701,13 @@ SLUG_DISPLAY_OVERRIDES: dict[str, str] = {
     "hetzner": "Hetzner",
     "hetzner-dns": "Hetzner",
     "ovh": "OVH",
+    "ovhcloud-dns": "OVH",
+    "scaleway": "Scaleway",
+    "scaleway-dns": "Scaleway",
     "vultr": "Vultr",
     "vultr-dns": "Vultr",
     "bunny-dns": "Bunny",
-    # Identity-hub slugs emitted by
-    # dns._detect_idp_hub. These don't have fingerprint entries
-    # so the raw slug would leak into the Identity row without
-    # an explicit override.
+    # Identity-hub slugs emitted by dns._detect_idp_hub.
     "federated-sso-hub": "SSO hub",
     "okta-sso-hub": "Okta SSO hub",
     "adfs-sso-hub": "ADFS SSO hub",
@@ -746,253 +716,3 @@ SLUG_DISPLAY_OVERRIDES: dict[str, str] = {
     "self-hosted-mail": "Custom or unclassified MX",
     "null-mx": "Null MX (domain does not accept email)",
 }
-
-# Canonicalization from per-slug cloud entries to a single
-# cloud-vendor identity. Used by the apex-level multi-cloud rollup
-# indicator so that, for example, "AWS CloudFront" and "AWS Route 53"
-# collapse to one AWS vote rather than counting as two distinct
-# providers. The rollup answers "how many distinct cloud vendors does
-# this organization's public footprint touch", not "how many cloud
-# slugs fired"; the slug-level view stays available in the Cloud
-# services row and the per-subdomain Subdomain row.
-#
-# Keys map to vendor labels operators recognise. Slugs absent from
-# this map are not counted as cloud vendors at all, which is the
-# right call for things like ``replit`` or ``glitch`` (developer
-# platforms but not cloud vendors in the rollup sense). When a new
-# cloud-categorized slug ships, add it here so the rollup sees it.
-CLOUD_VENDOR_BY_SLUG: dict[str, str] = {
-    # AWS family. Every AWS service slug rolls up to a single "AWS"
-    # vote: an apex with Route 53, CloudFront, and S3 is one cloud
-    # vendor (AWS), not three.
-    "aws-route53": "AWS",
-    "aws-cloudfront": "AWS",
-    "aws-elb": "AWS",
-    "aws-nlb": "AWS",
-    "aws-s3": "AWS",
-    "aws-eb": "AWS",
-    "aws-ec2": "AWS",
-    "aws-compute": "AWS",
-    "aws-amplify": "AWS",
-    "aws-api-gateway": "AWS",
-    "aws-app-runner": "AWS",
-    "aws-global-accelerator": "AWS",
-    # Azure family
-    "azure-dns": "Azure",
-    "azure-cdn": "Azure",
-    "azure-appservice": "Azure",
-    "azure-fd": "Azure",
-    "azure-tm": "Azure",
-    "azure-vm": "Azure",
-    "azure-blob": "Azure",
-    "azure-static-web-apps": "Azure",
-    "azure-container-apps": "Azure",
-    "azure-api-management": "Azure",
-    # GCP family. Firebase rolls up under GCP because Firebase is part
-    # of the Google cloud footprint at the rollup level even though the
-    # product brand is distinct. The Cloud services row still shows
-    # "Firebase Hosting" as the slug name.
-    "gcp-dns": "GCP",
-    "gcp-app": "GCP",
-    "gcp-compute": "GCP",
-    "gcp-cloud-functions": "GCP",
-    "gcp-storage": "GCP",
-    "firebase-hosting": "GCP",
-    "firebase-realtime": "GCP",
-    # Alibaba family
-    "alibaba-api": "Alibaba Cloud",
-    "alibaba-alb": "Alibaba Cloud",
-    "alibaba-cdn": "Alibaba Cloud",
-    "alibaba-cloud": "Alibaba Cloud",
-    # Standalone vendors. Each appears once because the slug already
-    # names the vendor; no family collapse is needed.
-    "cloudflare": "Cloudflare",
-    "cloudflare-pages": "Cloudflare",
-    "cloudflare-workers": "Cloudflare",
-    "cloudflare-r2": "Cloudflare",
-    "cloudflare-tunnel": "Cloudflare",
-    "akamai": "Akamai",
-    "fastly": "Fastly",
-    "imperva": "Imperva",
-    "reblaze": "Reblaze",
-    "indusface": "Indusface",
-    "claranet": "Claranet",
-    "cdn77": "CDN77",
-    "bunnycdn": "BunnyCDN",
-    "bunny-dns": "BunnyCDN",
-    "vercel": "Vercel",
-    "netlify": "Netlify",
-    "flyio": "Fly.io",
-    "railway": "Railway",
-    "render": "Render",
-    "supabase": "Supabase",
-    "linode": "Linode",
-    "linode-dns": "Linode",
-    "digitalocean": "DigitalOcean",
-    "digitalocean-dns": "DigitalOcean",
-    "digitalocean-app": "DigitalOcean",
-    "hetzner": "Hetzner",
-    "hetzner-dns": "Hetzner",
-    "ovh": "OVH",
-    "vultr": "Vultr",
-    "vultr-dns": "Vultr",
-    "oracle-cloud": "Oracle Cloud",
-    "ibm-cloud": "IBM Cloud",
-    "heroku": "Heroku",
-    "vmware-cloud": "VMware Cloud",
-    "cloud-gov": "Cloud.gov",
-    "edgio-cdn": "Edgio",
-    "lumen-cdn": "Lumen",
-    "f5-xc": "F5 Distributed Cloud",
-    # Additions from the 4270-apex real-corpus scan. Each
-    # represents a cloud-vendor binding the operator would expect to
-    # count in a multi-cloud summary.
-    "aws-region-endpoint": "AWS",
-    "microsoft-edge-cdn": "Azure",
-    "naver-cloud-platform": "Naver Cloud Platform",
-    "tencent-edgeone": "Tencent Cloud",
-}
-
-# Cloud-categorized slugs that are intentionally NOT counted
-# as cloud vendors in the rollup. Two reasons a slug ends up here:
-#
-# (a) The product is SaaS hosting rather than cloud infrastructure
-#     in the rollup sense. WP Engine, Kinsta, Pagely, Acquia, and
-#     WordPress VIP host one specific application stack; counting
-#     them as "cloud vendors" alongside AWS would dilute the
-#     rollup's signal (a domain on AWS + WP Engine is not really
-#     "multi-cloud" to an operator).
-# (b) The product is a developer / prototyping platform rather than
-#     a production cloud surface. Replit and Glitch fall here.
-# (c) The product is a single-purpose specialty CDN or DAM that an
-#     operator would not list alongside AWS / Azure / GCP when
-#     describing a cloud footprint.
-#
-# This set is the single source of truth for those exclusions. The
-# coverage-gap test (``tests/test_cloud_vendor_coverage.py``) asserts
-# every Cloud-categorized slug is either in ``CLOUD_VENDOR_BY_SLUG``
-# above or in this set, so a future contributor adding a new cloud
-# slug to ``CATEGORY_BY_SLUG`` has to make the rollup decision
-# explicitly. Silent omissions are not possible.
-CLOUD_VENDOR_ROLLUP_EXCLUSIONS: frozenset[str] = frozenset(
-    {
-        # SaaS hosting - one application stack, not general cloud
-        "wpengine",
-        "kinsta",
-        "pagely",
-        "acquia",
-        "wordpress-vip",
-        "webflow",
-        "github-pages",
-        "bitbucket-pages",
-        # Application-backend routing is not a general-cloud footprint.
-        "convex",
-        "neon",
-        # Developer / prototyping platforms - not production cloud
-        "replit",
-        "glitch",
-        # Ingress tunnel / developer preview platform, not general cloud
-        "ngrok",
-        # Package / artifact registry - distribution, not general cloud
-        "cloudsmith",
-        # DNS / registrar providers from the NS signal mine. DNS
-        # operators, not multi-cloud hosting vendors for the panel summary.
-        "afternic",
-        "csc",
-        "dnsmadeeasy",
-        "easydns2",
-        "foundationdns",
-        "gandi",
-        "markmonitor",
-        "worldnic",
-        # Specialty CDN / DAM - long-tail not in the rollup
-        "cloudinary",
-        "azion",
-        "section-io",
-        "ioriver",
-        "medianova-cdn",
-        # 2026-06 C2 corpus run: regional / specialty CDN and SMB shared
-        # hosting. Same reasoning as azion / cloudinary (regional CDN) and
-        # wpengine / kinsta (single-stack hosting): real vendors, but not
-        # general multi-cloud footprint for the at-a-glance rollup. byteark
-        # is aligned here for consistency with the convention.
-        "byteark",
-        "gamania-cloudforce",
-        "turbify",
-        "merlincdn",
-        "edgetcdn-bitban",
-        # Specialty hosting / DNS providers
-        "ionos",
-        "easydns",
-        "gandi-webredir",
-        # DDI (DNS, DHCP, IPAM) management platform. Same reasoning as the
-        # DNS operators above: claiming a namespace in Infoblox says nothing
-        # about where workloads run, so it does not belong in a cloud-vendor
-        # rollup.
-        "infoblox",
-        # Infrastructure-management SaaS for on-premises UCS and HyperFlex
-        # hardware. The account claim indicates a management plane, not a
-        # hosting footprint.
-        "cisco-intersight",
-        # API management not tied to a major cloud at the rollup level
-        "apigee",
-        "mulesoft",
-        # Additions: specialty / regional CDNs and partner-
-        # integration markers where the chain does not by itself
-        # establish a direct customer relationship with the vendor.
-        "azion-cdn",
-        "baidu-cdn",
-        "bilibili-cdn",
-        "jd-gslb",
-        "naver-cdn",
-        "ovs-cdn",
-        "taobao-cache",
-        "yahoo-japan-cdn",
-        # Legacy specialty CDNs and standalone DNS providers - same
-        # reasoning as the existing entries above (azion, cloudinary,
-        # easydns). Operators do not list these alongside AWS/Azure/GCP
-        # when describing a cloud footprint, but they are still
-        # cloud-categorized for the panel display.
-        "imgix",
-        "keycdn",
-        "ns1",
-        "stackpath",
-        "ultradns",
-        # HashiCorp Cloud Platform is the SaaS-hosted control
-        # plane for Terraform / Vault / Consul / Boundary , single-vendor
-        # PaaS, not a general multi-cloud vendor for the panel rollup.
-        "hashicorp-cloud",
-        # NS batch: DNS-provider slugs from the NS signal mine.
-        # DNS operators, not multi-cloud hosting vendors , same rationale
-        # as the DNS/registrar block above.
-        "att-dns",
-        "dnsimple",
-        "f5-clouddns",
-        "namebright",
-        "etisalat-dns",
-        "netnames",
-        "constellix",
-        "imperva-securedns",
-        "easydns-org",
-        "com-laude",
-        "level3",
-        "dnspod",
-        "google-domains-dns",
-        "alibaba-dns",
-        "hostinger-dns",
-        # cname_target batch: Cloud-categorized slugs that are
-        # specialty SaaS-hosting / CDN / colo, not general multi-cloud
-        # vendors. Same shape as wpengine / kinsta / pagely above.
-        "edgecast",
-        "sap-cloud-kyma",
-        "cloudways",
-        "pressable",
-        "sanity-cdn",
-        "inap",
-        # Specialty PaaS / regional-CDN slugs from the Phase F
-        # corpus output. Same rationale as the entries above.
-        "aptible",
-        "platform-sh",
-        "whecloud",
-    }
-)

@@ -64,6 +64,23 @@ fingerprints:
       Alternative Notion verification TXT format
       (`notion-verification-code` prefix). Same administrative-
       binding semantics; Notion has used both forms over time.
+  - type: cname
+    pattern: ^external\.notion\.site\.?$
+    reference: https://www.notion.com/help/connect-a-custom-domain-with-notion-sites
+    verified: '2026-12-31'
+    description: >-
+      Observes an apex or `www` CNAME targeting Notion Sites' documented
+      `external.notion.site` custom-domain endpoint. Does not establish
+      published pages, live traffic, or workspace ownership.
+  - type: cname_target
+    pattern: ^external\.notion\.site\.?$
+    tier: application
+    reference: https://www.notion.com/help/connect-a-custom-domain-with-notion-sites
+    verified: '2026-12-31'
+    description: >-
+      Observes a related-host CNAME targeting Notion Sites' documented
+      `external.notion.site` custom-domain endpoint. Does not establish
+      published pages, live traffic, or workspace ownership.
 - name: Miro
   slug: miro
   category: Productivity & Collaboration
@@ -279,11 +296,10 @@ fingerprints:
     reference: https://www.facebook.com/help/work/
     description: >-
       Workplace by Meta (formerly Workplace by Facebook)
-      domain-verification TXT. Note that Meta is sunsetting
-      Workplace by 2026 with full shutdown in 2026, so
-      domains carrying this verification may be in active
-      migration to Slack, Microsoft Teams, or other
-      alternatives.
+      domain-verification TXT. Meta retired Workplace by June 2026,
+      so domains still carrying this verification token likely retain
+      legacy DNS residue or reflect a completed migration to another
+      collaboration platform.
 - name: LucidLink
   slug: lucidlink
   category: Productivity & Collaboration
@@ -597,3 +613,20 @@ fingerprints:
       Alternative Figma verification TXT format. Same
       administrative-binding semantics as the prefixed
       `figma-domain-verification=` form.
+- name: Front
+  slug: front
+  category: Support & Helpdesk
+  confidence: high
+  parent_vendor: Front
+  detections:
+  - type: cname_target
+    pattern: frontkb.com
+    tier: application
+    reference: https://help.front.com/en/articles/2247
+    verified: '2026-12-31'
+    description: >-
+      Subdomain CNAME target terminating in Front's documented
+      `frontkb.com` help-center custom-domain suffix. Observes DNS
+      routing on the queried related host only; does not establish
+      published help-center articles, active support traffic, or
+      account ownership.

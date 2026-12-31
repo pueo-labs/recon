@@ -35,6 +35,15 @@ fingerprints:
       Snowflake region or cloud (AWS, Azure, or GCP) the account
       lives in, and does not indicate the warehouse is actively
       queried. The token persists after the verification step.
+  - type: txt
+    pattern: ^snowflake-verification=
+    reference: https://docs.snowflake.com/en/user-guide/admin-domain-verification
+    verified: '2026-12-31'
+    description: >-
+      Observes an apex TXT record carrying Snowflake's documented
+      `snowflake-verification=` domain-verification prefix returned by
+      `SYSTEM$VERIFY_DNS_DOMAIN`. Does not establish completed verification,
+      active warehouse queries, or cloud region.
 - name: MongoDB Atlas
   slug: mongodb
   category: Data & Analytics
@@ -129,6 +138,24 @@ fingerprints:
       Does not distinguish between Optimizely's Web Experimentation,
       Feature Experimentation, or CMP products on the same vendor;
       confidence is medium for that reason.
+  - type: cname_target
+    pattern: ^cname\.optimizely-edge\.com\.?$
+    tier: application
+    reference: https://docs.developers.optimizely.com/web-experimentation/docs/set-up-custom-domain
+    verified: '2026-12-31'
+    description: >-
+      Observes a related-host CNAME targeting Optimizely Performance Edge's
+      documented `cname.optimizely-edge.com` custom-domain endpoint. Does not
+      establish active experiments or live client-side traffic.
+  - type: cname_target
+    pattern: dxcloud.episerver.net
+    tier: application
+    reference: https://docs.developers.optimizely.com/digital-experience-platform/docs/custom-domains
+    verified: '2026-12-31'
+    description: >-
+      Observes a related-host CNAME targeting Optimizely DXP's documented
+      `dxcloud.episerver.net` hostname suffix. Does not establish active
+      content serving or current product tier.
 - name: Mixpanel
   slug: mixpanel
   category: Data & Analytics
@@ -145,6 +172,16 @@ fingerprints:
       prove client-side Mixpanel SDK presence on user-facing
       pages; that ships in JavaScript and is not observable via
       DNS.
+  - type: cname_target
+    pattern: ^api-proxy(?:-(?:eu|in))?\.mixpanel\.com\.?$
+    tier: application
+    reference: https://docs.mixpanel.com/docs/tracking-methods/sdks/javascript#tracking-via-proxy
+    verified: '2026-12-31'
+    description: >-
+      Observes a related-host CNAME targeting Mixpanel's documented managed
+      proxy endpoints (`api-proxy.mixpanel.com`, `api-proxy-eu.mixpanel.com`,
+      or `api-proxy-in.mixpanel.com`). Does not establish active event
+      ingestion or client-side SDK deployment.
 - name: Amplitude
   slug: amplitude
   category: Data & Analytics
@@ -187,6 +224,16 @@ fingerprints:
       establish completed proxy setup, live event ingestion, SDK
       installation, a Cloud region, or that a self-hosted proxy is
       in use. The current guide's example is the US zone only.
+  - type: cname_target
+    pattern: '^(?:us|eu)-proxy-direct\.i\.posthog\.com\.?$'
+    reference: https://posthog.com/docs/advanced/proxy/managed-reverse-proxy
+    verified: '2026-12-31'
+    tier: application
+    description: >-
+      Observes a related-host CNAME targeting PostHog's documented managed
+      reverse-proxy host (`us-proxy-direct.i.posthog.com` or
+      `eu-proxy-direct.i.posthog.com`). Does not establish live event
+      ingestion, active SDK installation, or account ownership.
 - name: Heap Analytics
   slug: heap
   category: Data & Analytics
@@ -222,18 +269,56 @@ fingerprints:
       certificate-validation records were not copied. The
       previously cited help-center root does not print the
       grammar.
-- name: Hotjar
+- name: Hotjar (Contentsquare)
   slug: hotjar
   category: Data & Analytics
   confidence: medium
+  parent_vendor: Contentsquare
   detections:
   - type: txt
     pattern: ^hotjar-domain-verification=
     reference: https://help.hotjar.com/hc/en-us
     description: >-
-      Hotjar heatmap and session-replay domain-verification TXT.
-      Indicates the domain is registered with a Hotjar account.
-      Confidence is medium because the verification persists
-      regardless of whether the tracking script is currently
-      installed on user-facing pages. DNS cannot observe
-      client-side script presence.
+      Hotjar heatmap and session-replay domain-verification TXT
+      (Hotjar transitioned into Contentsquare in July 2025).
+      Observes a published verification token; does not establish
+      active client-side script installation or current Contentsquare
+      subscription status.
+- name: ClickHouse Cloud
+  slug: clickhouse-cloud
+  category: Data & Analytics
+  confidence: high
+  parent_vendor: ClickHouse
+  detections:
+  - type: txt
+    pattern: ^clickhouse-verification=
+    reference: https://clickhouse.com/docs/products/cloud/guides/security/cloud-access-management/saml-sso-setup
+    verified: '2026-12-31'
+    description: >-
+      Observes an apex TXT record carrying ClickHouse Cloud's documented
+      `clickhouse-verification=` SAML SSO domain-verification prefix. Does not
+      establish completed SSO setup, active services, or query workloads.
+- name: Simple Analytics
+  slug: simple-analytics
+  category: Data & Analytics
+  confidence: high
+  parent_vendor: Simple Analytics
+  detections:
+  - type: cname_target
+    pattern: ^simpleanalyticsexternal\.com\.?$
+    tier: application
+    reference: https://docs.simpleanalytics.com/bypass-ad-blockers
+    verified: '2026-12-31'
+    description: >-
+      Observes a related-host CNAME targeting Simple Analytics' documented
+      `simpleanalyticsexternal.com` custom-domain proxy endpoint. Does not
+      establish active pageview collection or current account status.
+  - type: cname_target
+    pattern: ^external\.simpleanalytics\.(?:com|io)\.?$
+    tier: application
+    reference: https://docs.simpleanalytics.com/bypass-ad-blockers
+    verified: '2026-12-31'
+    description: >-
+      Observes a related-host CNAME targeting Simple Analytics' documented
+      `external.simpleanalytics.com` or `external.simpleanalytics.io` custom-domain
+      endpoint. Does not establish active pageview collection or current account status.

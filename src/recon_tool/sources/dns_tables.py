@@ -541,14 +541,35 @@ def classify_chain(
 
 # Common ESP DKIM selectors beyond Exchange/Google.
 # Each tuple is (selector_prefix, cname_hint, service_name, slug).
-# If the CNAME target contains the hint, we attribute it to that service.
+# Domain-shaped hints match on DNS label boundaries via host_has_suffix;
+# fragment hints (such as "mimecast") match as substrings.
 ESP_DKIM_SELECTORS: list[tuple[str, str, str, str]] = [
-    ("k1", "domainkey.u", "Mailchimp", "mailchimp"),
-    ("s1", "domainkey.u", "Mailchimp", "mailchimp"),
+    ("k1", "mcsv.net", "Mailchimp", "mailchimp"),
+    ("k2", "mcsv.net", "Mailchimp", "mailchimp"),
+    ("k3", "mcsv.net", "Mailchimp", "mailchimp"),
     ("em", "sendgrid.net", "SendGrid", "sendgrid"),
     ("s1", "sendgrid.net", "SendGrid", "sendgrid"),
+    ("s2", "sendgrid.net", "SendGrid", "sendgrid"),
     ("default", "mailgun.org", "Mailgun", "mailgun"),
-    ("pm", "dkim.pstmrk.com", "Postmark", "postmark"),
+    ("pdk1", "mailgun.org", "Mailgun", "mailgun"),
+    ("pdk2", "mailgun.org", "Mailgun", "mailgun"),
+    ("brevo1", "brevo.com", "Brevo", "brevo"),
+    ("brevo2", "brevo.com", "Brevo", "brevo"),
+    ("fm1", "fmhosted.com", "Fastmail", "fastmail"),
+    ("fm2", "fmhosted.com", "Fastmail", "fastmail"),
+    ("fm3", "fmhosted.com", "Fastmail", "fastmail"),
+    ("protonmail", "protonmail.ch", "ProtonMail", "protonmail"),
+    ("protonmail2", "protonmail.ch", "ProtonMail", "protonmail"),
+    ("protonmail3", "protonmail.ch", "ProtonMail", "protonmail"),
+    ("key1", "migadu.com", "Migadu", "migadu"),
+    ("key2", "migadu.com", "Migadu", "migadu"),
+    ("key3", "migadu.com", "Migadu", "migadu"),
+    ("ms1", "mailersend.net", "MailerSend", "mailersend"),
+    ("ms2", "mailersend.net", "MailerSend", "mailersend"),
+    ("s1", "tutanota.de", "Tuta", "tuta"),
+    ("s2", "tutanota.de", "Tuta", "tuta"),
+    ("cka", "ck-dkim.com", "Kit", "kit"),
+    ("cka2", "ck-dkim.com", "Kit", "kit"),
     ("mxvault", "mimecast", "Mimecast", "mimecast"),
 ]
 
@@ -559,44 +580,42 @@ ESP_DKIM_SELECTORS: list[tuple[str, str, str, str]] = [
 GENERIC_DKIM_SELECTORS: tuple[str, ...] = ("s2", "dkim", "mail", "k2")
 
 
-# Hosting provider detection from A record → reverse DNS
-# (PTR) → hostname pattern match. This fills a major detection gap:
+# Hosting provider detection from A record -> reverse DNS
+# (PTR) -> hostname suffix match. This fills a major detection gap:
 # on web-only domains with minimal DNS signal (a single A record
-# and a couple of NS entries), the A record IS the primary signal
-# and we were completely ignoring it. Public cloud providers
-# publish predictable PTR records for their IP ranges that encode
-# both the provider and (for AWS / Azure / GCP) the region.
+# and a couple of NS entries), the A record IS the primary signal.
+# Public cloud providers publish predictable PTR records for their IP
+# ranges that encode both the provider and (for AWS / Azure) the region.
 #
 # Pattern table - checked in order, first match wins. Each entry is
-# a substring matched against the PTR hostname's lowercased form.
+# a DNS suffix matched on label boundaries via host_has_suffix against
+# the PTR hostname's lowercased form, ordered most-specific first.
 # The region extractor is an optional regex that runs against the
 # full PTR hostname to pull a region token; when present and
-# matched, the region is appended to the service name.
+# matched, the region is appended to the evidence raw_value.
 HOSTING_PTR_PATTERNS: tuple[tuple[str, str, str, str | None], ...] = (
-    # (ptr substring, service name, slug, region regex or None)
+    # (ptr suffix, service name, slug, region regex or None)
+    ("compute.amazonaws.com.cn", "AWS EC2 (China)", "aws-ec2", r"[a-z]{2}-[a-z]+-\d+"),
+    ("compute-1.amazonaws.com", "AWS EC2", "aws-ec2", None),
     ("compute.amazonaws.com", "AWS EC2", "aws-ec2", r"[a-z]{2}-[a-z]+-\d+"),
-    ("ec2.internal", "AWS EC2", "aws-ec2", None),
+    ("elb.amazonaws.com.cn", "AWS ELB (China)", "aws-elb", r"[a-z]{2}-[a-z]+-\d+"),
     ("elb.amazonaws.com", "AWS ELB", "aws-elb", r"[a-z]{2}-[a-z]+-\d+"),
-    ("elb.amazonaws.com.cn", "AWS ELB (China)", "aws-elb", None),
     ("amazonaws.com", "AWS", "aws-compute", None),
-    (
-        "cloudapp.azure.com",
-        "Azure VM",
-        "azure-vm",
-        r"(?:eastus|westus|centralus|northeurope|westeurope|"
-        r"eastasia|southeastasia|japaneast|japanwest|brazilsouth|australiaeast|canadacentral)[a-z0-9]*",
-    ),
+    ("r.cloudfront.net", "AWS CloudFront", "aws-cloudfront", None),
+    ("cloudapp.azure.com", "Azure VM", "azure-vm", r"[a-z0-9-]+(?=\.cloudapp\.azure\.com$)"),
     ("cloudapp.net", "Azure VM (legacy)", "azure-vm", None),
     ("bc.googleusercontent.com", "GCP Compute Engine", "gcp-compute", None),
     ("googleusercontent.com", "GCP Compute Engine", "gcp-compute", None),
     ("linode.com", "Linode", "linode", None),
     ("linodeusercontent.com", "Linode", "linode", None),
-    ("digitalocean.com", "DigitalOcean", "digitalocean", None),
     ("droplets.digitalocean.com", "DigitalOcean", "digitalocean", None),
+    ("digitalocean.com", "DigitalOcean", "digitalocean", None),
     ("hetzner.com", "Hetzner", "hetzner", None),
     ("your-server.de", "Hetzner", "hetzner", None),
     ("ovh.net", "OVH", "ovh", None),
     ("ovh.ca", "OVH", "ovh", None),
+    ("pub.instances.scw.cloud", "Scaleway", "scaleway", None),
+    ("poneytelecom.eu", "Scaleway", "scaleway", None),
     ("vultr.com", "Vultr", "vultr", None),
     ("vultrusercontent.com", "Vultr", "vultr", None),
     ("cloudflare.com", "Cloudflare", "cloudflare", None),

@@ -685,9 +685,11 @@ def test_akamai_edge_family_matches_current_vendor_page() -> None:
     targets = _rules_for_slug("akamai", "cname_target")
     current = {"akamaiedge.net", "akamaized.net", "edgekey.net", "edgesuite.net"}
 
-    for pattern in current & cname.keys():
+    for pattern in {"akamaiedge.net", "edgekey.net", "edgesuite.net"} & cname.keys():
         assert cname[pattern].verified == "2026-08-20"
         assert "modify-property-hostnames" in cname[pattern].reference
+    assert cname["akamaized.net"].verified == "2026-12-31"
+    assert "edge-hostnames" in cname["akamaized.net"].reference
     for pattern in current & targets.keys():
         assert targets[pattern].verified == "2026-08-20"
         assert "modify-property-hostnames" in targets[pattern].reference

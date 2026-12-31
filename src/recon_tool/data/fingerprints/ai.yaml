@@ -171,3 +171,124 @@ fingerprints:
       print the literal prefix verbatim, so the prior verification date is
       retained. Does not establish verified workspace binding, active product
       provisioning, or published audio.
+- name: MCP Registry DNS Auth
+  slug: mcp-registry
+  category: AI & Generative
+  confidence: high
+  detections:
+  - type: txt
+    pattern: ^v=MCPv1;\s*k=(?:ed25519|ecdsap384);\s*p=[A-Za-z0-9+/]+=*$
+    verified: '2026-12-31'
+    reference: https://modelcontextprotocol.io/registry/authentication
+    description: >-
+      Observes an apex TXT record matching the official Model Context Protocol
+      Registry DNS authentication grammar (`v=MCPv1; k=ed25519|ecdsap384; p=<key>`).
+      Does not establish that a server listing is currently published, active,
+      or reachable in the registry.
+- name: Hugging Face Spaces
+  slug: huggingface-spaces
+  category: AI & Generative
+  confidence: high
+  parent_vendor: Hugging Face
+  detections:
+  - type: cname
+    pattern: hf.space
+    verified: '2026-12-31'
+    reference: https://huggingface.co/docs/hub/spaces-custom-domain
+    description: >-
+      Observes an apex or `www` CNAME targeting Hugging Face Spaces' documented
+      `hf.space` custom-domain endpoint. Does not establish active Space
+      execution, model inference traffic, or account ownership.
+  - type: cname_target
+    pattern: hf.space
+    tier: application
+    verified: '2026-12-31'
+    reference: https://huggingface.co/docs/hub/spaces-custom-domain
+    description: >-
+      Observes a related-host CNAME targeting Hugging Face Spaces' documented
+      `hf.space` custom-domain endpoint. Does not establish active Space
+      execution, model inference traffic, or account ownership.
+- name: Modal
+  slug: modal
+  category: AI & Generative
+  confidence: high
+  parent_vendor: Modal
+  detections:
+  - type: cname
+    pattern: modal.domains
+    verified: '2026-12-31'
+    reference: https://modal.com/docs/guide/webhook-urls
+    description: >-
+      Observes an apex or `www` CNAME targeting Modal's documented
+      `modal.domains` custom-domain target for Web Functions. Does not
+      establish active serverless workloads, GPU usage, or account ownership.
+  - type: cname_target
+    pattern: modal.domains
+    tier: application
+    verified: '2026-12-31'
+    reference: https://modal.com/docs/guide/webhook-urls
+    description: >-
+      Observes a related-host CNAME targeting Modal's documented
+      `modal.domains` custom-domain target for Web Functions. Does not
+      establish active serverless workloads, GPU usage, or account ownership.
+- name: Bolt.new
+  slug: bolt-new
+  category: AI & Generative
+  confidence: high
+  parent_vendor: StackBlitz
+  detections:
+  - type: cname
+    pattern: site-dns.bolt.host
+    verified: '2026-12-31'
+    reference: https://support.bolt.new/bolt-cloud/domains/connect
+    description: >-
+      Observes an apex or `www` CNAME targeting Bolt.new's documented
+      `site-dns.bolt.host` custom-domain target. Does not establish an active
+      hosted site, live traffic, or account ownership.
+  - type: cname_target
+    pattern: site-dns.bolt.host
+    tier: application
+    verified: '2026-12-31'
+    reference: https://support.bolt.new/bolt-cloud/domains/connect
+    description: >-
+      Observes a related-host CNAME targeting Bolt.new's documented
+      `site-dns.bolt.host` custom-domain target. Does not establish an active
+      hosted site, live traffic, or account ownership.
+- name: Sourcegraph Cloud
+  slug: sourcegraph
+  category: AI & Generative
+  confidence: high
+  parent_vendor: Sourcegraph
+  detections:
+  - type: cname_target
+    pattern: sourcegraphcloud.com
+    tier: application
+    verified: '2026-12-31'
+    reference: https://sourcegraph.com/docs/cloud
+    description: >-
+      Observes a related-host CNAME targeting Sourcegraph Cloud's documented
+      `sourcegraphcloud.com` managed instance namespace. Does not establish
+      active code-search or AI assistant usage or account ownership.
+- name: Gamma
+  slug: gamma
+  category: AI & Generative
+  confidence: high
+  parent_vendor: Gamma
+  detections:
+  - type: cname
+    pattern: sites.gamma.app
+    verified: '2026-12-31'
+    reference: https://help.gamma.app/en/articles/17683486-how-do-i-connect-and-troubleshoot-a-custom-domain
+    description: >-
+      Observes an apex or `www` CNAME targeting Gamma's documented
+      `sites.gamma.app` custom-domain endpoint. Does not establish published
+      presentations, active traffic, or account ownership.
+  - type: cname_target
+    pattern: sites.gamma.app
+    tier: application
+    verified: '2026-12-31'
+    reference: https://help.gamma.app/en/articles/17683486-how-do-i-connect-and-troubleshoot-a-custom-domain
+    description: >-
+      Observes a related-host CNAME targeting Gamma's documented
+      `sites.gamma.app` custom-domain endpoint. Does not establish published
+      presentations, active traffic, or account ownership.

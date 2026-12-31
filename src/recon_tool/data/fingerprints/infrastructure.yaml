@@ -151,6 +151,22 @@ fingerprints:
       CNAME routing into Vercel's legacy custom-domain target
       family. Does not establish authoritative DNS delegation,
       completed domain verification, or active hosting.
+  - type: cname
+    pattern: vercel-dns-017.com
+    reference: https://vercel.com/docs/domains/working-with-domains/add-a-domain
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME routing into Vercel's documented custom-domain
+      target suffix (`*.vercel-dns-017.com`). Observes DNS routing only;
+      does not establish completed verification or active hosting.
+  - type: cname
+    pattern: ^cname\.vercel-dns-0\.com\.?$
+    reference: https://vercel.com/docs/domains/working-with-domains/add-a-domain
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME routing to Vercel's documented
+      `cname.vercel-dns-0.com` custom-domain endpoint. Observes DNS
+      routing only; does not establish active deployments or ownership.
   - type: subdomain_txt
     pattern: '_vercel:^vc-domain-verify=\S+$'
     reference: https://vercel.com/docs/domains/working-with-domains/claim-domain-ownership
@@ -233,6 +249,14 @@ fingerprints:
       CNAME routing to a Netlify site hostname. Does not
       establish completed domain verification, account ownership,
       or an active deployment.
+  - type: cname
+    pattern: ^apex-loadbalancer\.netlify\.com\.?$
+    reference: https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/
+    verified: '2026-12-31'
+    description: >-
+      Apex ALIAS/CNAME routing to Netlify's documented
+      `apex-loadbalancer.netlify.com` external-DNS target. Observes
+      DNS routing only; does not establish an active deployment.
 - name: Twilio
   slug: twilio
   category: DevTools & Infrastructure
@@ -283,9 +307,9 @@ fingerprints:
       the domain is registered with a Dell Technologies
       enterprise account, typically for Dell premier or
       support-portal SSO federation.
-- name: CloudHealth (VMware)
+- name: CloudHealth (Broadcom)
   slug: cloudhealth
-  parent_vendor: VMware
+  parent_vendor: Broadcom
   category: DevTools & Infrastructure
   confidence: high
   detections:
@@ -294,11 +318,11 @@ fingerprints:
     reference: https://techdocs.broadcom.com/us/en/ca-enterprise-software/it-operations-management/cloudhealth/saas/index/using-and-managing-tanzu-cloudhealth-using-and-managing-index/using-and-managing-tanzu-cloudhealth-managing-sso/using-and-managing-tanzu-cloudhealth-authhub-saml-configuration.html
     verified: '2026-11-16'
     description: >-
-      CloudHealth domain-verification TXT. The AuthHub SAML
-      page says to prepend `cloudhealth=` to a DNS token
-      and add that text as a TXT record. This observes that
-      prefix. It does not prove that SSO is active. The
-      token value was not copied.
+      CloudHealth (VMware Tanzu CloudHealth, now Broadcom)
+      domain-verification TXT. The AuthHub SAML page says to prepend
+      `cloudhealth=` to a DNS token and add that text as a TXT record.
+      This observes that prefix. It does not prove that SSO is active.
+      The token value was not copied.
 - name: Unity
   slug: unity
   category: DevTools & Infrastructure
@@ -445,15 +469,37 @@ fingerprints:
   confidence: high
   detections:
   - type: ns
-    pattern: azure-dns
+    pattern: azure-dns.com
     reference: https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns
-    verified: '2026-11-16'
+    verified: '2026-12-31'
     description: >-
-      NS records contain `azure-dns`. The domain delegation
-      tutorial prints name servers whose labels are
-      `azure-dns`. This observes that label. It does not prove
-      that Azure hosts the zone's workloads. The specific
-      name servers were not added.
+      Authoritative NS host terminating in Azure DNS's documented
+      `azure-dns.com` suffix (`ns1-*.azure-dns.com`). Observes DNS zone
+      delegation to Azure DNS only; does not establish where workloads run.
+  - type: ns
+    pattern: azure-dns.net
+    reference: https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in Azure DNS's documented
+      `azure-dns.net` suffix (`ns2-*.azure-dns.net`). Observes DNS zone
+      delegation to Azure DNS only; does not establish where workloads run.
+  - type: ns
+    pattern: azure-dns.org
+    reference: https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in Azure DNS's documented
+      `azure-dns.org` suffix (`ns3-*.azure-dns.org`). Observes DNS zone
+      delegation to Azure DNS only; does not establish where workloads run.
+  - type: ns
+    pattern: azure-dns.info
+    reference: https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in Azure DNS's documented
+      `azure-dns.info` suffix (`ns4-*.azure-dns.info`). Observes DNS zone
+      delegation to Azure DNS only; does not establish where workloads run.
 - name: Google Cloud DNS
   slug: gcp-dns
   category: Infrastructure
@@ -477,15 +523,53 @@ fingerprints:
   confidence: high
   detections:
   - type: ns
-    pattern: ultradns
+    pattern: ultradns.com
     reference: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm
-    verified: '2026-11-17'
+    verified: '2026-12-31'
     description: >-
-      NS records contain `ultradns`. The NS records page says
-      UltraDNS creates name servers whose labels contain
-      `ultradns`. This observes that label. It does not prove
-      that UltraDNS hosts the zone workloads. The specific
-      name servers were not added.
+      Authoritative NS host terminating in UltraDNS's documented
+      `ultradns.com` suffix. Observes DNS zone delegation to UltraDNS
+      only; does not establish where workloads run.
+  - type: ns
+    pattern: ultradns.net
+    reference: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in UltraDNS's documented
+      `ultradns.net` suffix. Observes DNS zone delegation to UltraDNS
+      only; does not establish where workloads run.
+  - type: ns
+    pattern: ultradns.org
+    reference: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in UltraDNS's documented
+      `ultradns.org` suffix. Observes DNS zone delegation to UltraDNS
+      only; does not establish where workloads run.
+  - type: ns
+    pattern: ultradns.co.uk
+    reference: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in UltraDNS's documented
+      `ultradns.co.uk` suffix. Observes DNS zone delegation to UltraDNS
+      only; does not establish where workloads run.
+  - type: ns
+    pattern: ultradns.biz
+    reference: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in UltraDNS's documented
+      `ultradns.biz` suffix. Observes DNS zone delegation to UltraDNS
+      only; does not establish where workloads run.
+  - type: ns
+    pattern: ultradns.info
+    reference: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in UltraDNS's documented
+      `ultradns.info` suffix. Observes DNS zone delegation to UltraDNS
+      only; does not establish where workloads run.
 - name: Dyn (Oracle)
   slug: dyn
   parent_vendor: Oracle
@@ -552,6 +636,22 @@ fingerprints:
       CNAME terminating in edgesuite.net, which current Akamai
       documentation names for Standard TLS edge hostnames. Same edge-proxying
       semantics as the other Akamai edge-CNAME patterns.
+  - type: cname
+    pattern: akamaized.net
+    reference: https://techdocs.akamai.com/property-mgr/docs/edge-hostnames
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in Akamai's documented `akamaized.net`
+      edge hostname suffix. Observes DNS routing toward Akamai only; does
+      not establish active CDN serving or WAF policy.
+  - type: cname
+    pattern: akadns.net
+    reference: https://techdocs.akamai.com/gtm/docs/welcome-to-global-traffic-management
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in Akamai Global Traffic Management's
+      documented `akadns.net` suffix. Observes DNS routing toward Akamai
+      GTM only; does not establish active failover or origin location.
 - name: NS1 (IBM)
   slug: ns1
   category: Infrastructure
@@ -608,11 +708,12 @@ fingerprints:
     reference: https://learn.microsoft.com/en-us/azure/cdn/cdn-map-content-to-custom-domain
     verified: '2026-11-16'
     description: >-
-      CNAME terminating in azureedge.net. The custom domain
-      page prints CNAME destinations under that suffix. This
-      observes that suffix. It does not prove that every name
-      under the suffix is a customer endpoint. The example
-      endpoint names were not added.
+      CNAME terminating in azureedge.net (Azure CDN Standard from
+      Microsoft classic; Microsoft is retiring classic Azure CDN in favor
+      of Azure Front Door). The custom domain page prints CNAME
+      destinations under that suffix. This observes that suffix. It does
+      not prove that every name under the suffix is a customer endpoint.
+      The example endpoint names were not added.
 - name: Azure App Service
   slug: azure-appservice
   category: Infrastructure
@@ -651,16 +752,6 @@ fingerprints:
   confidence: high
   parent_vendor: Fastly
   detections:
-  - type: cname
-    pattern: fastly.net
-    reference: https://www.fastly.com/documentation/guides/getting-started/domains/working-with-domains/working-with-cname-records-and-your-dns-provider/
-    verified: '2026-11-16'
-    description: >-
-      CNAME terminating in fastly.net. The DNS provider page
-      prints CNAME record values under that suffix, including
-      a zone-file CNAME. This observes that suffix. It does
-      not prove that every name under the suffix is a Fastly
-      service. The example hostnames were not added.
   - type: cname
     pattern: (?:^|\.)(?:fastly|fastlylb)\.net\.?$
     reference: https://www.fastly.com/documentation/guides/getting-started/domains/working-with-domains/working-with-cname-records-and-your-dns-provider/
@@ -732,6 +823,14 @@ fingerprints:
       application hostname suffix. Observes DNS routing to that
       suffix only; does not establish an active Heroku dyno,
       traffic, or account ownership.
+  - type: cname
+    pattern: herokudns.com
+    reference: https://devcenter.heroku.com/articles/custom-domains
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in Heroku's documented
+      `herokudns.com` custom-domain DNS target suffix. Observes DNS
+      routing only; does not establish an active Heroku dyno or ownership.
 - name: WP Engine
   slug: wpengine
   category: Infrastructure
@@ -749,6 +848,22 @@ fingerprints:
       prove that the legacy network is still in use. The
       example host, the advanced-network host, and the edge
       host were not added.
+  - type: cname
+    pattern: wpenginepowered.com
+    reference: https://wpengine.com/support/network/
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in WP Engine's documented
+      `wpenginepowered.com` advanced-network CNAME target suffix. Observes
+      DNS routing only; does not establish active hosting or ownership.
+  - type: cname
+    pattern: wpeproxy.com
+    reference: https://wpengine.com/support/network/
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in WP Engine's documented Global
+      Edge Security `wpeproxy.com` CNAME target suffix. Observes DNS
+      routing only; does not establish active hosting or ownership.
   - type: txt
     pattern: ^wpe-verification=
     reference: https://wpengine.com/support/add-domain-in-user-portal/
@@ -774,6 +889,14 @@ fingerprints:
       name under that suffix. This observes that suffix. It
       does not prove that Pantheon is serving the site. The
       placeholder and the platform domain were not added.
+  - type: cname
+    pattern: pantheonsite.io
+    reference: https://docs.pantheon.io/guides/domains/dns
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in Pantheon's documented
+      `pantheonsite.io` platform-domain suffix. Observes DNS routing
+      only; does not establish active site serving or ownership.
 - name: AWS Elastic Load Balancer
   slug: aws-elb
   category: Infrastructure
@@ -814,6 +937,15 @@ fingerprints:
       legacy global endpoint. This observes that suffix. It
       does not prove that static website hosting is enabled.
       The example bucket was not added.
+  - type: cname
+    pattern: \.s3\.[a-z0-9-]+\.amazonaws\.com(?:\.cn)?\.?$
+    reference: https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in AWS S3's documented regional
+      virtual-hosted bucket endpoint (`*.s3.<region>.amazonaws.com` or
+      `.amazonaws.com.cn`). Observes DNS routing only; does not establish
+      bucket accessibility or AWS account ownership.
   - type: cname
     pattern: \.s3-website-[a-z0-9-]+\.amazonaws\.com(?:\.cn)?\.?$
     reference: https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteEndpoints.html
@@ -1062,6 +1194,54 @@ fingerprints:
       issuer. It does not prove that a certificate was
       issued. The example domain and the other issuer hosts
       were not added.
+  - type: caa
+    pattern: symantec.com
+    reference: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing DigiCert's documented legacy `symantec.com`
+      issuer identifier. Observes the published CAA tag only; does not
+      establish certificate issuance.
+  - type: caa
+    pattern: thawte.com
+    reference: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing DigiCert's documented Thawte `thawte.com`
+      issuer identifier. Observes the published CAA tag only; does not
+      establish certificate issuance.
+  - type: caa
+    pattern: geotrust.com
+    reference: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing DigiCert's documented GeoTrust `geotrust.com`
+      issuer identifier. Observes the published CAA tag only; does not
+      establish certificate issuance.
+  - type: caa
+    pattern: rapidssl.com
+    reference: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing DigiCert's documented RapidSSL `rapidssl.com`
+      issuer identifier. Observes the published CAA tag only; does not
+      establish certificate issuance.
+  - type: caa
+    pattern: quovadisglobal.com
+    reference: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing DigiCert's documented QuoVadis
+      `quovadisglobal.com` issuer identifier. Observes the published CAA
+      tag only; does not establish certificate issuance.
+  - type: caa
+    pattern: cybertrust.ne.jp
+    reference: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing DigiCert Japan's documented `cybertrust.ne.jp`
+      issuer identifier. Observes the published CAA tag only; does not
+      establish certificate issuance.
 - name: 'CAA: Sectigo'
   slug: sectigo
   category: Infrastructure
@@ -1087,6 +1267,22 @@ fingerprints:
       authorization is functionally equivalent to
       sectigo.com; some CAA records still use the legacy
       identifier.
+  - type: caa
+    pattern: usertrust.com
+    reference: https://www.sectigo.com/knowledge-base/detail/CAA-Record-Certification-Authority-Authorization-1527076091491
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing Sectigo's documented `usertrust.com` issuer
+      identifier. Observes the published CAA tag only; does not establish
+      certificate issuance.
+  - type: caa
+    pattern: trust-provider.com
+    reference: https://www.sectigo.com/knowledge-base/detail/CAA-Record-Certification-Authority-Authorization-1527076091491
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing Sectigo's documented `trust-provider.com`
+      issuer identifier. Observes the published CAA tag only; does not
+      establish certificate issuance.
 - name: 'CAA: AWS Certificate Manager'
   slug: aws-acm
   category: Infrastructure
@@ -1170,6 +1366,14 @@ fingerprints:
       CAA record authorizing GoDaddy to issue certificates.
       It does not establish that a certificate was issued or
       is currently deployed.
+  - type: caa
+    pattern: starfieldtech.com
+    reference: https://www.godaddy.com/help/edit-a-caa-record-27289
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing GoDaddy's Starfield Technologies
+      `starfieldtech.com` issuer identifier. Observes the published CAA
+      tag only; does not establish certificate issuance.
 - name: 'CAA: Entrust'
   slug: entrust-caa
   category: Infrastructure
@@ -1180,9 +1384,11 @@ fingerprints:
     reference: https://www.entrust.com/sites/default/files/documentation/licensingandagreements/entrust-certificate-services-cps-3-29.pdf
     verified: '2026-12-15'
     description: >-
-      CAA record authorizing Entrust to issue certificates.
-      It does not establish that a certificate was issued or
-      is currently deployed.
+      CAA record authorizing Entrust to issue certificates. Chrome and
+      Mozilla distrusted Entrust public TLS roots in late 2024 and Sectigo
+      acquired Entrust's public certificate business in 2025, so remaining
+      records often represent legacy CAA entries. It does not establish
+      that a certificate was issued or is currently deployed.
 - name: 'CAA: Google Trust Services'
   slug: google-trust
   category: Infrastructure
@@ -1269,6 +1475,16 @@ fingerprints:
       Grafana Labs' managed observability platform offering
       metrics, logs, traces, and profiles). Indicates the
       domain is registered with a Grafana Cloud organization.
+  - type: cname_target
+    pattern: grafana.net
+    tier: application
+    reference: https://grafana.com/docs/grafana-cloud/account-management/custom-domains/
+    verified: '2026-12-31'
+    description: >-
+      Subdomain CNAME target terminating in Grafana Cloud's documented
+      `grafana.net` custom-domain suffix (`<stack>.grafana.net`). Observes
+      DNS routing on the queried related host only; does not establish
+      active telemetry ingestion or account ownership.
 - name: Sumo Logic
   slug: sumologic
   category: DevTools & Infrastructure
@@ -1599,3 +1815,379 @@ fingerprints:
       Authoritative NS host matching Bunny DNS's documented nameserver
       `coco.bunny.net`. Observes DNS delegation to Bunny DNS; does not
       establish CDN delivery, storage hosting, or account ownership.
+- name: Cloudflare Pages
+  slug: cloudflare-pages
+  category: Infrastructure
+  confidence: high
+  product_family: Cloudflare Pages
+  parent_vendor: Cloudflare
+  detections:
+  - type: cname
+    pattern: pages.dev
+    reference: https://developers.cloudflare.com/pages/configuration/custom-domains/
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in Cloudflare Pages' documented
+      `pages.dev` project hostname suffix. Observes DNS routing only;
+      does not establish an active deployment or account ownership.
+- name: GitHub Pages
+  slug: github-pages
+  category: Infrastructure
+  confidence: high
+  product_family: GitHub Pages
+  parent_vendor: GitHub
+  detections:
+  - type: cname
+    pattern: github.io
+    reference: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in GitHub Pages' documented
+      `github.io` custom-domain target suffix. Observes DNS routing only;
+      does not establish an active site or repository ownership.
+- name: Bunny CDN
+  slug: bunnycdn
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Bunny
+  detections:
+  - type: cname
+    pattern: b-cdn.net
+    reference: https://docs.bunny.net/docs/cdn-how-to-add-a-custom-hostname
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in Bunny CDN's documented `b-cdn.net`
+      pull-zone hostname suffix. Observes DNS routing only; does not
+      establish active CDN delivery or account ownership.
+- name: AWS App Runner
+  slug: aws-app-runner
+  category: Infrastructure
+  confidence: high
+  product_family: AWS
+  parent_vendor: Amazon
+  detections:
+  - type: cname
+    pattern: awsapprunner.com
+    reference: https://docs.aws.amazon.com/apprunner/latest/dg/manage-custom-domains.html
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in AWS App Runner's documented
+      `awsapprunner.com` service endpoint suffix. Observes DNS routing
+      only; does not establish an active service or AWS account ownership.
+- name: Azure Container Apps
+  slug: azure-container-apps
+  category: Infrastructure
+  confidence: high
+  product_family: Azure
+  parent_vendor: Microsoft
+  detections:
+  - type: cname
+    pattern: azurecontainerapps.io
+    reference: https://learn.microsoft.com/en-us/azure/container-apps/custom-domains-managed-certificates
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in Azure Container Apps' documented
+      `azurecontainerapps.io` application suffix. Observes DNS routing
+      only; does not establish an active container app or ownership.
+- name: Convex
+  slug: convex
+  category: Cloud
+  confidence: high
+  parent_vendor: Convex
+  detections:
+  - type: cname
+    pattern: ^convex\.domains\.?$
+    reference: https://docs.convex.dev/production/abuse-protection
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME targeting Convex's documented `convex.domains`
+      custom-domain endpoint. Observes DNS routing only; does not establish
+      an active deployment or account ownership.
+- name: Replit
+  slug: replit
+  category: Cloud
+  confidence: high
+  parent_vendor: Replit
+  detections:
+  - type: txt
+    pattern: ^replit-verify=
+    reference: https://docs.replit.com/features/publishing/custom-domains
+    verified: '2026-12-31'
+    description: >-
+      Apex TXT record carrying Replit's documented `replit-verify=`
+      custom-domain verification prefix. Observes the published marker
+      only; does not establish completed verification or active hosting.
+- name: Gcore
+  slug: gcore
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Gcore
+  detections:
+  - type: cname
+    pattern: gcdn.co
+    reference: https://gcore.com/docs/cdn/getting-started/create-a-cdn-resource
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in Gcore CDN's documented `gcdn.co`
+      edge hostname suffix. Observes DNS routing only; does not establish
+      active CDN serving or account ownership.
+  - type: cname_target
+    pattern: gcdn.co
+    tier: infrastructure
+    reference: https://gcore.com/docs/cdn/getting-started/create-a-cdn-resource
+    verified: '2026-12-31'
+    description: >-
+      Subdomain CNAME target terminating in Gcore CDN's documented
+      `gcdn.co` edge hostname suffix. Observes DNS routing on the queried
+      related host only; does not establish active CDN serving.
+  - type: ns
+    pattern: gcorelabs.net
+    reference: https://gcore.com/docs/dns/manage-dns-zones/delegate-a-domain-to-gcore-dns
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in Gcore DNS's documented
+      `gcorelabs.net` nameserver suffix (`ns1.gcorelabs.net`). Observes
+      DNS zone delegation only; does not establish CDN or compute use.
+- name: Scaleway
+  slug: scaleway
+  category: Cloud
+  confidence: high
+  parent_vendor: Scaleway
+  detections:
+  - type: cname
+    pattern: scw.cloud
+    reference: https://www.scaleway.com/en/docs/object-storage/how-to/use-bucket-website/
+    verified: '2026-12-31'
+    description: >-
+      Apex or `www` CNAME terminating in Scaleway's documented `scw.cloud`
+      service hostname suffix (Object Storage, Serverless Containers, or
+      Edge Services). Observes DNS routing only; does not establish active
+      workloads or account ownership.
+  - type: cname_target
+    pattern: scw.cloud
+    tier: infrastructure
+    reference: https://www.scaleway.com/en/docs/object-storage/how-to/use-bucket-website/
+    verified: '2026-12-31'
+    description: >-
+      Subdomain CNAME target terminating in Scaleway's documented
+      `scw.cloud` service hostname suffix. Observes DNS routing on the
+      queried related host only; does not establish active workloads.
+- name: Scaleway DNS
+  slug: scaleway-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Scaleway
+  detections:
+  - type: ns
+    pattern: ns0.dom.scw.cloud
+    reference: https://www.scaleway.com/en/docs/domains-and-dns/how-to/manage-dns-zones/
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host matching Scaleway Domains and DNS's documented
+      `ns0.dom.scw.cloud` nameserver. Observes DNS zone delegation only;
+      does not establish cloud compute hosting or account ownership.
+  - type: ns
+    pattern: ns1.dom.scw.cloud
+    reference: https://www.scaleway.com/en/docs/domains-and-dns/how-to/manage-dns-zones/
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host matching Scaleway Domains and DNS's documented
+      `ns1.dom.scw.cloud` nameserver. Observes DNS zone delegation only;
+      does not establish cloud compute hosting or account ownership.
+- name: CoreWeave
+  slug: coreweave
+  category: Cloud
+  confidence: high
+  parent_vendor: CoreWeave
+  detections:
+  - type: cname_target
+    pattern: coreweave.cloud
+    tier: infrastructure
+    reference: https://docs.coreweave.com/docs/products/cks/networking/ingress
+    verified: '2026-12-31'
+    description: >-
+      Subdomain CNAME target terminating in CoreWeave's documented
+      `coreweave.cloud` cloud-endpoint suffix. Observes DNS routing on
+      the queried related host only; does not establish active GPU
+      workloads or account ownership.
+- name: Namecheap DNS
+  slug: namecheap-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Namecheap
+  detections:
+  - type: ns
+    pattern: registrar-servers.com
+    reference: https://www.namecheap.com/support/knowledgebase/article.aspx/767/10/how-to-change-dns-for-a-domain/
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in Namecheap BasicDNS's documented
+      `registrar-servers.com` suffix (`dns1.registrar-servers.com`).
+      Observes DNS zone delegation only; does not establish hosting location.
+- name: Squarespace DNS
+  slug: squarespace-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Squarespace
+  detections:
+  - type: ns
+    pattern: squarespacedns.com
+    reference: https://support.squarespace.com/hc/en-us/articles/205812348-Accessing-your-Squarespace-managed-domain-s-DNS-settings
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in Squarespace Domains' documented
+      `squarespacedns.com` suffix (`dns1.p01.nsone.net` or
+      `ns-cloud-*.squarespacedns.com`). Observes DNS zone delegation only;
+      does not establish website hosting or plan tier.
+- name: IONOS DNS
+  slug: ionos-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: IONOS
+  detections:
+  - type: ns
+    pattern: ui-dns.com
+    reference: https://www.ionos.com/help/domains/configuring-your-ip-address/using-your-own-name-servers/
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in IONOS's documented `ui-dns.com`
+      nameserver suffix. Observes DNS zone delegation only; does not
+      establish hosting location.
+  - type: ns
+    pattern: ui-dns.org
+    reference: https://www.ionos.com/help/domains/configuring-your-ip-address/using-your-own-name-servers/
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in IONOS's documented `ui-dns.org`
+      nameserver suffix. Observes DNS zone delegation only; does not
+      establish hosting location.
+  - type: ns
+    pattern: ui-dns.de
+    reference: https://www.ionos.com/help/domains/configuring-your-ip-address/using-your-own-name-servers/
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in IONOS's documented `ui-dns.de`
+      nameserver suffix. Observes DNS zone delegation only; does not
+      establish hosting location.
+  - type: ns
+    pattern: ui-dns.biz
+    reference: https://www.ionos.com/help/domains/configuring-your-ip-address/using-your-own-name-servers/
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in IONOS's documented `ui-dns.biz`
+      nameserver suffix. Observes DNS zone delegation only; does not
+      establish hosting location.
+- name: OVHcloud DNS
+  slug: ovhcloud-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: OVHcloud
+  detections:
+  - type: ns
+    pattern: ovh.net
+    reference: https://help.ovhcloud.com/csm/en-dns-servers-general-information?id=kb_article_view&sysparm_article=KB0051681
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in OVHcloud's documented `ovh.net`
+      nameserver suffix (`dns*.ovh.net`, `ns*.ovh.net`). Observes DNS zone
+      delegation only; does not establish hosting location.
+- name: Porkbun DNS
+  slug: porkbun-dns
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Porkbun
+  detections:
+  - type: ns
+    pattern: ns.porkbun.com
+    reference: https://kb.porkbun.com/article/22-how-to-change-your-nameservers
+    verified: '2026-12-31'
+    description: >-
+      Authoritative NS host terminating in Porkbun's documented
+      `ns.porkbun.com` nameserver suffix (`curitiba.ns.porkbun.com`,
+      `fortaleza.ns.porkbun.com`, `maceio.ns.porkbun.com`,
+      `salvador.ns.porkbun.com`). Observes DNS zone delegation only; does
+      not establish hosting location.
+- name: 'CAA: Certainly'
+  slug: certainly-caa
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Fastly
+  detections:
+  - type: caa
+    pattern: certainly.com
+    reference: https://www.fastly.com/documentation/guides/concepts/tls/certainly/
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing Fastly's Certainly CA (`certainly.com`) to
+      issue certificates. Observes the published CAA tag only; does not
+      establish certificate issuance or Fastly CDN deployment.
+- name: 'CAA: HARICA'
+  slug: harica-caa
+  category: Infrastructure
+  confidence: high
+  parent_vendor: HARICA
+  detections:
+  - type: caa
+    pattern: harica.gr
+    reference: https://repo.harica.gr/documents/CPS
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing HARICA (`harica.gr`) to issue certificates.
+      Observes the published CAA tag only; does not establish certificate
+      issuance or active deployment.
+- name: 'CAA: IdenTrust'
+  slug: identrust-caa
+  category: Infrastructure
+  confidence: high
+  parent_vendor: IdenTrust
+  detections:
+  - type: caa
+    pattern: identrust.com
+    reference: https://www.identrust.com/support/documents
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing IdenTrust (`identrust.com`) to issue
+      certificates. Observes the published CAA tag only; does not
+      establish certificate issuance or active deployment.
+- name: 'CAA: SwissSign'
+  slug: swisssign-caa
+  category: Infrastructure
+  confidence: high
+  parent_vendor: SwissSign
+  detections:
+  - type: caa
+    pattern: swisssign.com
+    reference: https://www.swisssign.com/en/support/caa-records.html
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing SwissSign (`swisssign.com`) to issue
+      certificates. Observes the published CAA tag only; does not
+      establish certificate issuance or active deployment.
+- name: 'CAA: Certum'
+  slug: certum-caa
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Asseco Data Systems
+  detections:
+  - type: caa
+    pattern: certum.pl
+    reference: https://www.certum.eu/en/caa-record/
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing Certum (`certum.pl`) to issue certificates.
+      Observes the published CAA tag only; does not establish certificate
+      issuance or active deployment.
+- name: 'CAA: Actalis'
+  slug: actalis-caa
+  category: Infrastructure
+  confidence: high
+  parent_vendor: Aruba
+  detections:
+  - type: caa
+    pattern: actalis.it
+    reference: https://www.actalis.com/
+    verified: '2026-12-31'
+    description: >-
+      CAA record authorizing Actalis (`actalis.it`) to issue certificates.
+      Observes the published CAA tag only; does not establish certificate
+      issuance or active deployment.

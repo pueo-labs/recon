@@ -428,8 +428,8 @@ async def detect_hosting_from_a_record(ctx: dns_base.DetectionCtx, domain: str) 
     ptr_lower = ptr_results[0].rstrip(".").lower()
     if not is_public_dns_name(ptr_lower):
         return
-    for substring, name, slug, region_regex in HOSTING_PTR_PATTERNS:
-        if substring not in ptr_lower:
+    for suffix, name, slug, region_regex in HOSTING_PTR_PATTERNS:
+        if not host_has_suffix(ptr_lower, suffix):
             continue
         # The display name is always the bare provider. The region
         # (when extractable) goes into the raw_value of the
@@ -448,7 +448,7 @@ async def detect_hosting_from_a_record(ctx: dns_base.DetectionCtx, domain: str) 
             source_type="A",
             raw_value=f"{ip} -> {ptr_lower}{region_note}",
         )
-        ctx.record_fp_match(slug, "a_ptr", substring)
+        ctx.record_fp_match(slug, "a_ptr", suffix)
         break
 
 
