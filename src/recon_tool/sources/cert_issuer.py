@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import replace
+from typing import cast
 
 from recon_tool.json_limits import is_json_object, is_object_list
 from recon_tool.models import CertSummary
@@ -121,3 +122,66 @@ def crtsh_payload_truncated(
         if entry_truncated or raw_count > max_raw_names:
             return True
     return False
+
+
+_MAX_LINK_HEADER_LEN = 8192
+_MAX_ERROR_CODE_LEN = 64
+
+
+def certspotter_link_has_no_more_results(link_header: object) -> bool:
+    """Return whether a CertSpotter Link header marks rel=next with results=false."""
+    if not isinstance(link_header, str) or len(link_header) > _MAX_LINK_HEADER_LEN:
+        return False
+    pos = 0
+    length = len(link_header)
+    while pos < length:
+        open_idx = link_header.find("<", pos)
+        if open_idx == -1:
+            break
+        close_idx = link_header.find(">", open_idx + 1)
+        if close_idx == -1:
+            break
+        next_open = link_header.find("<", close_idx + 1)
+        segment_end = next_open if next_open != -1 else length
+        params_raw = link_header[close_idx + 1 : segment_end]
+        comma_idx = params_raw.find(",")
+        if comma_idx != -1:
+            params_raw = params_raw[:comma_idx]
+        params: dict[str, str] = {}
+        for part in params_raw.split(";"):
+            key, sep, raw_val = part.partition("=")
+            if not sep:
+                continue
+            cleaned_val = raw_val.strip()
+            if len(cleaned_val) >= 2 and cleaned_val[0] == '"' and cleaned_val[-1] == '"':
+                cleaned_val = cleaned_val[1:-1]
+            params[key.strip().lower()] = cleaned_val.strip().lower()
+        if params.get("rel") == "next" and params.get("results") == "false":
+            return True
+        pos = close_idx + 1
+    return False
+
+
+def certspotter_response_has_no_more_results(response: object) -> bool:
+    """Return whether an HTTP response carries a terminal CertSpotter Link header."""
+    headers = getattr(response, "headers", None)
+    if not isinstance(headers, Mapping):
+        return False
+    typed_headers = cast("Mapping[object, object]", headers)
+    return certspotter_link_has_no_more_results(typed_headers.get("link"))
+
+
+def certspotter_error_code(response: object) -> str | None:
+    """Extract a bounded ASCII error code from a CertSpotter JSON error body."""
+    json_fn = getattr(response, "json", None)
+    if not callable(json_fn):
+        return None
+    try:
+        payload: object = json_fn()
+    except (ValueError, TypeError, RecursionError):
+        return None
+    raw_code = payload.get("code") if is_json_object(payload) else None
+    code = raw_code.strip() if isinstance(raw_code, str) else ""
+    if 0 < len(code) <= _MAX_ERROR_CODE_LEN and all(c.isascii() and (c.isalnum() or c in "_-") for c in code):
+        return code
+    return None

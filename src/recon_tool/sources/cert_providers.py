@@ -28,7 +28,12 @@ from recon_tool.rate_limit import (
     ct_rate_limiter_certspotter,
     ct_rate_limiter_crtsh,
 )
-from recon_tool.sources.cert_issuer import crtsh_payload_truncated, issuer_display_name
+from recon_tool.sources.cert_issuer import (
+    certspotter_error_code,
+    certspotter_response_has_no_more_results,
+    crtsh_payload_truncated,
+    issuer_display_name,
+)
 from recon_tool.validator import is_safe_dns_name
 
 # CT SAN values are attacker-controlled: anyone can log a certificate for
@@ -927,7 +932,8 @@ class CertSpotterProvider:
                     break
                 if resp.status_code != 200:
                     limiter.on_other_failure()
-                    msg = f"CertSpotter returned HTTP {resp.status_code} for {domain}"
+                    code = certspotter_error_code(resp)
+                    msg = f"CertSpotter returned HTTP {resp.status_code}{f' ({code})' if code else ''} for {domain}"
                     raise httpx.HTTPStatusError(msg, request=resp.request, response=resp)
                 try:
                     data = resp.json()
@@ -958,6 +964,10 @@ class CertSpotterProvider:
                     or len(all_raw_names) >= _MAX_CRTSH_RAW_NAMES
                     or len(all_cert_entries) >= _MAX_CRTSH_CERT_SUMMARY_ENTRIES
                 ):
+                    break
+
+                if certspotter_response_has_no_more_results(resp):
+                    self.last_query_complete = True
                     break
 
                 # Advance the cursor. If the response didn't include
