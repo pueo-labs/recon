@@ -442,6 +442,33 @@ fingerprints:
       Observes DNS routing on the queried related host only; does
       not establish active authentication traffic, enabled auth
       methods, or tenant policy.
+  - type: cname_target
+    pattern: ^cname\.[a-z0-9-]+\.descope\.com\.?$
+    reference: https://docs.descope.com/how-to-deploy-to-production/custom-domain
+    verified: '2026-12-31'
+    tier: application
+    description: >-
+      Subdomain CNAME target matching Descope's documented regional
+      custom-domain target format (`cname.<region>.descope.com`).
+      Observes DNS routing on the queried related host only; does
+      not establish active authentication traffic or tenant policy.
+
+- name: Stytch
+  slug: stytch
+  category: Identity
+  confidence: high
+  parent_vendor: Stytch
+  detections:
+  - type: cname_target
+    pattern: stytch.com
+    reference: https://stytch.com/docs/guides/custom-domains/overview
+    verified: '2026-12-31'
+    tier: application
+    description: >-
+      Subdomain CNAME target terminating in Stytch's documented
+      custom-domain target suffix (`*.stytch.com`). Observes DNS
+      routing on the queried related host only; does not establish
+      active authentication traffic or tenant policy.
 
 - name: Clerk
   slug: clerk
@@ -3060,7 +3087,11 @@ fingerprints:
   - type: cname_target
     pattern: vo.llnwd.net
     tier: infrastructure
-    description: Edgio (formerly Limelight Networks) CDN; customer media CNAMEs terminate at *.vo.llnwd.net.
+    description: >-
+      Edgio (formerly Limelight Networks) CDN; customer media CNAMEs
+      terminated at `*.vo.llnwd.net`. Edgio shut down its legacy CDN in
+      January 2025, so remaining records likely represent stale DNS residue
+      or dangling CNAMEs.
     reference: https://edgio.com/
 
 - name: Fanatics Retail Group
@@ -4171,7 +4202,7 @@ fingerprints:
       active data collection, specific Adobe products, or account
       ownership.
 
-- name: SafeBase
+- name: SafeBase (Drata)
   slug: safebase
   category: Security & Compliance
   confidence: high
@@ -4180,8 +4211,8 @@ fingerprints:
     pattern: safebase.io
     tier: application
     description: >-
-      SafeBase customer trust-portal endpoint
-      (``portals.safebase.io`` or ``<org>.safebase.io``).
+      SafeBase (acquired by Drata in February 2025) customer trust-portal
+      endpoint (``portals.safebase.io`` or ``<org>.safebase.io``).
       Indicates the org publishes a SafeBase-hosted trust portal
       for security questionnaires, SOC reports, and compliance
       artefacts. Does not by itself imply SOC 2 or ISO 27001
@@ -5130,16 +5161,18 @@ fingerprints:
   - type: cname_target
     pattern: edgecastcdn.net
     description: >-
-      Edgecast (Verizon Media, now Edgio) CDN CNAME target
-      (`edgecastcdn.net`). Indicates the subdomain is fronted by
-      Edgecast's edge network.
+      Edgecast (Verizon Media, later Edgio) CDN CNAME target
+      (`edgecastcdn.net`). Edgio shut down its legacy CDN in January
+      2025, so remaining records likely represent stale DNS residue
+      or dangling CNAMEs.
   - type: cname_target
     pattern: zetacdn.net
     description: >-
-      Edgecast (Verizon Digital Media, now Edgio) CDN CNAME target
+      Edgecast (Verizon Digital Media, later Edgio) CDN CNAME target
       (`zetacdn.net`, e.g. `wpc.<account>.zetacdn.net`). The same edge
-      network as `edgecastcdn.net` under a second infrastructure
-      domain; indicates the subdomain is fronted by Edgecast/Edgio.
+      network as `edgecastcdn.net` under a second infrastructure domain;
+      Edgio shut down its legacy CDN in January 2025, so remaining
+      records likely represent stale DNS residue or dangling CNAMEs.
 - name: Adestra
   slug: adestra
   category: Email

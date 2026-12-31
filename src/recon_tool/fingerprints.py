@@ -462,6 +462,7 @@ _PARSER_OWNED_SLUGS = frozenset(
         "google-workspace-modules",
         "mta-sts",
         "mta-sts-enforce",
+        "mta-sts-invalid",
         "null-mx",
         "okta-sso-hub",
         "self-hosted-mail",

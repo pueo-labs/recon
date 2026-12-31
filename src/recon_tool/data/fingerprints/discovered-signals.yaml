@@ -264,15 +264,6 @@ fingerprints:
       `mailstore1.secureserver.net`. This observes an MX host
       under `secureserver.net`. It does not prove that mail is
       delivered or that GoDaddy is the only exchanger.
-- name: Mailprotector
-  slug: mailprotector
-  category: Email & Communication
-  confidence: high
-  detections:
-  - type: mx
-    pattern: mxrecord.io
-    description: >-
-      Mailprotector mail exchanger (`mxrecord.io`). Indicates Mailprotector handles inbound mail for this domain.
 - name: Mailgun
   slug: mailgun
   category: Email & Communication
@@ -751,10 +742,11 @@ fingerprints:
 # v1.9.24 MX additions appended to discovered-signals.yaml.
 # 7 new MX-provider vendors from the corpus mine.
 
-- name: Mxrecord
+- name: Cloudflare Email Security (Area 1)
   slug: mxrecord
   category: Email
   confidence: high
+  parent_vendor: Cloudflare
   detections:
   - type: mx
     pattern: mxrecord.mx
@@ -767,6 +759,24 @@ fingerprints:
       record. This observes an MX host under `mxrecord.mx`. It
       does not prove that mail is delivered or that Cloudflare
       Email Security is the only exchanger.
+  - type: mx
+    pattern: mxrecord.io
+    reference: https://developers.cloudflare.com/email-security/deployment/inline/setup/gsuite-area1-mx/
+    verified: '2026-12-31'
+    description: >-
+      MX host under Cloudflare Email Security's (Area 1) documented
+      `mailstream-*.mxrecord.io` inbound exchanger suffix. Observes
+      inbound SMTP routing through Cloudflare Email Security only;
+      does not identify a downstream mailbox provider.
+  - type: mx
+    pattern: area1.cloudflare.net
+    reference: https://developers.cloudflare.com/email-security/deployment/inline/setup/
+    verified: '2026-12-31'
+    description: >-
+      MX host under Cloudflare Email Security's (Area 1) documented
+      `*.area1.cloudflare.net` inbound exchanger suffix. Observes
+      inbound SMTP routing through Cloudflare Email Security only;
+      does not identify a downstream mailbox provider.
 - name: Fastmail
   slug: fastmail
   category: Email
@@ -807,6 +817,15 @@ fingerprints:
       This observes an MX host under `hornetsecurity.com`.
       It does not prove that mail is delivered or that
       Hornetsecurity is the only exchanger.
+  - type: spf
+    pattern: spf.hornetsecurity.com
+    reference: https://www.hornetsecurity.com/en/knowledge-base/spf-record/
+    verified: '2026-12-31'
+    description: >-
+      SPF policy reference matching Hornetsecurity's documented
+      `spf.hornetsecurity.com` include target. Observes declared
+      sender policy only; does not establish inbound MX routing
+      or active mail delivery.
 - name: AppRiver (Zix)
   slug: appriver
   parent_vendor: Zix
@@ -877,39 +896,58 @@ fingerprints:
   slug: cloudflare-email-analytics
   category: Email
   confidence: high
+  parent_vendor: Cloudflare
   detections:
   - type: dmarc_rua
-    pattern: cloudflare.net
+    pattern: dmarc-reports.cloudflare.net
+    reference: https://developers.cloudflare.com/dmarc-management/
+    verified: '2026-12-31'
     description: >-
-      Cloudflare Email Routing / DMARC aggregate-report destination
-      (`cloudflare.net`). The org uses Cloudflare's DMARC analytics to
-      collect aggregate reports.
+      DMARC `rua=` aggregate-report destination matching Cloudflare DMARC
+      Management's documented `dmarc-reports.cloudflare.net` host. Observes
+      the published reporting URI only; does not establish active report
+      ingestion or account ownership.
 - name: CISA DMARC
   slug: cisa-dmarc
   category: Security
   confidence: high
   detections:
   - type: dmarc_rua
-    pattern: dhs.gov
+    pattern: dmarc.cyber.dhs.gov
     reference: https://www.cisa.gov/news-events/directives/bod-18-01-enhance-email-and-web-security
-    verified: '2026-12-22'
+    verified: '2026-12-31'
     description: >-
-      DMARC `rua=` aggregate-report destination under `dhs.gov`, consistent
-      with CISA Binding Operational Directive 18-01 reporting guidance
-      (`reports@dmarc.cyber.dhs.gov`). Observes a published DMARC reporting
-      URI only; does not establish federal agency ownership, compliance
-      status, or active report processing.
-- name: Skout (sdmarc)
+      DMARC `rua=` aggregate-report destination matching CISA Binding
+      Operational Directive 18-01's documented `dmarc.cyber.dhs.gov`
+      reporting host (`reports@dmarc.cyber.dhs.gov`). Observes a published
+      DMARC reporting URI only; does not establish federal agency ownership,
+      compliance status, or active report processing.
+- name: Sendmarc
   slug: sdmarc
   category: Email
   confidence: high
+  parent_vendor: Sendmarc
   detections:
   - type: dmarc_rua
     pattern: sdmarc.net
+    reference: https://help.sendmarc.com/sendmarc-delegation-records
+    verified: '2026-12-31'
     description: >-
-      Skout / sdmarc DMARC aggregate-report destination
-      (`sdmarc.net`). DMARC-as-a-service vendor; rua there indicates
-      the org outsources DMARC analytics.
+      DMARC `rua=` aggregate-report destination under Sendmarc's
+      documented `sdmarc.net` reporting domain. Observes the published
+      reporting URI only; does not establish active report delivery,
+      managed enforcement, or account ownership. The historical `sdmarc`
+      slug is retained for compatibility.
+  - type: cname_target
+    pattern: mta-certs.sendmarc.com
+    tier: application
+    reference: https://help.sendmarc.com/sendmarc-delegation-records
+    verified: '2026-12-31'
+    description: >-
+      Subdomain CNAME target matching Sendmarc's documented
+      `mta-certs.sendmarc.com` managed MTA-STS delegation endpoint.
+      Observes DNS delegation on the queried related host only; does
+      not establish active MTA-STS enforcement or account ownership.
 - name: cp-dmarc
   slug: cp-dmarc
   category: Email

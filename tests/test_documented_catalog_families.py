@@ -65,19 +65,23 @@ def _info(ctx: dns_base.DetectionCtx) -> TenantInfo:
 
 
 def test_families_have_current_documented_basis_scoped_descriptions_and_classification() -> None:
-    expected = {"convex": (1, "Cloud"), "improvmx": (3, "Email"), "forward-email": (4, "Email")}
+    expected = {"convex": (2, "Cloud"), "improvmx": (3, "Email"), "forward-email": (4, "Email")}
+    by_slug: dict[str, list[object]] = {slug: [] for slug in expected}
     for fp in load_builtin_fingerprints():
         if fp.slug not in expected:
             continue
-        count, category = expected.pop(fp.slug)
-        assert len(fp.detections) == count
-        assert category_for_slug(fp.slug) == category
-        for rule in fp.detections:
-            assert rule.verified == "2026-10-23"
-            assert rule.reference.startswith("https://")
-            assert "Does not" in rule.description
+        assert category_for_slug(fp.slug) == expected[fp.slug][1]
         assert fp.match_mode == "any"
-    assert not expected
+        for rule in fp.detections:
+            if fp.slug == "convex" and rule.type == "cname":
+                assert rule.verified == "2026-12-31"
+            else:
+                assert rule.verified == "2026-10-23"
+            assert rule.reference.startswith("https://")
+            assert "does not" in rule.description.lower()
+            by_slug[fp.slug].append(rule)
+    for slug, (count, _category) in expected.items():
+        assert len(by_slug[slug]) == count
 
 
 @pytest.mark.parametrize("target", ["convex.domains", "CONVEX.DOMAINS."])

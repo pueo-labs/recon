@@ -405,8 +405,8 @@ motifs:
           - cloudfront.net
 
   - name: msecnd_to_zeta
-    display_name: "Legacy Azure CDN to Zeta CDN"
-    description: Legacy Microsoft Edge CDN (msecnd.net) fronting a Zeta Global edge (zetacdn.net). Multi-CDN topology observed on marketing-heavy properties.
+    display_name: "Legacy Azure CDN to Edgecast/Edgio CDN"
+    description: Legacy Azure CDN Classic (msecnd.net) chaining to Edgecast/Edgio CDN infrastructure (zetacdn.net, shut down January 2025); remaining chains likely reflect legacy or stale DNS configuration.
     confidence: medium
     chain:
       - name: msecnd
@@ -431,3 +431,74 @@ motifs:
         match_mode: dns_suffix
         match:
           - optimizely.com
+
+  - name: akamai_to_gcp
+    display_name: "Akamai to Google Cloud origin"
+    description: Akamai edge network fronting Google Cloud infrastructure (App Engine, Cloud Storage, or Google Hosted).
+    confidence: medium
+    chain:
+      - name: akamai
+        match_mode: dns_suffix
+        match:
+          - edgesuite.net
+          - edgekey.net
+          - akamaiedge.net
+          - akamaihd.net
+      - name: gcp
+        match_mode: dns_suffix
+        match:
+          - googleusercontent.com
+          - appspot.com
+          - ghs.googlehosted.com
+          - storage.googleapis.com
+
+  - name: cloudflare_to_vercel
+    display_name: "Cloudflare to Vercel"
+    description: Cloudflare edge fronting a Vercel deployment CNAME target.
+    confidence: medium
+    chain:
+      - name: cloudflare
+        match_mode: dns_suffix
+        match:
+          - cloudflare.com
+          - cloudflare.net
+      - name: vercel
+        match_mode: dns_suffix
+        match:
+          - vercel-dns.com
+          - vercel-dns-017.com
+          - vercel-dns-0.com
+
+  - name: cloudflare_to_shopify
+    display_name: "Cloudflare to Shopify"
+    description: Cloudflare edge fronting a Shopify storefront CNAME target (O2O or proxy configuration).
+    confidence: medium
+    chain:
+      - name: cloudflare
+        match_mode: dns_suffix
+        match:
+          - cloudflare.com
+          - cloudflare.net
+      - name: shopify
+        match_mode: dns_suffix
+        match:
+          - myshopify.com
+          - shops.myshopify.com
+
+  - name: azurefd_to_azure_origin
+    display_name: "Azure Front Door to Azure origin"
+    description: Azure Front Door fronting an Azure App Service, Static Web Apps, Container Apps, or Blob Storage origin.
+    confidence: medium
+    chain:
+      - name: azure_front_door
+        match_mode: dns_suffix
+        match:
+          - azurefd.net
+          - tm-azurefd.net
+      - name: azure_origin
+        match_mode: dns_suffix
+        match:
+          - azurewebsites.net
+          - azurestaticapps.net
+          - azurecontainerapps.io
+          - blob.core.windows.net

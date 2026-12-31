@@ -59,6 +59,52 @@ def _sovereignty_claim(
     )
 
 
+def _us_gov_sovereignty_claim(
+    ctx: SovereigntyContext,
+    cloud_instance: str,
+    sub_scope: str,
+    msgraph_host: str,
+) -> str | None:
+    """Classify US Government GCC / GCC High / DoD tenant indicators."""
+    us_fields: list[str] = []
+    if host_has_suffix(cloud_instance, "microsoftonline.us"):
+        us_fields.append("cloud_instance_name")
+    is_dod_graph = host_has_suffix(msgraph_host, "dod-graph.microsoft.us")
+    if is_dod_graph or host_has_suffix(msgraph_host, "graph.microsoft.us"):
+        us_fields.append("msgraph_host")
+    if not us_fields:
+        return None
+
+    is_gcch_dod = bool(sub_scope and sub_scope.upper() in ("DOD", "DODCON", "GCCH"))
+    if is_gcch_dod or is_dod_graph:
+        if is_gcch_dod:
+            us_fields.append("tenant_region_sub_scope")
+        text = f"Likely US Government GCC High / DoD tenant (observed {_observed_details(ctx, tuple(us_fields))})"
+    else:
+        text = (
+            f"Likely US Government Community Cloud (GCC) tenant (observed {_observed_details(ctx, tuple(us_fields))})"
+        )
+    return _sovereignty_claim(text, ctx, tuple(us_fields))
+
+
+def _china_sovereignty_claim(
+    ctx: SovereigntyContext,
+    cloud_instance: str,
+    msgraph_host: str,
+) -> str | None:
+    """Classify Azure China 21Vianet tenant indicators."""
+    china_fields: list[str] = []
+    if host_has_suffix(cloud_instance, "partner.microsoftonline.cn"):
+        china_fields.append("cloud_instance_name")
+    if host_has_suffix(msgraph_host, "microsoftgraph.chinacloudapi.cn"):
+        china_fields.append("msgraph_host")
+    if not china_fields:
+        return None
+    fields = tuple(china_fields)
+    text = f"Likely Azure China 21Vianet tenant (observed {_observed_details(ctx, fields)})"
+    return _sovereignty_claim(text, ctx, fields)
+
+
 def sovereignty_insights(ctx: SovereigntyContext) -> list[str]:
     """Surface hedged Microsoft tenant sovereignty observations."""
     cloud_instance = (ctx.cloud_instance or "").lower()
@@ -67,36 +113,22 @@ def sovereignty_insights(ctx: SovereigntyContext) -> list[str]:
     if not cloud_instance and not sub_scope and not msgraph_host:
         return []
 
-    us_fields: list[str] = []
-    if host_has_suffix(cloud_instance, "microsoftonline.us"):
-        us_fields.append("cloud_instance_name")
-    if host_has_suffix(msgraph_host, "graph.microsoft.us"):
-        us_fields.append("msgraph_host")
-    if us_fields:
-        if sub_scope and sub_scope.upper() in ("DOD", "GCCH"):
-            us_fields.append("tenant_region_sub_scope")
-            text = f"Likely US Government GCC High / DoD tenant (observed {_observed_details(ctx, tuple(us_fields))})"
-        else:
-            text = (
-                "Likely US Government Community Cloud (GCC) tenant "
-                f"(observed {_observed_details(ctx, tuple(us_fields))})"
-            )
-        return [_sovereignty_claim(text, ctx, tuple(us_fields))]
+    us_claim = _us_gov_sovereignty_claim(ctx, cloud_instance, sub_scope, msgraph_host)
+    if us_claim is not None:
+        return [us_claim]
 
-    china_fields: list[str] = []
-    if host_has_suffix(cloud_instance, "partner.microsoftonline.cn"):
-        china_fields.append("cloud_instance_name")
-    if host_has_suffix(msgraph_host, "microsoftgraphchina.cn"):
-        china_fields.append("msgraph_host")
-    if china_fields:
-        fields = tuple(china_fields)
-        text = f"Likely Azure China 21Vianet tenant (observed {_observed_details(ctx, fields)})"
-        return [_sovereignty_claim(text, ctx, fields)]
+    china_claim = _china_sovereignty_claim(ctx, cloud_instance, msgraph_host)
+    if china_claim is not None:
+        return [china_claim]
 
-    if host_has_suffix(cloud_instance, "b2clogin.com"):
-        fields = ("cloud_instance_name",)
-        text = f"Azure AD B2C tenant (observed {_observed_details(ctx, fields)})"
-        return [_sovereignty_claim(text, ctx, fields)]
+    for suffix, label in (
+        ("b2clogin.com", "Azure AD B2C tenant"),
+        ("ciamlogin.com", "Likely Microsoft Entra External ID tenant"),
+    ):
+        if host_has_suffix(cloud_instance, suffix):
+            fields = ("cloud_instance_name",)
+            text = f"{label} (observed {_observed_details(ctx, fields)})"
+            return [_sovereignty_claim(text, ctx, fields)]
 
     if cloud_instance and not host_has_suffix(cloud_instance, "microsoftonline.com"):
         fields = ("cloud_instance_name",)

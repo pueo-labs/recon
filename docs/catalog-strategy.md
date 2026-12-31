@@ -25,7 +25,7 @@ caveats. No evaluation holdout becomes a development queue.
 
 ## How the catalog grows today
 
-The catalog carries 890 entries and 1,162 detection rules across nine populated
+The catalog carries 924 entries and 1,285 detection rules across nine populated
 types: `cname_target`, `cname`, `txt`, `spf`, `dmarc_rua`, `mx`, `ns`, `caa`,
 and `subdomain_txt`. The grammar and runtime also support `srv`, but the built-in
 catalog currently has no `srv` rules. New rules come from a corpus-mining loop:
@@ -57,7 +57,7 @@ no catalog promotion, and the exact catalog-driven `subdomain_txt`
 measurement-surface change. After the December 15, 2026 reference checks,
 the December 16-17 due-queue refresh, and the December 22 Wave 8 and Wave 9
 recheck passes,
-425 of 1,162 detections carry a `verified` date (36.6 percent).
+554 of 1,285 detections carry a `verified` date (43.1 percent).
 The date records a review of the public pattern. It says nothing about
 active use at any particular organization.
 That share is the dated floor, not a reason to stamp today's date on the
@@ -241,8 +241,8 @@ and the [documented CNAME round](../validation/2026-09-05-documented-cname-revie
 and 166 dated detections of 1,113 (14.9 percent) on 2026-09-08 after
 adding documented Tailscale, PostHog, and Resend rules
 ([review](../validation/2026-09-08-documented-fingerprint-review.md)).
-As of 2026-12-22, the catalog holds 425 dated detections of 1,162 (36.6 percent)
-across 890 entries and 711 unique slugs after the October through December
+As of 2026-12-31, the catalog holds 554 dated detections of 1,285 (43.1 percent)
+across 924 entries and 736 unique slugs after the October through December
 first-party documentation passes, the December 14-15 verified catalog rounds,
 the December 16-17 due-queue refresh, and the December 22 Wave 8 and Wave 9
 reference rechecks.

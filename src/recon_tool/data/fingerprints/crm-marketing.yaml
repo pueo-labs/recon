@@ -306,11 +306,9 @@ fingerprints:
     pattern: drift.com
     reference: https://devdocs.drift.com/docs/quick-start-guide
     description: >-
-      CNAME pointing into drift.com (Drift is a conversational-
-      marketing and chatbot platform, acquired by Salesloft in
-      2024). Indicates the domain hosts Drift's chat widget
-      or related endpoints. Confidence is medium because the
-      CNAME can persist after a team has moved off Drift.
+      CNAME pointing into drift.com (Drift was acquired by Salesloft in 2024
+      and sunset in March 2026). Observes a legacy Drift routing record;
+      does not establish active chat widgets or current Salesloft use.
 - name: Braze
   slug: braze
   category: CRM & Marketing
@@ -355,6 +353,25 @@ fingerprints:
       behavioral-messaging platform for email, push, and SMS).
       Indicates the domain uses Customer.io for at least one
       messaging channel.
+  - type: cname_target
+    pattern: ^e(?:-eu)?\.customeriomail\.com\.?$
+    tier: application
+    reference: https://docs.customer.io/journeys/cname-records/
+    verified: '2026-12-31'
+    description: >-
+      Observes a related-host CNAME targeting Customer.io's documented
+      US or EU link-tracking target (`e.customeriomail.com` or
+      `e-eu.customeriomail.com`). Does not establish active email sending
+      or account ownership.
+  - type: cname_target
+    pattern: ^track\.customer\.io\.?$
+    tier: application
+    reference: https://docs.customer.io/journeys/cname-records/
+    verified: '2026-12-31'
+    description: >-
+      Observes a related-host CNAME targeting Customer.io's documented
+      `track.customer.io` tracking endpoint. Does not establish active
+      messaging campaigns or account ownership.
 - name: 6sense
   slug: 6sense
   category: Sales Intelligence
@@ -413,20 +430,20 @@ fingerprints:
       CNAME points at `s[SiteID].t.eloqua.com`. This observes that
       documented tracking-domain target. It does not prove landing
       pages, forms, or active campaigns.
-- name: Clearbit
+- name: Clearbit (HubSpot Breeze)
   slug: clearbit
   category: Sales Intelligence
   confidence: high
+  parent_vendor: HubSpot
   detections:
   - type: cname
     pattern: clearbit.com
     reference: https://help.clearbit.com/hc/en-us
     description: >-
-      CNAME pointing into clearbit.com (Clearbit is a
-      data-enrichment platform, acquired by HubSpot in 2023
-      and now branded as Breeze Intelligence). Indicates
-      the domain uses Clearbit for visitor identification or
-      enrichment, typically through a branded API subdomain.
+      CNAME pointing into clearbit.com (Clearbit was acquired by HubSpot and
+      retired as a standalone brand in April 2025 in favor of HubSpot Breeze
+      Intelligence). Observes a legacy Clearbit routing record; does not
+      establish active data enrichment or current HubSpot Breeze usage.
 - name: Outreach
   slug: outreach
   category: Sales Intelligence
@@ -462,8 +479,11 @@ fingerprints:
     pattern: salesloft.com
     reference: https://help.salesloft.com/s/article/Custom-Email-Domain-Setup
     description: >-
-      SPF include matching salesloft.com. Authorizes Salesloft
-      to send sales engagement email on behalf of the domain.
+      Legacy SPF include matching salesloft.com. Current Salesloft
+      documentation notes that Salesloft relays through the customer's own
+      mail provider rather than sending from Salesloft-hosted mail servers;
+      retaining this rule observes legacy SPF residue only and does not
+      establish active Salesloft mail sending.
 - name: Apollo.io
   slug: apollo
   category: Sales Intelligence
@@ -580,3 +600,18 @@ fingerprints:
       mid-market email marketing platform). Indicates the
       domain is registered with a MailerLite account,
       typically for use as a branded sending domain.
+- name: Attio
+  slug: attio
+  category: CRM & Marketing
+  confidence: high
+  parent_vendor: Attio
+  detections:
+  - type: txt
+    pattern: ^attio-domain-verification=
+    reference: https://attio.com/help/reference/workspace-settings-billing/security/verify-a-domain
+    verified: '2026-12-31'
+    description: >-
+      Observes an apex TXT record carrying Attio's documented
+      `attio-domain-verification=` workspace domain-verification prefix.
+      Does not establish completed verification, enforced SSO, SCIM
+      provisioning, or active CRM usage.

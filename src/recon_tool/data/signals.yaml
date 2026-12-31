@@ -17,7 +17,7 @@ signals:
     confidence: high
     description: Public indicators associated with an AI platform; registration or verification does not establish active use
     requires:
-      any: [openai, anthropic, mistral, perplexity, langsmith]
+      any: [openai, anthropic, mistral, perplexity, langsmith, huggingface-spaces, modal, bolt-new, gamma, lovable, windsurf, sourcegraph]
     min_matches: 1
 
   - name: High GTM Maturity
@@ -25,7 +25,7 @@ signals:
     confidence: high
     description: Multiple public sales or marketing platform indicators
     requires:
-      any: [6sense, outreach, salesloft, pardot, eloqua, klaviyo, hubspot, marketo, demandbase, clearbit, drift, gong, intercom, apollo, salesforce-mc, braze, iterable, customerio, unbounce]
+      any: [6sense, outreach, salesloft, pardot, eloqua, klaviyo, hubspot, marketo, demandbase, clearbit, drift, gong, intercom, apollo, salesforce-mc, braze, iterable, customerio, unbounce, attio]
     min_matches: 2
 
   - name: Enterprise Security Stack
@@ -33,7 +33,7 @@ signals:
     confidence: high
     description: Multiple public security-vendor indicators; active deployment and investment are not established
     requires:
-      any: [crowdstrike, knowbe4, proofpoint, mimecast, zscaler, paloalto, wiz, sophos, trellix, barracuda, trendmicro, okta, auth0, duo, 1password, sentinelone, netskope, ping-identity, cyberark, cato, onelogin, imperva, beyond-identity]
+      any: [crowdstrike, knowbe4, proofpoint, mimecast, zscaler, paloalto, wiz, sophos, trellix, barracuda, trendmicro, okta, auth0, duo, 1password, sentinelone, netskope, ping-identity, cyberark, cato, onelogin, imperva, beyond-identity, stytch, descope]
     min_matches: 2
 
   - name: Modern Collaboration
@@ -49,7 +49,7 @@ signals:
     confidence: medium
     description: Multiple public developer-platform indicators; staffing level is not inferred
     requires:
-      any: [github, gitlab, vercel, netlify, postman, linear, figma, autodesk, databricks, snowflake, mongodb, webflow, launchdarkly, contentful, sanity, flyio, railway, fastly]
+      any: [github, gitlab, vercel, netlify, postman, linear, figma, autodesk, databricks, snowflake, mongodb, webflow, launchdarkly, contentful, sanity, flyio, railway, fastly, convex, modal, sourcegraph]
     min_matches: 2
 
   - name: Data & Analytics Investment
@@ -57,7 +57,7 @@ signals:
     confidence: medium
     description: Multiple public analytics or data-platform indicators
     requires:
-      any: [databricks, snowflake, mongodb, dynatrace, mixpanel, amplitude, heap, pendo, hotjar, segment, optimizely, walkme]
+      any: [databricks, snowflake, mongodb, dynatrace, mixpanel, amplitude, heap, pendo, hotjar, segment, optimizely, walkme, clickhouse-cloud, posthog, simple-analytics]
     min_matches: 2
 
   - name: Multi-Cloud
@@ -65,7 +65,7 @@ signals:
     confidence: high
     description: Multiple public cloud-infrastructure indicators; provider diversity is not established by slug count alone
     requires:
-      any: [aws-route53, aws-cloudfront, aws-elb, aws-s3, aws-eb, azure-dns, azure-cdn, azure-appservice, azure-fd, azure-tm, gcp-dns, gcp-app, flyio]
+      any: [aws-route53, aws-cloudfront, aws-elb, aws-s3, aws-eb, aws-app-runner, azure-dns, azure-cdn, azure-appservice, azure-fd, azure-tm, azure-container-apps, azure-static-web-apps, gcp-dns, gcp-app, flyio, scaleway, coreweave]
     min_matches: 2
 
   - name: Edge Layering
@@ -73,14 +73,14 @@ signals:
     confidence: high
     description: Multiple public edge-provider indicators; layering and delivery strategy are not established
     requires:
-      any: [cloudflare, akamai, fastly, imperva]
+      any: [cloudflare, akamai, fastly, imperva, bunnycdn, gcore]
     min_matches: 2
   - name: Observability & SRE
     category: Engineering
     confidence: high
     description: Multiple public observability-vendor indicators
     requires:
-      any: [datadog, newrelic, pagerduty, dynatrace]
+      any: [datadog, newrelic, pagerduty, dynatrace, grafana-cloud, sentry]
     min_matches: 2
 
   # ── Layer 2: Cross-category composite signals ─────────────────────────
@@ -140,7 +140,7 @@ signals:
     confidence: medium
     description: Email-security vendor indicator observed while effective DMARC policy is not enforcing; routing role is not inferred
     requires:
-      any: [proofpoint, mimecast, barracuda, trendmicro, cisco-ironport, cisco-email, symantec, trellix]
+      any: [proofpoint, mimecast, barracuda, trendmicro, cisco-ironport, cisco-email, symantec, trellix, sophos, hornetsecurity, mxrecord]
     min_matches: 1
     metadata:
       - field: dmarc_effective_policy
@@ -155,7 +155,7 @@ signals:
     confidence: medium
     description: Multiple public email-sender vendor indicators
     requires:
-      any: [sendgrid, mailgun, postmark, sparkpost, brevo, mailchimp, aws-ses]
+      any: [sendgrid, mailgun, postmark, sparkpost, brevo, mailchimp, aws-ses, mailersend, resend]
     min_matches: 2
 
   - name: File Collaboration Sprawl
@@ -337,7 +337,7 @@ signals:
     description: Multiple edge or serverless platform indicators observed; deployment architecture is not inferred
     explain: "Two or more edge or serverless platform indicators are observed. The records do not establish a domain-wide deployment architecture."
     requires:
-      any: [vercel, netlify, flyio, railway, cloudflare, fastly, render]
+      any: [vercel, netlify, flyio, railway, cloudflare, fastly, render, cloudflare-pages, modal, convex]
     min_matches: 2
 
   - name: Enterprise Email Deliverability
@@ -355,7 +355,7 @@ signals:
     description: DMARC-reporting vendor indicator observed; commercial status and governance investment are not inferred
     explain: "A DMARC aggregate-report address associated with a catalogued vendor is observed. The record does not establish contract status, current use, governance investment, or maturity."
     requires:
-      any: [agari, proofpoint-efd, ondmarc, dmarcian, valimail, easydmarc, uriports, dmarc-advisor, powerdmarc, mimecast-dmarc-analyzer]
+      any: [agari, proofpoint-efd, ondmarc, dmarcian, valimail, easydmarc, uriports, dmarc-advisor, powerdmarc, mimecast-dmarc-analyzer, sdmarc, cloudflare-email-analytics, cisa-dmarc]
     min_matches: 1
 
   # ── v0.9.0: Primary Email Provider Detection signals ──────────────────
@@ -366,7 +366,7 @@ signals:
     description: Email-security vendor and primary email-provider indicators co-observed; the vendor's routing role is not established here
     explain: "An email-security vendor slug and a primary email-provider field are co-observed. Because this rule does not retain the slug's evidence role, it does not itself establish that the vendor handles MX routing or sits in front of the provider."
     requires:
-      any: [proofpoint, mimecast, barracuda, cisco-ironport, cisco-email, symantec, trellix, trendmicro]
+      any: [proofpoint, mimecast, barracuda, cisco-ironport, cisco-email, symantec, trellix, trendmicro, sophos, hornetsecurity, mxrecord]
     min_matches: 1
     metadata:
       - field: primary_email_provider

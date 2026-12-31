@@ -67,24 +67,28 @@ _WAVE9_DATED_RULES = (
         "cname_target",
         "ext-cust.squarespace.com",
         "https://support.squarespace.com/hc/en-us/articles/205812378-Connect-a-third-party-domain-to-your-Squarespace-site",
+        "2026-12-22",
     ),
     (
         "wix",
         "cname_target",
         "wixdns.net",
         "https://support.wix.com/en/article/connecting-a-domain-to-wix-using-the-pointing-method",
+        "2026-12-22",
     ),
     (
         "oracle-email-delivery",
         "spf",
         "oracleemaildelivery.com",
         "https://docs.oracle.com/en-us/iaas/Content/Email/Tasks/configurespf.htm",
+        "2026-12-22",
     ),
     (
         "cisa-dmarc",
         "dmarc_rua",
-        "dhs.gov",
+        "dmarc.cyber.dhs.gov",
         "https://www.cisa.gov/news-events/directives/bod-18-01-enhance-email-and-web-security",
+        "2026-12-31",
     ),
 )
 
@@ -100,15 +104,16 @@ _WAVE9_EDITORIAL_RULES = (
 )
 
 
-@pytest.mark.parametrize(("slug", "rule_type", "pattern", "reference"), _WAVE9_DATED_RULES)
+@pytest.mark.parametrize(("slug", "rule_type", "pattern", "reference", "verified"), _WAVE9_DATED_RULES)
 def test_wave9_dated_rule_provenance_and_hedging(
     slug: str,
     rule_type: str,
     pattern: str,
     reference: str,
+    verified: str,
 ) -> None:
     rule = _find_rule(slug, rule_type, pattern)
-    assert rule.verified == "2026-12-22"
+    assert rule.verified == verified
     assert rule.reference == reference
     _assert_hedged_description(rule.description)
 

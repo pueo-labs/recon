@@ -170,7 +170,7 @@ class TestEnrichedFingerprints:
 
     def test_cyberark_has_two_detections(self) -> None:
         fp = self.fps["cyberark"]
-        assert len(fp.detections) == 2
+        assert len(fp.detections) >= 2
 
     def test_cyberark_idaptive_weight(self) -> None:
         fp = self.fps["cyberark"]

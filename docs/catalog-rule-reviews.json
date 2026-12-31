@@ -4620,6 +4620,2274 @@
       "reviewed_on": "2026-12-22",
       "source_checked_on": null,
       "reason": "Hedged claim phrasing from 'Indicates the domain is registered' to bounded TXT observation language; kept undated because inspected public Render custom-domains docs do not print ^render-domain-verification= verbatim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "bolt-new",
+        "detection_type": "cname",
+        "pattern": "site-dns.bolt.host"
+      },
+      "before": null,
+      "after": "9e4cde34038ab46d561398bfdfb61aef156154e520601a023ed7e2f0e198fb45",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://support.bolt.new/bolt-cloud/domains/connect. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "bolt-new",
+        "detection_type": "cname_target",
+        "pattern": "site-dns.bolt.host"
+      },
+      "before": null,
+      "after": "5efebcb2b859ba77c0eb6a1cc1d788676b73221892d92c174964dea2af6552cf",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://support.bolt.new/bolt-cloud/domains/connect. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "gamma",
+        "detection_type": "cname",
+        "pattern": "sites.gamma.app"
+      },
+      "before": null,
+      "after": "cb942f2a0f742f166e27579c2a166874bf80a5c477d996f2913f67618f1b7ef2",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://help.gamma.app/en/articles/17683486-how-do-i-connect-and-troubleshoot-a-custom-domain. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "gamma",
+        "detection_type": "cname_target",
+        "pattern": "sites.gamma.app"
+      },
+      "before": null,
+      "after": "e11c6964ba56daee1310a82b320cabd25edbf85ffc90e0068e8210bc5a614123",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://help.gamma.app/en/articles/17683486-how-do-i-connect-and-troubleshoot-a-custom-domain. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "huggingface-spaces",
+        "detection_type": "cname",
+        "pattern": "hf.space"
+      },
+      "before": null,
+      "after": "bab93f84d8fd357acd7244566cbfa62f6a8b7c9e8689177c45cbf6ebb9f3d41d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://huggingface.co/docs/hub/spaces-custom-domain. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "huggingface-spaces",
+        "detection_type": "cname_target",
+        "pattern": "hf.space"
+      },
+      "before": null,
+      "after": "13f09fd477124e1f5b13f49c24867c56faf4449025f4f03eea5e8575b7e39bf1",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://huggingface.co/docs/hub/spaces-custom-domain. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "mcp-registry",
+        "detection_type": "txt",
+        "pattern": "^v=MCPv1;\\s*k=(?:ed25519|ecdsap384);\\s*p=[A-Za-z0-9+/]+=*$"
+      },
+      "before": null,
+      "after": "3621d9631bd7037bd1b3c03f07df4a4196c7895e403fb70736f17db41756c37e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://modelcontextprotocol.io/registry/authentication. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "modal",
+        "detection_type": "cname",
+        "pattern": "modal.domains"
+      },
+      "before": null,
+      "after": "c21b94a43d65c3fce7e67cc84f45253a185f97f055adfca3cba23354dde497af",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://modal.com/docs/guide/webhook-urls. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "modal",
+        "detection_type": "cname_target",
+        "pattern": "modal.domains"
+      },
+      "before": null,
+      "after": "030276982f921aba706107f910c6b70eb6de6cf312ea61bf56e6d9005359e1e2",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://modal.com/docs/guide/webhook-urls. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "ai.yaml",
+        "slug": "sourcegraph",
+        "detection_type": "cname_target",
+        "pattern": "sourcegraphcloud.com"
+      },
+      "before": null,
+      "after": "6a96879aef1e14af037ed449b34050582d4370bd5a042841548cc9ecdfcd1f42",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://sourcegraph.com/docs/cloud. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "crm-marketing.yaml",
+        "slug": "attio",
+        "detection_type": "txt",
+        "pattern": "^attio-domain-verification="
+      },
+      "before": null,
+      "after": "35ee6748b8287d318b73c65fb5e182f349adefea99c8559d752ee645464158f2",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://attio.com/help/reference/workspace-settings-billing/security/verify-a-domain. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "crm-marketing.yaml",
+        "slug": "clearbit",
+        "detection_type": "cname",
+        "pattern": "clearbit.com"
+      },
+      "before": "fd93fe741452774c0a16f0a3e85fda3a3a470954a7c5fa1b6be77dcf8e22e956",
+      "after": "d669571f1aa1189f36f2f7dceb271638e74c085032ca98fea83d06347cefba84",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Updated entry vendor/display metadata (rebrand, acquisition, or sunset context) while keeping detection pattern and match scope unchanged."
+    },
+    {
+      "rule": {
+        "source": "crm-marketing.yaml",
+        "slug": "customerio",
+        "detection_type": "cname_target",
+        "pattern": "^e(?:-eu)?\\.customeriomail\\.com\\.?$"
+      },
+      "before": null,
+      "after": "b11c3a144cb1ab65cdadcaac14da938d9e2b43a0c9362048d0a1586715a2971d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.customer.io/journeys/cname-records/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "crm-marketing.yaml",
+        "slug": "customerio",
+        "detection_type": "cname_target",
+        "pattern": "^track\\.customer\\.io\\.?$"
+      },
+      "before": null,
+      "after": "6151e529d5a688b3e95a878e56a212fa766e5124e4b04723bc135ddc190780db",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.customer.io/journeys/cname-records/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "crm-marketing.yaml",
+        "slug": "drift",
+        "detection_type": "cname",
+        "pattern": "drift.com"
+      },
+      "before": "60192bb9373f2c2c8c2b1563c43469dfe65e8eb09f025914d00d2e0845746b21",
+      "after": "70b5c98a5e331563da4e2a734442482e339e8c5e464c5866936a2b37f6d1d499",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "crm-marketing.yaml",
+        "slug": "salesloft",
+        "detection_type": "spf",
+        "pattern": "salesloft.com"
+      },
+      "before": "5ca829dc498de67db390763877bbc20e29f19199c2e017f3e4617e76ed7d4a32",
+      "after": "11a10e14d9abb9f5e33800806012afe1fac7127fda23abc35dc7fba58863f43d",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "data-analytics.yaml",
+        "slug": "clickhouse-cloud",
+        "detection_type": "txt",
+        "pattern": "^clickhouse-verification="
+      },
+      "before": null,
+      "after": "37925d23507c91e120c38beb48f424cfc5a05c8559ec8c76bb8d5d5d0c71feb6",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://clickhouse.com/docs/products/cloud/guides/security/cloud-access-management/saml-sso-setup. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "data-analytics.yaml",
+        "slug": "hotjar",
+        "detection_type": "txt",
+        "pattern": "^hotjar-domain-verification="
+      },
+      "before": "c8e095c0327b3ac3c30d9c7863e568edd7cb28e2cdd7ff0829e99b1fed0a38c4",
+      "after": "8517baad592f71cb9bf487da044216b911c57e60b30bedd0974893a4bbf34659",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Updated entry vendor/display metadata (rebrand, acquisition, or sunset context) while keeping detection pattern and match scope unchanged."
+    },
+    {
+      "rule": {
+        "source": "data-analytics.yaml",
+        "slug": "mixpanel",
+        "detection_type": "cname_target",
+        "pattern": "^api-proxy(?:-(?:eu|in))?\\.mixpanel\\.com\\.?$"
+      },
+      "before": null,
+      "after": "488cf434b78aa253e050ee8ff945fa61eb270c9a23306b89a342db0906591910",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.mixpanel.com/docs/tracking-methods/sdks/javascript#tracking-via-proxy. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "data-analytics.yaml",
+        "slug": "optimizely",
+        "detection_type": "cname_target",
+        "pattern": "^cname\\.optimizely-edge\\.com\\.?$"
+      },
+      "before": null,
+      "after": "820f76191d8d7eb8bf6d5d2d7f1dfddff5d22098be91c6f406cb6877a487e997",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.developers.optimizely.com/web-experimentation/docs/set-up-custom-domain. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "data-analytics.yaml",
+        "slug": "optimizely",
+        "detection_type": "cname_target",
+        "pattern": "dxcloud.episerver.net"
+      },
+      "before": null,
+      "after": "78e19318ff4aaa48c6f7d7f29a90381fdb253f3f5e5264ce6e75ec0e8da206ea",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.developers.optimizely.com/digital-experience-platform/docs/custom-domains. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "data-analytics.yaml",
+        "slug": "posthog",
+        "detection_type": "cname_target",
+        "pattern": "^(?:us|eu)-proxy-direct\\.i\\.posthog\\.com\\.?$"
+      },
+      "before": null,
+      "after": "19204fad43b3711223f11c737e6973e0f2647eebec04e3eedfac7420fb3901e4",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://posthog.com/docs/advanced/proxy/managed-reverse-proxy. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "data-analytics.yaml",
+        "slug": "simple-analytics",
+        "detection_type": "cname_target",
+        "pattern": "^external\\.simpleanalytics\\.(?:com|io)\\.?$"
+      },
+      "before": null,
+      "after": "4658e0e8ed450e4bb10ad00336f3e2e0e89e2d64ee0a9ad030129e40efda55c7",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.simpleanalytics.com/bypass-ad-blockers. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "data-analytics.yaml",
+        "slug": "simple-analytics",
+        "detection_type": "cname_target",
+        "pattern": "^simpleanalyticsexternal\\.com\\.?$"
+      },
+      "before": null,
+      "after": "e8cdd8ca57c52b6d4112f1a414ff5852a94c9841b9cc45deda884fe665a2d311",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.simpleanalytics.com/bypass-ad-blockers. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "data-analytics.yaml",
+        "slug": "snowflake",
+        "detection_type": "txt",
+        "pattern": "^snowflake-verification="
+      },
+      "before": null,
+      "after": "903d89f1be1d1815dc3248a6028b2e00b876892dcfb715354aeb330b0dc2f07d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.snowflake.com/en/user-guide/admin-domain-verification. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "cisa-dmarc",
+        "detection_type": "dmarc_rua",
+        "pattern": "dhs.gov"
+      },
+      "before": "a408bcdab4a6579f74bc01a399ef23e8bee8fb33250e2db08ac8b06389d4d6ff",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "Narrowed broad cisa-dmarc dmarc_rua suffix (dhs.gov) to its exact documented reporting host to eliminate third-party false positives."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "cisa-dmarc",
+        "detection_type": "dmarc_rua",
+        "pattern": "dmarc.cyber.dhs.gov"
+      },
+      "before": null,
+      "after": "200debe0bd63a723886ebb9c050068f0edab101b4e0ddb6c5593f3168d1a797e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.cisa.gov/news-events/directives/bod-18-01-enhance-email-and-web-security. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "cloudflare-email-analytics",
+        "detection_type": "dmarc_rua",
+        "pattern": "cloudflare.net"
+      },
+      "before": "b57e35cac6b86b5d6f134d71539e36151c47e2a4d40404ef8be20963f2d53ad6",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "Narrowed broad cloudflare-email-analytics dmarc_rua suffix (cloudflare.net) to its exact documented reporting host to eliminate third-party false positives."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "cloudflare-email-analytics",
+        "detection_type": "dmarc_rua",
+        "pattern": "dmarc-reports.cloudflare.net"
+      },
+      "before": null,
+      "after": "c5579e02c4f00836f17f289f7be5f41dc10d0f209babab4480cec887251f8ccc",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://developers.cloudflare.com/dmarc-management/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "hornetsecurity",
+        "detection_type": "spf",
+        "pattern": "spf.hornetsecurity.com"
+      },
+      "before": null,
+      "after": "7d248b33950ae25573330fc66e847dcf36388e0fdc8e58c0fc9f508e43ca6e99",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.hornetsecurity.com/en/knowledge-base/spf-record/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "mailprotector",
+        "detection_type": "mx",
+        "pattern": "mxrecord.io"
+      },
+      "before": "11dc2370bb6896898a41002500903b02985c547709768bb60d9ee127d28b7d41",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "Removed misattributed mailprotector mxrecord.io MX rule; mailstream-*.mxrecord.io is documented by Cloudflare Email Security (Area 1) and moved to slug mxrecord."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "mxrecord",
+        "detection_type": "mx",
+        "pattern": "area1.cloudflare.net"
+      },
+      "before": null,
+      "after": "e0e7ef6fdee0a5ffb5937aa19538adbca80fdd9977b519ea845277037b4591a0",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://developers.cloudflare.com/email-security/deployment/inline/setup/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "mxrecord",
+        "detection_type": "mx",
+        "pattern": "mxrecord.io"
+      },
+      "before": null,
+      "after": "c8d2866e0f671ab27f52b2c83b03b56fa73d16293da13f784cf7cdc51e3985fd",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://developers.cloudflare.com/email-security/deployment/inline/setup/gsuite-area1-mx/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "mxrecord",
+        "detection_type": "mx",
+        "pattern": "mxrecord.mx"
+      },
+      "before": "899c841d705f71d6377d6c1fe1fabfa53cf29044da669667afff865660c83970",
+      "after": "dfac20c0bfd4fe9fad0eee045e4e0b5c482e243fa7062872738619d11cc713c5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Updated entry vendor/display metadata (rebrand, acquisition, or sunset context) while keeping detection pattern and match scope unchanged."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "sdmarc",
+        "detection_type": "cname_target",
+        "pattern": "mta-certs.sendmarc.com"
+      },
+      "before": null,
+      "after": "b8e1c0eabe374ccc742ec6501602582ee9b972dd46c8d8733fbf7a086d54302a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://help.sendmarc.com/sendmarc-delegation-records. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "discovered-signals.yaml",
+        "slug": "sdmarc",
+        "detection_type": "dmarc_rua",
+        "pattern": "sdmarc.net"
+      },
+      "before": "ed2da6a2cad5508288b6fabf2e0d7bf93499b7a1e6e51754e6ed964a766c69aa",
+      "after": "fe0a26e015032d35a1439108bc62cbd0ba0cd2cc458c927e6992dc809079c6bf",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation verified 2026-12-31: https://help.sendmarc.com/sendmarc-delegation-records. Updated provenance, metadata, or hedged claim wording without expanding match semantics."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "brevo",
+        "detection_type": "spf",
+        "pattern": "spf.brevo.com"
+      },
+      "before": null,
+      "after": "b097adcd5777b5e7012209d9eb28c6a0772cec0434a4ddde7e4f3def3aabcd68",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://help.brevo.com/hc/en-us/articles/12163873383186-Authenticate-your-domain-with-Brevo-Brevo-code-DKIM-record-DMARC-record. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "dmarcian",
+        "detection_type": "dmarc_rua",
+        "pattern": "dmarcian.eu"
+      },
+      "before": null,
+      "after": "2d24897128540077085d4dcb89682d7b98cf65654f54dd3b931b2dbc4ceb548f",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://dmarcian.com/eu/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "mailersend",
+        "detection_type": "mx",
+        "pattern": "mailersend.net"
+      },
+      "before": null,
+      "after": "cef24e6051181e1aa5d635b2dacef0a313f02298e37c9eb8f262b6023d6e8304",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.mailersend.com/help/inbound-routing. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "mailersend",
+        "detection_type": "spf",
+        "pattern": "_spf.mailersend.net"
+      },
+      "before": null,
+      "after": "e765c30f940ada5a036a1642fc51775f1dcc0d98eef74ee598eb7ee93a83b7b4",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.mailersend.com/help/managing-domains. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "microsoft365",
+        "detection_type": "mx",
+        "pattern": "mail.protection.partner.outlook.cn"
+      },
+      "before": null,
+      "after": "1ad9dfeb74020182c1dc2aaeae0c84497c2249dbfd4f0640cefd1ca37aaba88d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://learn.microsoft.com/en-us/microsoft-365/enterprise/dns-records-for-microsoft-365-operated-by-21vianet. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "microsoft365",
+        "detection_type": "spf",
+        "pattern": "spf.protection.partner.outlook.cn"
+      },
+      "before": null,
+      "after": "a8a4b31d7c8b21c5355a5ff4c856c63f91d1c71e6ff23b5124b6d0177ad3a86d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://learn.microsoft.com/en-us/microsoft-365/enterprise/dns-records-for-microsoft-365-operated-by-21vianet. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "resend",
+        "detection_type": "mx",
+        "pattern": "forge.rmta.net"
+      },
+      "before": null,
+      "after": "5dfb976d918d4c92a822448949d07a695f334d6805120ec59b4d1ddf76b9f443",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://resend.com/docs/dashboard/receiving/custom-domains. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "tls-rpt",
+        "detection_type": "txt",
+        "pattern": "^v=TLSRPTv1"
+      },
+      "before": "91f36f64e4759f0c1d102a537961197c9fba36bbbb1f0a4a0de9e5b86ad0de91",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "Removed apex TXT tls-rpt catalog rule to prevent bypassing RFC 8460 _smtp._tls validation; tls-rpt detection remains parser-owned in dns_email.py."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "tuta",
+        "detection_type": "mx",
+        "pattern": "mail.tutanota.de"
+      },
+      "before": null,
+      "after": "d179733e5c0a8f81eda45e56279f22e114dd140ac49652fbcde014041a498188",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://tuta.com/support#custom-domains. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "tuta",
+        "detection_type": "spf",
+        "pattern": "spf.tutanota.de"
+      },
+      "before": null,
+      "after": "da3134ec51bbc33b2742f901c4fb1b53b286420575fd09f02d0704a75a95fb8a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://tuta.com/support#custom-domains. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "valimail",
+        "detection_type": "spf",
+        "pattern": "_spf.vali.email"
+      },
+      "before": null,
+      "after": "b09f5f023d158e9a69264c268351c3a384aed0b9b5ed12c2507ba0855a3d7648",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://support.valimail.com/en/articles/9143142-valimail-spf-macro-syntax. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "mx",
+        "pattern": "zoho.ca"
+      },
+      "before": null,
+      "after": "4419d9493543f2b6084291bf47ded93688a8af1425e2f074c84b805dd2930826",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "mx",
+        "pattern": "zoho.com.au"
+      },
+      "before": null,
+      "after": "ef33ec6603ae9752fa496685b7bcb7a955b6bf81dca0edf30299b3b9ab3a682d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "mx",
+        "pattern": "zoho.com.cn"
+      },
+      "before": null,
+      "after": "47bf39f3880fc351c91de7b8c882eb49bfa5850382e46794bf05738d1accb9d8",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "mx",
+        "pattern": "zoho.eu"
+      },
+      "before": null,
+      "after": "629ae61e7268a3e67dbff22f15beb363941e9411deba7fed012a83b4c3e933b7",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "mx",
+        "pattern": "zoho.in"
+      },
+      "before": null,
+      "after": "712f9a3a3f097d06a39ecca53b12d1949600e8c7c3c0f7480b3955132d6b34b0",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "mx",
+        "pattern": "zoho.jp"
+      },
+      "before": null,
+      "after": "7c112746b6866e01e9c926422631aa12a2f6716683da9fef9d05b7b4a9b43ddc",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "mx",
+        "pattern": "zoho.sa"
+      },
+      "before": null,
+      "after": "69bd1b9c889194782fb9a593b5768bc6e436c518ebc44a10eb19d384f5d96269",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "mx",
+        "pattern": "zoho.uk"
+      },
+      "before": null,
+      "after": "313a57770a4eddfcc0667042e3d665f2df966aa293779b8201d6dfee04df0e90",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "mx",
+        "pattern": "zohocloud.ca"
+      },
+      "before": null,
+      "after": "234a13e01919c5bf676160fe76f056827bdddbe9cd71dd0fe2ec6d16f9f237cd",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "mx",
+        "pattern": "zohomail.com"
+      },
+      "before": null,
+      "after": "abedebacb001cc0f4500a9f4c91dabccfe00ab80d73806cb0f51b871424922b9",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "spf",
+        "pattern": "zoho.com.au"
+      },
+      "before": null,
+      "after": "ce706e121a6118bb9cf391b705b375618ab099cee1df942e9551ea75c5aff86a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "spf",
+        "pattern": "zoho.com.cn"
+      },
+      "before": null,
+      "after": "5d2f5839c6c7d02f3e202888697301d8006992975a58c3cf108924a4032853a9",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "spf",
+        "pattern": "zoho.eu"
+      },
+      "before": null,
+      "after": "6d03786e5833617dd6b6fd22c2e0982d56b0055a6c80eeee2804f555e99c1a00",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "spf",
+        "pattern": "zoho.in"
+      },
+      "before": null,
+      "after": "e64ed097401f93ca475728be8d543db8ac2f82a078146c06999defcbe25829e4",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "spf",
+        "pattern": "zoho.jp"
+      },
+      "before": null,
+      "after": "ca728bbfc84418dea48b013876a6eab7ab2d5e7e97828d37864666d5f405b1c5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "email.yaml",
+        "slug": "zoho",
+        "detection_type": "spf",
+        "pattern": "zohomail.com"
+      },
+      "before": null,
+      "after": "e59d6d20e7cb9dcf4da704b386698212fc70ba1f6af5a52b806d5569e07e4efd",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.zoho.com/mail/help/adminconsole/spf-configuration.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "actalis-caa",
+        "detection_type": "caa",
+        "pattern": "actalis.it"
+      },
+      "before": null,
+      "after": "e05876d69e262688ee20f82e74c42d162395fc06d395bfd49b6efddf162f51a8",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.actalis.com/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "akamai",
+        "detection_type": "cname",
+        "pattern": "akadns.net"
+      },
+      "before": null,
+      "after": "2715eefc4af8f5ac11b712f5d0c35c6c6e76dc31be295323f779e4fe94f6450a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://techdocs.akamai.com/gtm/docs/welcome-to-global-traffic-management. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "akamai",
+        "detection_type": "cname",
+        "pattern": "akamaized.net"
+      },
+      "before": null,
+      "after": "3903836e02ca3052764fc89f437f09efa3e3777c26214cceeb657d190e17e99c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://techdocs.akamai.com/property-mgr/docs/edge-hostnames. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-app-runner",
+        "detection_type": "cname",
+        "pattern": "awsapprunner.com"
+      },
+      "before": null,
+      "after": "d43b06bc5d811fd863d5657c85df26399009d4aa85c7ce4473f0375763192971",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.aws.amazon.com/apprunner/latest/dg/manage-custom-domains.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "aws-s3",
+        "detection_type": "cname",
+        "pattern": "\\.s3\\.[a-z0-9-]+\\.amazonaws\\.com(?:\\.cn)?\\.?$"
+      },
+      "before": null,
+      "after": "148284faee19283c29c94aa4015914b1b932750e7ff9081b0879c48261fedd2d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "azure-cdn",
+        "detection_type": "cname",
+        "pattern": "azureedge.net"
+      },
+      "before": "5b6120575d68e0c3a0680f74b1a123b1bf3e59965968fd7a0927410b2c50996a",
+      "after": "a92abb938ba5fb6e7d5cfd3c4736fbad5d31acbb203b33e671b2142f93a1e75f",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "azure-container-apps",
+        "detection_type": "cname",
+        "pattern": "azurecontainerapps.io"
+      },
+      "before": null,
+      "after": "656e638f363b714ae2b88c02a50765bb4bbded051051a937e2d81621f1fbfaf5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://learn.microsoft.com/en-us/azure/container-apps/custom-domains-managed-certificates. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "azure-dns",
+        "detection_type": "ns",
+        "pattern": "azure-dns"
+      },
+      "before": "2f2073bbb0a0f322a6f5577f97fe491de08ae5e5298f959eb063389c70733197",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "Replaced dotless azure-dns NS label pattern with explicit TLD suffix rules to prevent arbitrary third-party TLD spoofing."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "azure-dns",
+        "detection_type": "ns",
+        "pattern": "azure-dns.com"
+      },
+      "before": null,
+      "after": "d9d926834519c0568c77784d24192d5b98cdb19f43319da6060c37a42ca64a56",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "azure-dns",
+        "detection_type": "ns",
+        "pattern": "azure-dns.info"
+      },
+      "before": null,
+      "after": "908fb0d89c894e17e5d67403236b88bae5e3eb0b3b2596d6e5873a80305de8f2",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "azure-dns",
+        "detection_type": "ns",
+        "pattern": "azure-dns.net"
+      },
+      "before": null,
+      "after": "137617034ad55c1ad8f0238e6fddc0680502224308cc64e76f4cd86de32db2b3",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "azure-dns",
+        "detection_type": "ns",
+        "pattern": "azure-dns.org"
+      },
+      "before": null,
+      "after": "5d3dcf3e9aef366b1deeafb864800843e3b7e425a127f71193da2e55293397a9",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "bunnycdn",
+        "detection_type": "cname",
+        "pattern": "b-cdn.net"
+      },
+      "before": null,
+      "after": "c9da2d6ad036ac53e2fc8e7f4b16a9db5be2f93782cdae23009b02af42d159d2",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.bunny.net/docs/cdn-how-to-add-a-custom-hostname. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "certainly-caa",
+        "detection_type": "caa",
+        "pattern": "certainly.com"
+      },
+      "before": null,
+      "after": "00620644e66ef60c5b371d3315beacfab8eb0888f086f5ce15b20ec746cc6197",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.fastly.com/documentation/guides/concepts/tls/certainly/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "certum-caa",
+        "detection_type": "caa",
+        "pattern": "certum.pl"
+      },
+      "before": null,
+      "after": "db823fe5472a67b89cb7e452d66f91b734d9aa730796e42cd97ca672d0200fa7",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.certum.eu/en/caa-record/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "cloudflare-pages",
+        "detection_type": "cname",
+        "pattern": "pages.dev"
+      },
+      "before": null,
+      "after": "d428942674e2c622867a6fcc39940877a19087a0440eb1173ab24e086d769c6a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://developers.cloudflare.com/pages/configuration/custom-domains/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "cloudhealth",
+        "detection_type": "txt",
+        "pattern": "^cloudhealth="
+      },
+      "before": "90c11036fff6e9a24ff242ab91a6a017a796bab97a4aaf24d141ed0bed612d19",
+      "after": "d80d198c0a54a7020c52c96d6a88f579a323873430decef47353f7c9486bcae7",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Updated entry vendor/display metadata (rebrand, acquisition, or sunset context) while keeping detection pattern and match scope unchanged."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "convex",
+        "detection_type": "cname",
+        "pattern": "^convex\\.domains\\.?$"
+      },
+      "before": null,
+      "after": "1144823d48cdf39d83dd3d7171132521fdcaf8acae24846a3e4396f74fa6acae",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.convex.dev/production/abuse-protection. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "coreweave",
+        "detection_type": "cname_target",
+        "pattern": "coreweave.cloud"
+      },
+      "before": null,
+      "after": "4c57d47f0fd995fd7bd7e0d57ab2aa6bea012c208c8dd73f3b8e8db72ec762f3",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.coreweave.com/docs/products/cks/networking/ingress. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "digicert",
+        "detection_type": "caa",
+        "pattern": "cybertrust.ne.jp"
+      },
+      "before": null,
+      "after": "881e723e0bb7a24452447826a88ea2abfb737a788a442e4296078b2a1a2e5941",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "digicert",
+        "detection_type": "caa",
+        "pattern": "geotrust.com"
+      },
+      "before": null,
+      "after": "c6928dc031e17ad4f75fac4f67bee278603e3a6c9ed672ee2ee4230e3c92940b",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "digicert",
+        "detection_type": "caa",
+        "pattern": "quovadisglobal.com"
+      },
+      "before": null,
+      "after": "c34d2d84fe3d86a328da8244219b21992aa2910c846fc57992717413ede24b35",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "digicert",
+        "detection_type": "caa",
+        "pattern": "rapidssl.com"
+      },
+      "before": null,
+      "after": "efd9d802824bb5b5972002477c06669de73dd48c76990fb09e7f7c0d782c97d3",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "digicert",
+        "detection_type": "caa",
+        "pattern": "symantec.com"
+      },
+      "before": null,
+      "after": "d1bddf260105a28d5a1acf4b9c0363a316295d8fb22c89a9f83849ccd24a8712",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "digicert",
+        "detection_type": "caa",
+        "pattern": "thawte.com"
+      },
+      "before": null,
+      "after": "a1ed12bcfffe06d1acad4496375845963d9042bb9ded8b005e995d7807c0b286",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://knowledge.digicert.com/tutorials/edit-domain-dns-caa-rr-to-get-digicert-certificate-brand. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "entrust-caa",
+        "detection_type": "caa",
+        "pattern": "entrust.net"
+      },
+      "before": "75d918e47b61878ae0f268d8d830c0898dc6436b2240b6a425290f1ab233b026",
+      "after": "1770e5eec745f5bf422185599e024e5cc9fe33702d4bc5c3ee52b7c603857c0b",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "fastly",
+        "detection_type": "cname",
+        "pattern": "fastly.net"
+      },
+      "before": "a2c5cf9d336706395eab3f26c2377a2e1af5e0cfcca1b321c400796b705ed958",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "Removed redundant fastly.net CNAME suffix rule shadowed by the verified label-boundary fastly/fastlylb regex rule on the same slug."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "gcore",
+        "detection_type": "cname",
+        "pattern": "gcdn.co"
+      },
+      "before": null,
+      "after": "45cb4be98059740dfa6e4a7aceb3e772d50e2ee88288fadb7a8b2b68bafbfe84",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://gcore.com/docs/cdn/getting-started/create-a-cdn-resource. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "gcore",
+        "detection_type": "cname_target",
+        "pattern": "gcdn.co"
+      },
+      "before": null,
+      "after": "14f1f15a6b2f447e4c289cb87b186a77e35c38e8b8b09e394305118aa58cae0a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://gcore.com/docs/cdn/getting-started/create-a-cdn-resource. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "gcore",
+        "detection_type": "ns",
+        "pattern": "gcorelabs.net"
+      },
+      "before": null,
+      "after": "65cd45156e381c1dd08ac954df75e6effe6401f708b212cb8e00c96003b401a1",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://gcore.com/docs/dns/manage-dns-zones/delegate-a-domain-to-gcore-dns. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "github-pages",
+        "detection_type": "cname",
+        "pattern": "github.io"
+      },
+      "before": null,
+      "after": "eb8ce5a068592cb3f0341517b227b001ae4073233439727c80b937bdaf5211ec",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "godaddy-caa",
+        "detection_type": "caa",
+        "pattern": "starfieldtech.com"
+      },
+      "before": null,
+      "after": "2e94b5f175876d157c2a0287a9b93e8d00b66ff1f0c831bf773919197ee644c5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.godaddy.com/help/edit-a-caa-record-27289. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "grafana-cloud",
+        "detection_type": "cname_target",
+        "pattern": "grafana.net"
+      },
+      "before": null,
+      "after": "cb757e9400609f12c0f6370a9bd34666b41e88f8c6b7eefa14c0c399341914f0",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://grafana.com/docs/grafana-cloud/account-management/custom-domains/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "harica-caa",
+        "detection_type": "caa",
+        "pattern": "harica.gr"
+      },
+      "before": null,
+      "after": "f20be79f8dc58dc2a5198b94f8c91af643cd0a5f066b1c32d0bf07b927109cbe",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://repo.harica.gr/documents/CPS. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "heroku",
+        "detection_type": "cname",
+        "pattern": "herokudns.com"
+      },
+      "before": null,
+      "after": "1cd7cd87fbfbcb6460fd06f1e19f781e0b90c297a7ad3c8958738c64a6822f53",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://devcenter.heroku.com/articles/custom-domains. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "identrust-caa",
+        "detection_type": "caa",
+        "pattern": "identrust.com"
+      },
+      "before": null,
+      "after": "a387a867fc3d5100f623f685130ba47f6f0d32e219f4b7faaf895fd6df6763bb",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.identrust.com/support/documents. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ionos-dns",
+        "detection_type": "ns",
+        "pattern": "ui-dns.biz"
+      },
+      "before": null,
+      "after": "c13ec7ef41edaa9ea19e5e461a17188e771509931db64faeec7a3789cbf1cbe5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.ionos.com/help/domains/configuring-your-ip-address/using-your-own-name-servers/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ionos-dns",
+        "detection_type": "ns",
+        "pattern": "ui-dns.com"
+      },
+      "before": null,
+      "after": "184e3a7e73770db75da4a26d458f02c7d82b62ebf09cfc933ce37a2cbee216ad",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.ionos.com/help/domains/configuring-your-ip-address/using-your-own-name-servers/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ionos-dns",
+        "detection_type": "ns",
+        "pattern": "ui-dns.de"
+      },
+      "before": null,
+      "after": "7601d59ac379b7cdd5fdcf476f781f458b0d478afede2de2020ffef78013ba9d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.ionos.com/help/domains/configuring-your-ip-address/using-your-own-name-servers/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ionos-dns",
+        "detection_type": "ns",
+        "pattern": "ui-dns.org"
+      },
+      "before": null,
+      "after": "594364943ad012ee6fba1af2fd5f579e2b2ad0f23e6067a439893c5ae8edde10",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.ionos.com/help/domains/configuring-your-ip-address/using-your-own-name-servers/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "namecheap-dns",
+        "detection_type": "ns",
+        "pattern": "registrar-servers.com"
+      },
+      "before": null,
+      "after": "edebcb700cbb1c43d35efb517284fc0142f2687ec851af336b93a809216a1354",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.namecheap.com/support/knowledgebase/article.aspx/767/10/how-to-change-dns-for-a-domain/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "netlify",
+        "detection_type": "cname",
+        "pattern": "^apex-loadbalancer\\.netlify\\.com\\.?$"
+      },
+      "before": null,
+      "after": "2c2419471f7e35e7e92f2893fa092f28e3ba6775db2467a4785200d2d1f1cc03",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ovhcloud-dns",
+        "detection_type": "ns",
+        "pattern": "ovh.net"
+      },
+      "before": null,
+      "after": "10c78d20f8b2b8da9cbe1a90ae4a5fcd5394cdd72499e1125267f1b0fca95fc3",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://help.ovhcloud.com/csm/en-dns-servers-general-information?id=kb_article_view&sysparm_article=KB0051681. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "pantheon",
+        "detection_type": "cname",
+        "pattern": "pantheonsite.io"
+      },
+      "before": null,
+      "after": "1f8f064d9cf7e4490e08137310302872f17738869f3453273df0b340eed919f2",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.pantheon.io/guides/domains/dns. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "porkbun-dns",
+        "detection_type": "ns",
+        "pattern": "ns.porkbun.com"
+      },
+      "before": null,
+      "after": "34e72777ba13d5f8c02235df031789c55e0ad74be7cc95355dce717cfa659832",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://kb.porkbun.com/article/22-how-to-change-your-nameservers. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "replit",
+        "detection_type": "txt",
+        "pattern": "^replit-verify="
+      },
+      "before": null,
+      "after": "7453c63fd869b531c6ddfdb1ba345b2b50323453cbff6777626783cecb37ab63",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.replit.com/features/publishing/custom-domains. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "scaleway",
+        "detection_type": "cname",
+        "pattern": "scw.cloud"
+      },
+      "before": null,
+      "after": "8161ca633f6696424c1775140edfdd293163dfc3944209d0b73eff016631dc60",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.scaleway.com/en/docs/object-storage/how-to/use-bucket-website/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "scaleway",
+        "detection_type": "cname_target",
+        "pattern": "scw.cloud"
+      },
+      "before": null,
+      "after": "d1318a6158485328764b084498c53c239481acb74faa193ec3a7fde00c321b1b",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.scaleway.com/en/docs/object-storage/how-to/use-bucket-website/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "scaleway-dns",
+        "detection_type": "ns",
+        "pattern": "ns0.dom.scw.cloud"
+      },
+      "before": null,
+      "after": "f27b07ed37d5e6946a4dd81e416fcee5da0f49015d7096ad74caeb15c07cf1fb",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.scaleway.com/en/docs/domains-and-dns/how-to/manage-dns-zones/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "scaleway-dns",
+        "detection_type": "ns",
+        "pattern": "ns1.dom.scw.cloud"
+      },
+      "before": null,
+      "after": "f4606bdc51085e95063eae097adb347777f35f7b858f2fd4e4b05270252a93d7",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.scaleway.com/en/docs/domains-and-dns/how-to/manage-dns-zones/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "sectigo",
+        "detection_type": "caa",
+        "pattern": "trust-provider.com"
+      },
+      "before": null,
+      "after": "990b5107b5cd794f0b8ff45afaed92efb6eb8cd5f24f7c8db87ad60f11f2f18c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.sectigo.com/knowledge-base/detail/CAA-Record-Certification-Authority-Authorization-1527076091491. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "sectigo",
+        "detection_type": "caa",
+        "pattern": "usertrust.com"
+      },
+      "before": null,
+      "after": "3e1994ac61b9799be0838798aae5ccf08179804aa2f1f3fd44e4caef1f792e34",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.sectigo.com/knowledge-base/detail/CAA-Record-Certification-Authority-Authorization-1527076091491. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "squarespace-dns",
+        "detection_type": "ns",
+        "pattern": "squarespacedns.com"
+      },
+      "before": null,
+      "after": "d155ec194ce5aa6eae3732c213e5cd2a46bb7f50ab2cb4bfdec73a676de2b2cd",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://support.squarespace.com/hc/en-us/articles/205812348-Accessing-your-Squarespace-managed-domain-s-DNS-settings. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "swisssign-caa",
+        "detection_type": "caa",
+        "pattern": "swisssign.com"
+      },
+      "before": null,
+      "after": "82540c55365bd12edbec261d63521b3b8a574379a3bd34aa15da30027327aa91",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.swisssign.com/en/support/caa-records.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ultradns",
+        "detection_type": "ns",
+        "pattern": "ultradns"
+      },
+      "before": "6ba74deb936c3e1b524e349a62c8824368c4188ddcb04d797602a895b691008c",
+      "after": null,
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "Replaced dotless ultradns NS label pattern with explicit TLD suffix rules to prevent arbitrary third-party TLD spoofing."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ultradns",
+        "detection_type": "ns",
+        "pattern": "ultradns.biz"
+      },
+      "before": null,
+      "after": "b5b53a7c3a29ed5d9be4c72a4a30df8f73b164ff94d33cd1be15c43dfcb8bbdf",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ultradns",
+        "detection_type": "ns",
+        "pattern": "ultradns.co.uk"
+      },
+      "before": null,
+      "after": "281a2b9e68642a2719078146befbef19993aefd4134e2dcac925afea34f63663",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ultradns",
+        "detection_type": "ns",
+        "pattern": "ultradns.com"
+      },
+      "before": null,
+      "after": "ab51ebac4ad10f677fe404ac35b3e4e4ac38ae05974d6e1b76172255214e2e02",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ultradns",
+        "detection_type": "ns",
+        "pattern": "ultradns.info"
+      },
+      "before": null,
+      "after": "e15606a328b561f0b89c3a5232c3b199533856cb35a07bbc18ba5ebadec15ebe",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ultradns",
+        "detection_type": "ns",
+        "pattern": "ultradns.net"
+      },
+      "before": null,
+      "after": "ea1a80699ea2b6e412cd763e1aaacdd7ad60b9c6344a2d8384e194046a1157b9",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "ultradns",
+        "detection_type": "ns",
+        "pattern": "ultradns.org"
+      },
+      "before": null,
+      "after": "60e699a231a63895d3c78af41a40abd7f6b3ad4b65892b9ee7dc2d88b7955a07",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.ultradns.com/Content/MSP_User_Guide/Content/User%20Guides/MSP_User_Guide/Records/NS%20Records.htm. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "vercel",
+        "detection_type": "cname",
+        "pattern": "^cname\\.vercel-dns-0\\.com\\.?$"
+      },
+      "before": null,
+      "after": "60a384e13fa667944b21a71e796745ae528435c74c7ef629c10db39e84b8f65d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://vercel.com/docs/domains/working-with-domains/add-a-domain. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "vercel",
+        "detection_type": "cname",
+        "pattern": "vercel-dns-017.com"
+      },
+      "before": null,
+      "after": "8df3c3c434cdf1e9d996e6e60785011ed292f0d202d6f6993ab8695b5f484929",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://vercel.com/docs/domains/working-with-domains/add-a-domain. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "wpengine",
+        "detection_type": "cname",
+        "pattern": "wpenginepowered.com"
+      },
+      "before": null,
+      "after": "44618bea346df2a1ffa59aa2105b7db01d3873f05f39663e5ed4b8ca956f451c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://wpengine.com/support/network/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "infrastructure.yaml",
+        "slug": "wpengine",
+        "detection_type": "cname",
+        "pattern": "wpeproxy.com"
+      },
+      "before": null,
+      "after": "df3ec3efb37c6ff9a5ecbb0961d48bcbfa9144467e2d09db1f1fc712d2c07ea9",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://wpengine.com/support/network/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "productivity.yaml",
+        "slug": "front",
+        "detection_type": "cname_target",
+        "pattern": "frontkb.com"
+      },
+      "before": null,
+      "after": "8b6fa25d10ec421395bd827f134f1ede20f026b26d732cd211fe700dac681466",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://help.front.com/en/articles/2247. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "productivity.yaml",
+        "slug": "notion",
+        "detection_type": "cname",
+        "pattern": "^external\\.notion\\.site\\.?$"
+      },
+      "before": null,
+      "after": "e469d52eeb1b1bf29f33b8d2fa51154595f311c77bab11bd899079596e063029",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.notion.com/help/connect-a-custom-domain-with-notion-sites. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "productivity.yaml",
+        "slug": "notion",
+        "detection_type": "cname_target",
+        "pattern": "^external\\.notion\\.site\\.?$"
+      },
+      "before": null,
+      "after": "c2fec2e7860538337d40a2203263a4a90c314a709771dae87e8843f3678b38e5",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://www.notion.com/help/connect-a-custom-domain-with-notion-sites. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "productivity.yaml",
+        "slug": "workplace-meta",
+        "detection_type": "txt",
+        "pattern": "^workplace-domain-verification="
+      },
+      "before": "e676999f321dd6c482ea0001af24351bd73fdf8c9bd0529cb9b03a87d75985ae",
+      "after": "e565ed5d6552e0dcfc99b9100922263d705ea26d2e3b5cbecdde53938965942d",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "barracuda",
+        "detection_type": "spf",
+        "pattern": "spf.ess.au.barracudanetworks.com"
+      },
+      "before": null,
+      "after": "8fa9d2dc90613be3a774966cebfa7bdc95d98cce61cf88a77c27ab7cdc59ea98",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://campus.barracuda.com/product/emailgatewaydefense/doc/3866643/spf-records/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "barracuda",
+        "detection_type": "spf",
+        "pattern": "spf.ess.barracudanetworks.com"
+      },
+      "before": null,
+      "after": "986e0b2538cf9be48d6721c48137398121d894032290a9e01f56fa8e9129fa06",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://campus.barracuda.com/product/emailgatewaydefense/doc/3866643/spf-records/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "barracuda",
+        "detection_type": "spf",
+        "pattern": "spf.ess.ca.barracudanetworks.com"
+      },
+      "before": null,
+      "after": "77f06b134fc6446aeaaf4b0780c67c566ef34100550e9344a74bbc4b39471b1e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://campus.barracuda.com/product/emailgatewaydefense/doc/3866643/spf-records/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "barracuda",
+        "detection_type": "spf",
+        "pattern": "spf.ess.de.barracudanetworks.com"
+      },
+      "before": null,
+      "after": "221350c014de93e211c1cd163f33edb1122a911b1ad9bcb2bc2567c9a543daea",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://campus.barracuda.com/product/emailgatewaydefense/doc/3866643/spf-records/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "barracuda",
+        "detection_type": "spf",
+        "pattern": "spf.ess.uk.barracudanetworks.com"
+      },
+      "before": null,
+      "after": "23402fe66b8f70a15410b76b473e26459290ae8ce830fb89ba25c83ae30ff38e",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://campus.barracuda.com/product/emailgatewaydefense/doc/3866643/spf-records/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "cyberark",
+        "detection_type": "cname",
+        "pattern": "cyberark.cloud"
+      },
+      "before": null,
+      "after": "44239c95a61f7452baf0ce9b87bfaf162156b6a4216ac696bd103a976584c0f2",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.cyberark.com/identity/latest/en/content/coreservices/getstarted/custom-domain-url.htm. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "cyberark",
+        "detection_type": "txt",
+        "pattern": "^cyberark-domain-verification="
+      },
+      "before": "f6fc56e1e1aa0bf3240f9be13ea88a433b396961448ea3ebd82a11c83c85d524",
+      "after": "04a267c160aaaf17a13d28f2b7f4f318c8d082492e0266f87d5c163903488c37",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "imperva",
+        "detection_type": "cname",
+        "pattern": "impervadns.net"
+      },
+      "before": null,
+      "after": "09d8f21e3fdaeac86056e409c9a6edcd282b7409741af333a0e8c3cc1b89d5b6",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.imperva.com/bundle/cloud-application-security/page/onboarding/dns-configuration.htm. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "imperva",
+        "detection_type": "cname",
+        "pattern": "incapdns.net"
+      },
+      "before": "c0ce4852791a57066ef0e26b2c99de7e242802c2b9b00716af39af01d71c6e58",
+      "after": "36af62552e04f49a1d0f296e818c32a7145df0bdd5733bd910a60f6c8724ae41",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "kandji",
+        "detection_type": "txt",
+        "pattern": "^kandji-domain-verification="
+      },
+      "before": "dbc5a04cf8db586e5665bcc9a1461960676049caaff9dba02b5f61cd561708a5",
+      "after": "656944eb1bff8658e22e9232bb635a253bed3bc3c9f44d4629018bee01f543da",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "lakera",
+        "detection_type": "txt",
+        "pattern": "^lakera-domain-verification="
+      },
+      "before": "07ef21e2cf00cd11045993026784e90808aae15080b4f496be5a384d3b0e7d0e",
+      "after": "36d90940512c05e1b06f2b3dfaf9049b14239d1536fa21df2aa39328ed406473",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "okta",
+        "detection_type": "cname",
+        "pattern": "okta-dnssec.com"
+      },
+      "before": null,
+      "after": "1ae1e33dfdbb2b915735c0fca233dac440ae109070a244c5cb33e0a2616840f6",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://developer.okta.com/docs/guides/custom-url-domain/main/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "okta",
+        "detection_type": "cname",
+        "pattern": "okta-gov.com"
+      },
+      "before": null,
+      "after": "f556d16ff7896814a493e00658c96231f4df9f1811197d289bbe75a93a0dacf4",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://developer.okta.com/docs/guides/custom-url-domain/main/. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "proofpoint",
+        "detection_type": "spf",
+        "pattern": "_spf-eu.ppe-hosted.com"
+      },
+      "before": null,
+      "after": "f9205f8380e5452774eaa58636b68012fbc0b926e97f844d6ad636305325ea99",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://proofpoint.my.site.com/community/s/article/SPF-Records-Explained-for-Proofpoint-Essentials. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "proofpoint",
+        "detection_type": "spf",
+        "pattern": "_spf-us.ppe-hosted.com"
+      },
+      "before": null,
+      "after": "af8b23e79aac9389bd4cf194276410e9cff28bd77852a42a81e5c2652ab61d69",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://proofpoint.my.site.com/community/s/article/SPF-Records-Explained-for-Proofpoint-Essentials. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "sophos",
+        "detection_type": "mx",
+        "pattern": "prod.hydra.sophos.com"
+      },
+      "before": null,
+      "after": "c0a49df8a8761f514926d0087bb53f52d9662554229a473caee2e1ede9ace73d",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.sophos.com/central/customer/help/en-us/ManageYourProducts/EmailSecurity/Domains/ExternalDependencies/index.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "sophos",
+        "detection_type": "spf",
+        "pattern": "ctr.sophos.com"
+      },
+      "before": null,
+      "after": "437f45f8e474b17fbfb6fb95d0b22562851c3f2bc2cff177e4cd97f019388600",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.sophos.com/central/customer/help/en-us/ManageYourProducts/EmailSecurity/Domains/ExternalDependencies/index.html. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "wiz",
+        "detection_type": "txt",
+        "pattern": "^wiz-domain-verification="
+      },
+      "before": "996e87fe60d0fbc9358c387df79f284ff98fa5a8eca9b9c8b5ff66be8b6dd92e",
+      "after": "fda5b9f955cbe7591c9af0217040f8e20a02ffb527c80a41c616170adf3b0095",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "workspace-one",
+        "detection_type": "cname",
+        "pattern": "vmwareidentity.com"
+      },
+      "before": "7e90d684369d2f658cd5b0cb35d50483eb203ade4b8bd745b081367d6b192a07",
+      "after": "757d94cf1680ff23315fb0525ae7bc527f131a49ea9333ab1e605e362492ed67",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Updated entry vendor/display metadata (rebrand, acquisition, or sunset context) while keeping detection pattern and match scope unchanged."
+    },
+    {
+      "rule": {
+        "source": "security.yaml",
+        "slug": "workspace-one",
+        "detection_type": "cname",
+        "pattern": "workspaceoneaccess.com"
+      },
+      "before": "0cfc8b5fb1f1f1f4a041d9d40d6895236632ba7568012ec9e69c8258c8fa3544",
+      "after": "0c3b7c597e654448bfe56fcd52bc6a3c9233cbbb872afd52e604f91ed3d7931c",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Updated entry vendor/display metadata (rebrand, acquisition, or sunset context) while keeping detection pattern and match scope unchanged."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "descope",
+        "detection_type": "cname_target",
+        "pattern": "^cname\\.[a-z0-9-]+\\.descope\\.com\\.?$"
+      },
+      "before": null,
+      "after": "c7fa99fc37197c392232f75dc5e5df5f59c120fcafc3b49a0e37f0590abb7758",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://docs.descope.com/how-to-deploy-to-production/custom-domain. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "edgecast",
+        "detection_type": "cname_target",
+        "pattern": "edgecastcdn.net"
+      },
+      "before": "089be39e841d93afeaaa6a8e8dfdc66846be88e57d9eadb49c036c65be708fda",
+      "after": "773a89a80f5fa0041795ec74b7d0c9bb2959bc3f0b05a9c2dafaa326be684a36",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "edgecast",
+        "detection_type": "cname_target",
+        "pattern": "zetacdn.net"
+      },
+      "before": "316874c30344c86a0f52a6c3d9da9c8d82661b9e790645f8b0ef63237e558145",
+      "after": "5407af843ce58b420801f128dec03dfe7b3d6311a2b2b0c0dd25370d0a72ca33",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "edgio-cdn",
+        "detection_type": "cname_target",
+        "pattern": "vo.llnwd.net"
+      },
+      "before": "e4187a4272fc75dec60293c026c0619854af4fb2eef7e8c7c57f779797adb61c",
+      "after": "1a182617f9faa1364dfda184bcc35fb400b522f7b6dc966274f2ca53257456f4",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "safebase",
+        "detection_type": "cname_target",
+        "pattern": "safebase.io"
+      },
+      "before": "c06791c330d0b84f110935aad96964bd2b790c2f79b508d61c02a1c3b1f3cf47",
+      "after": "3dd3eb9b8648f5324dd161c3f093803eca0503749b4752585e1b6ecb2685f168",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Updated entry vendor/display metadata (rebrand, acquisition, or sunset context) while keeping detection pattern and match scope unchanged."
+    },
+    {
+      "rule": {
+        "source": "surface.yaml",
+        "slug": "stytch",
+        "detection_type": "cname_target",
+        "pattern": "stytch.com"
+      },
+      "before": null,
+      "after": "160aa83b93b691c4465a82e6177ae976093ec5dbf65bf2b91f773986e064b22a",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation checked 2026-12-31: https://stytch.com/docs/guides/custom-domains/overview. Published DNS routing, SPF policy reference, CAA issuer, DMARC reporting target, or verification marker only; no active-use or ownership claim."
+    },
+    {
+      "rule": {
+        "source": "verifications.yaml",
+        "slug": "drift",
+        "detection_type": "txt",
+        "pattern": "^drift-domain-verification="
+      },
+      "before": "5e8938652417a150a5292b4d44cb7b48da0afa26e0c4d7eaef0d4212dc07fdd4",
+      "after": "05ab4f40831d1b13c366d41191ed95c02c7f6fb139dfd8c25bb4ce678e5bc854",
+      "disposition": "editorial",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": null,
+      "reason": "Editorial description update recording 2025-2026 vendor M&A, rebrand, or product retirement context without changing matching semantics or verification status."
+    },
+    {
+      "rule": {
+        "source": "verifications.yaml",
+        "slug": "lovable",
+        "detection_type": "txt",
+        "pattern": "^lovable_verification="
+      },
+      "before": "83842fe122e4abefd432a34e3b02afdaccb6c67ccc20973cbe9e10a014d516c5",
+      "after": "a27ec33aba5b0cd63cf8437de3334de9f93c859244b70294349b51de52669cc4",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation verified 2026-12-31: https://docs.lovable.dev/features/verified-domains. Updated provenance, metadata, or hedged claim wording without expanding match semantics."
+    },
+    {
+      "rule": {
+        "source": "verifications.yaml",
+        "slug": "tollbit",
+        "detection_type": "txt",
+        "pattern": "^tollbit-domain-verification="
+      },
+      "before": "c749804e74fcd16ca29dcd2cb846f3fb43f075ad5375552d8f82486a3f944370",
+      "after": "5d44f6655b85cb5075406da84c996787fbe96a8c272118d34dc2ab16ef854bb4",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation verified 2026-12-31: https://docs.tollbit.com/docs/verifying-a-property. Updated provenance, metadata, or hedged claim wording without expanding match semantics."
+    },
+    {
+      "rule": {
+        "source": "verifications.yaml",
+        "slug": "windsurf",
+        "detection_type": "txt",
+        "pattern": "^windsurf-verification="
+      },
+      "before": "ff08f83f3cd06fe8114ae8fb331148e27b3f596be31cf00197f3de429fa19332",
+      "after": "6e1072da3e04fb0fdbaad4a74db1410b3875e0044cb4c3b5cf729906dcfaf2e3",
+      "disposition": "semantic",
+      "reviewed_on": "2026-12-31",
+      "source_checked_on": "2026-12-31",
+      "reason": "First-party documentation verified 2026-12-31: https://docs.devin.ai/desktop/accounts/domain-verification. Updated provenance, metadata, or hedged claim wording without expanding match semantics."
     }
   ]
 }
