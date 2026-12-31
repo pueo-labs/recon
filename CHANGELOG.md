@@ -26,8 +26,110 @@ operator, corporate group, ownership, or control.
 
 ## [Unreleased]
 
-- Clarify the privacy boundaries of local history deletion, including exports,
-  backups and restored copies. Storage behavior is unchanged.
+## [2.35.0] - 2026-12-31
+
+### Added
+
+- Add 130 first-party verified 2025-2026 detection rules across AI, cloud, DNS,
+  CAA, security, email, CRM, data, and productivity catalogs plus four
+  edge-to-origin motifs (`akamai_to_gcp`, `cloudflare_to_vercel`,
+  `cloudflare_to_shopify`, and `azurefd_to_azure_origin`) and Wave 10 synthetic
+  unit tests, expanding the catalog to 924 entries, 735 unique slugs, and 1,285
+  detections with 559 dated (43.5 percent)
+  (`src/recon_tool/data/fingerprints/`, `src/recon_tool/data/motifs.yaml`,
+  `docs/catalog-rule-reviews.json`, #565, #566).
+- Add offline restore count report comparison and a 100-case synthetic
+  benchmark for local run history (`tests/test_history_restore_report.py`,
+  `docs/local-run-history.md`, #553).
+- Add daily Dependabot coverage for Terraform (`/deploy/gcp-cloud-run`) and
+  `pre-commit` (`/`) with minor/patch grouping and posture regression tests
+  (`.github/dependabot.yml`, `tests/test_scorecard_posture.py`, #563).
+
+### Changed
+
+- Speed up Python 3.15 startup and repeated inference/catalog loads with PEP
+  810 `__lazy_modules__` declarations and startup fast-paths (`cli/shared.py`,
+  `src/recon_tool/__init__.py`), a stat-keyed thread-safe cache for
+  `bayesian_loader.load_network()`, and a shared `CSafeLoader` helper
+  (`yaml_loader.py`) with `RLock` thread-safety in `motifs.py` (#566).
+- Expand exact CA issuer display aliases for 2025-2026 Chrome Root Store
+  spellings, correct Sendmarc (`sdmarc`), Cloudflare Email Security (`Area 1` /
+  `mxrecord`), and `msecnd_to_zeta` (Edgecast/Edgio CDN) attribution, update
+  2025-2026 M&A, rebrand, and retirement metadata, and split
+  `formatter/classify_cloud_tables.py` from `formatter/classify_tables.py`
+  (#565).
+- Refresh Python dependencies in `uv.lock` (including Typer `0.35.0` and
+  Cosmic Ray `8.10.0`), refresh the ClusterFuzzLite `base-builder-python`
+  digest in `.clusterfuzzlite/Dockerfile`, and regenerate
+  `.clusterfuzzlite/requirements.txt` (#552, #563).
+
+### Fixed
+
+- Stop CertSpotter pagination after page 1 and mark completeness when the
+  response `Link` header carries `rel="next"; results="false"`, preserve
+  bounded machine-readable CertSpotter error codes and `Retry-After` headers
+  on deferred 5xx queue outcomes, include exception class names in CT failure
+  debug logs, and surface CT outcome diagnostics in Provider drift assertions
+  (`ct_queue.py`, `sources/cert_issuer.py`, `sources/cert_providers.py`, #562).
+- Harden DNS, email, and sovereignty parsers (#565): fix SendGrid `s1` DKIM
+  misattribution to Mailchimp, deduplicate shared ESP DKIM selector queries,
+  remove the dead Postmark `pm` selector, enforce DNS label-boundary suffix
+  matching on hosting PTR records, generalize Azure VM region extraction and
+  add AWS `us-east-1`/China, CloudFront, and Scaleway PTR patterns, accept
+  valid multi-certificate BIMI VMC/CMC PEM chains (1-8 DER SEQUENCE blocks),
+  revoke MTA-STS scoring credit when a non-degraded fetch fails or returns
+  `mode: none`, remove the apex TXT `tls-rpt` bypass in favor of RFC 8460
+  `_smtp._tls`, fix the Azure China 21Vianet Graph host, add US DoD Graph /
+  `DODCON`, and detect Microsoft Entra External ID (`ciamlogin.com`).
+- Fix `mta-sts-invalid` scoring, hardening, and gap handling while preserving
+  live DMARC/MTA-STS/BIMI evidence refs; record `cname_target` matches in
+  `_classify_related_surface`, preserve shared service names in
+  `enforce_match_mode_all`, and enforce `match_mode=all` in lightweight/medium
+  subdomain lookups; deduplicate `subdomain_txt` queries and wildcard tallies
+  by lowercase owner label; align `dns_replay` MX/NS matching with live
+  detectors; wire `unavailable_signal_metadata_fields` into `SignalContext`;
+  fix `exclude_matches_in_primary` empty-string handling in `signals.py` and
+  `explain_signal`; use full `GATEWAY_SLUGS` in `bayesian_observations.py`;
+  preserve tenant-ID conflict and lexical-observation insights in
+  `resolver._enrich_from_related`; preserve resolution metadata and re-run
+  `apply_fusion` in ephemeral/runtime reevaluation paths; normalize `source:`
+  degraded entries in `history._reconstruct_cached_source_results`; clean up
+  `security.yaml` (`cosign-attestation`, `ping-identity`, `crowdstrike`,
+  `zscaler`), unify `surface.yaml` `cato-networks` into `cato`, and add
+  verified `cname_target` parity for `canvas-lms` and `blackbaud` (#566).
+- Add regression tests for local history deletion across restored copies and
+  SQLite transaction rollback (`tests/test_local_run_history.py`, #548).
+
+### Security
+
+- Harden `regex_safety.validate_regex()` to reject backreferences, lookarounds,
+  chained or optional overlapping alternations, and adjacent overlapping
+  quantifiers with stricter ephemeral alternation caps, and remove the Azure
+  VM lookahead in `dns_tables.py` (#566).
+- Enforce control-character validation on fingerprint slug, category, and
+  optional metadata fields, sanitize names before interpolating into ephemeral
+  `ToolError` messages, use atomic sibling temp-file + `os.replace` writes
+  rejecting symlinks for `recon discover --output`, return a uniform
+  `ToolError` for missing and out-of-scope runs in MCP history tools, use the
+  hardened `http_client` in `cli/doctor.py` CT probes, and pin
+  `.pre-commit-config.yaml` hooks to immutable 40-character commit SHAs (#566).
+
+### Documentation
+
+- Clarify the privacy boundaries of local history deletion across independent
+  exports, backups, and restored copies (`docs/local-run-history.md`).
+- Fix right/bottom frame border clipping in `scripts/generate_terminal_demo.py`
+  and add a synthetic `Anthropic (Claude)` AI service row to
+  `docs/assets/terminal-demo.svg` and the `README.md` accessible transcript;
+  synchronize `README.md` and `docs/assets/pipeline-overview.svg` to 924 vendor
+  entries and 1,285 rules, highlight machine-readable agent discovery surfaces,
+  add drift-proof README/SVG catalog count assertions in
+  `tests/test_documentation_integrity.py`, and update `ROADMAP.md`,
+  `docs/roadmap.md`, and `docs/catalog-maintenance.md`.
+
+### Tool Surface Changes
+
+Tool surface changes: no CLI command or flag changes.
 
 ## [2.34.2] - 2026-12-25
 

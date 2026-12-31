@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import argparse
 import io
+import re
+from decimal import Decimal
 from pathlib import Path
 
 from rich.console import Console
@@ -25,6 +27,7 @@ _TERMINAL_WIDTH = 82
 _TERMINAL_HEIGHT = 25
 _TRANSCRIPT_START = "<!-- terminal-demo-transcript:start -->"
 _TRANSCRIPT_END = "<!-- terminal-demo-transcript:end -->"
+_VIEWBOX_RE = re.compile(r'viewBox="0 0 ([0-9]+(?:\.[0-9]+)?) ([0-9]+(?:\.[0-9]+)?)"')
 
 _MODERN_TERMINAL_THEME = TerminalTheme(
     background=(11, 18, 32),
@@ -59,7 +62,7 @@ _MODERN_TERMINAL_SVG = """<svg class="rich-terminal"
     <title id="recon-demo-accessible-title">recon synthetic terminal demo</title>
     <desc id="recon-demo-accessible-description">
       Synthetic output for Example Industries Ltd (example.com) showing public email, identity,
-      cloud, security, data and analytics, collaboration, related-domain, and insight observations.
+      cloud, security, AI, data and analytics, collaboration, related-domain, and insight observations.
     </desc>
     <style>
     .{unique_id}-matrix {{
@@ -91,9 +94,9 @@ _MODERN_TERMINAL_SVG = """<svg class="rich-terminal"
     </clipPath>
     {lines}
     </defs>
-    <rect fill="#0b1220" stroke="#334155" stroke-width="1" x="0.5" y="0.5" width="100%" height="100%" rx="14"/>
-    <path fill="#111827" d="M 15 1 H 1003 A 14 14 0 0 1 1017 15 V 41 H 1 V 15 A 14 14 0 0 1 15 1 Z"/>
-    <line x1="1" y1="41" x2="1017" y2="41" stroke="#253247" stroke-width="1"/>
+    <rect fill="#0b1220" stroke="#334155" stroke-width="1" x="0.5" y="0.5" width="__FW__" height="__FH__" rx="14"/>
+    <path fill="#111827" d="M 15 1 H __HA__ A 14 14 0 0 1 __HR__ 15 V 41 H 1 V 15 A 14 14 0 0 1 15 1 Z"/>
+    <line x1="1" y1="41" x2="__HR__" y2="41" stroke="#253247" stroke-width="1"/>
     <g fill="none" stroke="#67e8f9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
       <rect x="18" y="14" width="18" height="13" rx="3"/>
       <path d="M 22 18 L 25 20.5 L 22 23 M 28 23 H 32"/>
@@ -142,6 +145,7 @@ def demo_tenant_info() -> TenantInfo:
             "Cloudflare",
             "AWS Route 53",
             "Wiz",
+            "Anthropic (Claude)",
             "Snowflake",
             "Datadog",
         ),
@@ -161,6 +165,7 @@ def demo_tenant_info() -> TenantInfo:
             "cloudflare",
             "aws-route53",
             "wiz",
+            "anthropic",
             "snowflake",
             "datadog",
         ),
@@ -219,6 +224,12 @@ def demo_tenant_info() -> TenantInfo:
             ),
             EvidenceRecord("NS", "ns-001.dns.example", "AWS Route 53", "aws-route53"),
             EvidenceRecord("TXT", "wiz-domain-verification=synthetic", "Wiz", "wiz"),
+            EvidenceRecord(
+                "TXT",
+                "anthropic-domain-verification-synthetic",
+                "Anthropic (Claude)",
+                "anthropic",
+            ),
             EvidenceRecord("TXT", "snowflake-verification=synthetic", "Snowflake", "snowflake"),
             EvidenceRecord("TXT", "datadog-domain-verification=synthetic", "Datadog", "datadog"),
         ),
@@ -230,6 +241,7 @@ def demo_tenant_info() -> TenantInfo:
             ("okta", "medium"),
             ("cloudflare", "medium"),
             ("google-workspace", "medium"),
+            ("anthropic", "high"),
             ("snowflake", "medium"),
         ),
         mta_sts_mode="enforce",
@@ -262,6 +274,31 @@ def _render_demo(console: Console) -> None:
     console.print(render_tenant_panel(demo_tenant_info()))
 
 
+def _format_svg_number(value: Decimal) -> str:
+    """Format an exact SVG coordinate without trailing fractional zeros."""
+    normalized = format(value.normalize(), "f")
+    return normalized.rstrip("0").rstrip(".") if "." in normalized else normalized
+
+
+def _apply_exact_frame_bounds(svg: str) -> str:
+    """Size the outer rounded frame to viewBox - 1 so all four edges stay unclipped."""
+    match = _VIEWBOX_RE.search(svg)
+    if match is None:
+        raise ValueError("Generated terminal SVG is missing viewBox dimensions")
+    viewbox_width = Decimal(match.group(1))
+    viewbox_height = Decimal(match.group(2))
+    frame_w = viewbox_width - Decimal("1")
+    frame_h = viewbox_height - Decimal("1")
+    header_right = frame_w
+    header_arc_x = header_right - Decimal("14")
+    return (
+        svg.replace("__FW__", _format_svg_number(frame_w))
+        .replace("__FH__", _format_svg_number(frame_h))
+        .replace("__HR__", _format_svg_number(header_right))
+        .replace("__HA__", _format_svg_number(header_arc_x))
+    )
+
+
 def render_terminal_demo_text() -> str:
     """Render the accessible plain-text equivalent of the terminal image."""
     stream = io.StringIO()
@@ -289,7 +326,8 @@ def render_terminal_demo_svg() -> str:
         code_format=_MODERN_TERMINAL_SVG,
         unique_id="recon-demo",
     )
-    normalized = svg.replace("\r\n", "\n")
+    bounded = _apply_exact_frame_bounds(svg)
+    normalized = bounded.replace("\r\n", "\n")
     return "\n".join(line.rstrip() for line in normalized.splitlines()) + "\n"
 
 

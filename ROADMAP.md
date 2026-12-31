@@ -78,9 +78,18 @@ validation, Rich/OSC 8 and Unicode CSV neutralization, read-only history SQLite
 enforcement, and installer TLS pinning), plus installer test isolation
 (#542), Python 3.15.3 / uv 0.14.0 toolchain currency and Dependabot `uv`
 Python 3.11 split-resolution fixes (#534), and ClusterFuzzLite / MCP Registry
-publisher currency (`v1.8.42`).
+publisher currency (`v1.8.42`), plus the December 26-31 waves: local history
+deletion privacy boundaries, rollback checks, and 100-case synthetic restore
+benchmark (#548, #553), CertSpotter terminal `Link` header pagination and CT
+failure diagnostics (#562), Dependabot Terraform/pre-commit coverage and
+Typer/Cosmic Ray/ClusterFuzzLite refreshes (#552, #563), the
+[December 31 Wave 10 parser hardening and catalog expansion](docs/catalog-maintenance.md#december-31-wave-10-parser-hardening-and-catalog-expansion)
+and follow-up hardening pass (#565, #566: 924 entries, 735 unique slugs,
+1,285 detections, 559 dated / 43.5 percent; regex/input security hardening,
+12 logic and catalog bug fixes, Python 3.15 PEP 810 `__lazy_modules__`,
+stat-keyed Bayesian loader caching, and shared `CSafeLoader` loading).
 Check the [changelog](CHANGELOG.md) for version boundaries. The
-[v2.34.1 release](https://github.com/pueo-labs/recon/releases/tag/v2.34.1)
+[v2.34.2 release](https://github.com/pueo-labs/recon/releases/tag/v2.34.2)
 passed hosted CI and artifact verification.
 The public Scorecard service could not evaluate SAST on recent revisions
 (upstream `ossf/scorecard#5382`, tracked in
@@ -221,7 +230,8 @@ silent-failure, and contract-preserving fixes.
 | v2.28 through v2.31 | Shipped | Pure-Python TXT/batch/Bayesian performance work, nine-node sensitivity audits, and verified catalog waves |
 | v2.32 | Shipped | Opt-in resumable CertSpotter CT fallback queue, local SQLite run history with read-only local MCP tools, and claim-truth, renderer, schema, and catalog polish |
 | v2.33 | Shipped | Lookup-scoped encrypted DNS pooling, caller-safe EDNS0/AD metadata Stage 1, MCP single-flight request sharing and bounded soft deadlines, Wave 8 catalog refresh, source-ingestion hardening, and MCP SDK 2.4.1 / registry publisher v1.8.41 currency |
-| v2.34 | Shipped; patch maintenance continues | ADR-0020 additive schema 1.1 DNS provenance envelope (`unavailable_reasons` and `expires_at`), Wave 9 catalog verification (425/1,162 dated), ClusterFuzzLite base-builder refresh, overhauled README with pipeline diagram, plus bug-hunt and security-audit hardening (#535, #536) |
+| v2.34 | Shipped | ADR-0020 additive schema 1.1 DNS provenance envelope (`unavailable_reasons` and `expires_at`), Wave 9 catalog verification (425/1,162 dated), ClusterFuzzLite base-builder refresh, overhauled README with pipeline diagram, bug-hunt and security-audit hardening (#535, #536), and Python 3.15.3 / uv 0.14.0 toolchain currency (#534, #542) |
+| v2.35 | Prepared for release | Wave 10 parser hardening and 130 verified 2025-2026 fingerprints (924 entries, 735 slugs, 1,285 detections; 559 dated / 43.5 percent), CertSpotter terminal Link header pagination and CT diagnostics (#562), regex/input security hardening, 12 logic and catalog bug fixes, Python 3.15 PEP 810 lazy imports and Bayesian loader caching (#565, #566), plus refreshed synthetic visuals and agent-ready README |
 | v3.0, conditional | Not scheduled | Exists only if a genuine claim or observation contract change cannot remain additive; otherwise v2 remains current |
 
 The fusion omitted-choice change is claim-neutral compatibility debt. The

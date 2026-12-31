@@ -20,6 +20,8 @@ Services
   Cloud            Cloudflare (CDN/edge), AWS Route 53 (DNS)
   Security         Wiz Security (public TXT account
                    indicator)
+  AI               Anthropic (Claude) (public TXT account
+                   indicator)
   Data & Analytics Snowflake (public TXT account indicator),
                    Datadog (public TXT account indicator)
   Collaboration    Slack (public TXT account indicator),
